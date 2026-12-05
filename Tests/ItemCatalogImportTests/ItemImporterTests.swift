@@ -1,3 +1,4 @@
+import AppNotices
 import Foundation
 import Testing
 @testable import ItemCatalogImport
@@ -34,7 +35,8 @@ import PawnShopCore
         #expect(catalog.items[4].id == "starfinder/LaserPistol" && catalog.items[4].game == .starfinder)
         let licenses = output.appendingPathComponent("Items/Licenses")
         #expect(try FileManager.default.contentsOfDirectory(atPath: licenses.path).sorted()
-                == ["ORC License.md", "Open Game License.md"])
+                == ["ORC License.md", "Open Game License.md", LicenseText.preparedFileName])
+        #expect(LicenseText.prepared(in: licenses)?.map(\.title) == ["Open Game License", "ORC License"])
     }
 
     @Test func importingTwiceGivesTheSameBytes() throws {

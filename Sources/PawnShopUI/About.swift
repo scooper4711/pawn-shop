@@ -3,11 +3,12 @@ import Foundation
 import PawnShopCore
 
 extension AboutInfo {
-    /// Pawn Shop's About panel, with the licenses `make items` copied into `Generated/Items/Licenses`.
-    static var pawnShop: AboutInfo {
+    /// Pawn Shop's About panel, with the licenses `make items` prepared in `Generated/Items/Licenses`. Built once
+    /// per launch: the app's `body` asks for it each time it is evaluated.
+    static let pawnShop: AboutInfo = {
         guard let generated = GeneratedResources.folder else { return pawnShopNotices }
         return pawnShopNotices.licensed(by: generated.appendingPathComponent("Items/Licenses"))
-    }
+    }()
 
     /// The notices and credits, which match the README's License section.
     private static let pawnShopNotices = AboutInfo(
