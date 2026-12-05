@@ -1,3 +1,4 @@
+import AppNotices
 import Bestiary
 import CreatureImport
 import Foundation
@@ -105,6 +106,8 @@ public struct ItemImporter {
             let source = repository.appendingPathComponent("static/licenses/\(license)")
             try FileManager.default.copyItem(at: source, to: licenses.appendingPathComponent(title))
         }
+        // The About screen reads the licenses' plain texts from here, parsing no Markdown at run time.
+        try LicenseText.prepare(folder: licenses)
     }
 
     private static func game(_ game: Bestiary.Game) -> PawnShopCore.Game {
