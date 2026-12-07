@@ -26,6 +26,7 @@ jobs:
           fetch-depth: 0
 
       - name: Fetch artwork
+        id: artwork
         env:
           ARTWORK_SSH_KEY: ${{ secrets.ARTWORK_SSH_KEY }}
         run: |
@@ -37,6 +38,7 @@ jobs:
           chmod 600 "$RUNNER_TEMP/artwork_key"
           GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/artwork_key -o IdentitiesOnly=yes" \
             git submodule update --init --depth 1 Artwork
+          echo "fetched=true" >> "$GITHUB_OUTPUT"
 
       - name: Show toolchain
         run: swift --version
@@ -79,14 +81,21 @@ jobs:
             rm -rf Generated && cp -Rc "$dir" Generated && echo "hit=true" >> "$GITHUB_OUTPUT"
           fi
 
-      # Keeps this import, and drops older ones.
+      # Keeps this import, and drops older ones. An import made without the artwork (Dependabot's pull requests get no
+      # ARTWORK_SSH_KEY) serves this run only: its key names the Artwork commit, so keeping it would hand runs from main
+      # an import without card art.
       - name: Import the items
         if: ${{ !github.event.pull_request.head.repo.fork && steps.generated.outputs.hit != 'true' }}
         env:
           DIR: ${{ steps.generated.outputs.dir }}
+          ARTWORK_FETCHED: ${{ steps.artwork.outputs.fetched }}
         run: |
           REXARD_PACKS=Artwork/rexard scripts/import-items.sh
-          rm -rf "$(dirname "$DIR")" && mkdir -p "$(dirname "$DIR")" && cp -Rc Generated "$DIR"
+          if [ "$ARTWORK_FETCHED" = true ]; then
+            rm -rf "$(dirname "$DIR")" && mkdir -p "$(dirname "$DIR")" && cp -Rc Generated "$DIR"
+          else
+            echo "The artwork wasn't fetched; not keeping this import."
+          fi
 
       # Builds the iPad app and runs its UI tests, in a Simulator the CI Mac keeps booted (see the script).
       - name: Run the iPad UI tests
