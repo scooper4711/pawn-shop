@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-08
+
 ### Added
 - Sheets show their pages in Finder and in Quick Look on the Mac
 - A link to the 3D-printable pawn bases, in the Help menu on the Mac and in Settings on the iPad
@@ -27,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Paste Image no longer opens the image picker
 - On the Mac, Page Setup remembers the printer and paper chosen, borderless sizes included, and new sheets start on
   the paper last chosen
+
+[2.2.0]: https://github.com/scooper4711/pawn-shop/releases/tag/v2.2.0
 
 ## [2.1.0] - 2026-11-21
 
