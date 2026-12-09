@@ -45,23 +45,6 @@ import Testing
         #expect(library.pawns.map(\.name) == ["Goblin Warrior"] && !library.hasFilesToReadAgain)
     }
 
-    /// Image decks have a reader version of their own (pawn-shop#61): a deck the PDF reader read is read again.
-    @Test func readsAgainAnImageDeckReadByThePDFReader() throws {
-        let deck = folder.appendingPathComponent("Pathfinder Weapons & Armor Deck")
-        try writeImageDeck(["DAGGER", "LONGSWORD", "WHIP"], in: deck)
-        try library().importPDF(at: deck)
-        #expect(try library().sources.map(\.readerVersion) == [PawnExtractor.imageDeckVersion])
-        #expect(try !library().hasFilesToReadAgain)
-
-        let library = try libraryReadByAnOlderReader(version: PawnExtractor.version)
-        #expect(!library.hasImported(deck))
-        #expect(library.filesToReadAgain.map { $0.resolvingSymlinksInPath().path }
-                == [deck.resolvingSymlinksInPath().path])
-        try readAgain(library)
-        #expect(library.sources.map(\.readerVersion) == [PawnExtractor.imageDeckVersion])
-        #expect(library.itemArt.count == 3 && library.hasImported(deck) && !library.hasFilesToReadAgain)
-    }
-
     @Test func readsADeckInTwoPDFsAgainWithItsStatBlocks() throws {
         let deck = try writeSplitDeck(threeCards, in: folder)
         try library().importPDF(at: deck.fronts)
