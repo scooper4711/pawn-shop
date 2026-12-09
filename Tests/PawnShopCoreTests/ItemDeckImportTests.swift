@@ -18,7 +18,8 @@ import ArtExtractionTestSupport
         #expect(library.pawns.isEmpty && report.added == 0)
         #expect(report.itemArtAdded == 3 && library.itemArt.map(\.name).contains("Healing Potion"))
         #expect(library.itemArt.allSatisfy { if case .figure = $0.picture { true } else { false } })
-        #expect(FileManager.default.fileExists(atPath: library.fileURL(forSource: library.sources[0].id).path))
+        let source = try #require(library.sources.first)
+        #expect(FileManager.default.fileExists(atPath: library.fileURL(forSource: source.id).path))
     }
 
     @Test(.enabled(if: textRecognitionWorks, "Reads the cards' names, which needs Vision text recognition"))
@@ -40,7 +41,8 @@ import ArtExtractionTestSupport
         #expect(!FileManager.default.fileExists(atPath: library.fileURL(forSource: source.id).path))
     }
 
-    /// Text recognition can come back empty (a card it can't read, or a machine without it): nothing is added.
+    /// Text recognition can come back empty (a card it can't read, or a machine without it): nothing is added. This
+    /// is today's behavior, an import that adds nothing and says nothing, which tabletop-kit#168 may change.
     @Test func aDeckSoldAsPicturesWhoseNamesCantBeReadAddsNothing() throws {
         let deck = try product("Pathfinder Weapons & Armor Deck")
         try writeImageDeck(["DAGGER", "LONGSWORD", "WHIP"], in: deck)
@@ -77,6 +79,6 @@ import ArtExtractionTestSupport
         let destination = try #require(CGImageDestinationCreateWithURL(url as CFURL,
                                                                         UTType.jpeg.identifier as CFString, 1, nil))
         CGImageDestinationAddImage(destination, image, nil)
-        #expect(CGImageDestinationFinalize(destination))
+        try #require(CGImageDestinationFinalize(destination))
     }
 }
