@@ -37,6 +37,8 @@ add_extension() {
     write_entitlements "$entitlements" "$identifier"
     # Readable by all whatever the source's mode: installed, the bundle belongs to root (ITMS-90255).
     if is_store_build; then install -m 644 "$profile" "$appex/Contents/embedded.provisionprofile"; fi
+    # Before signing, as for the app (scripts/build-app.sh): the kit's packager checks nested code too.
+    .build/checkouts/tabletop-kit/scripts/stamp-sdk.sh "$appex/Contents/MacOS/$name"
     sign "$appex" "$entitlements"
 }
 
