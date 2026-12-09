@@ -22,7 +22,7 @@ import ArtExtractionTestSupport
         #expect(FileManager.default.fileExists(atPath: library.fileURL(forSource: source.id).path))
     }
 
-    @Test(.enabled(if: textRecognitionWorks, "Reads the cards' names, which needs Vision text recognition"))
+    @Test(.enabled(if: textRecognitionWorks, "text recognition doesn't work on this machine"))
     func writesTheItemsOfADeckSoldAsPicturesAndKeepsNoCopyOfTheFolder() throws {
         let deck = try product("Pathfinder Weapons & Armor Deck")
         try writeImageDeck(["DAGGER", "LONGSWORD", "WHIP"], in: deck)

@@ -46,7 +46,8 @@ import Testing
     }
 
     /// Image decks have a reader version of their own (pawn-shop#61): a deck the PDF reader read is read again.
-    @Test func readsAgainAnImageDeckReadByThePDFReader() throws {
+    @Test(.enabled(if: textRecognitionWorks, "text recognition doesn't work on this machine"))
+    func readsAgainAnImageDeckReadByThePDFReader() throws {
         let deck = folder.appendingPathComponent("Pathfinder Weapons & Armor Deck")
         try writeImageDeck(["DAGGER", "LONGSWORD", "WHIP"], in: deck)
         try library().importPDF(at: deck)
