@@ -44,6 +44,9 @@ BINARY="$BIN_DIR/$EXECUTABLE"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BINARY" "$APP/Contents/MacOS/$EXECUTABLE"
+# Before signing: on Xcode 27 `swift build` marks the binary with the wrong SDK, and macOS then gives the app the old
+# look (tabletop-kit#109).
+.build/checkouts/tabletop-kit/scripts/stamp-sdk.sh "$APP/Contents/MacOS/$EXECUTABLE"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 scripts/add-asset-icon.sh "$APP"
