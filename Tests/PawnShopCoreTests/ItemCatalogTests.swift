@@ -25,6 +25,21 @@ import ArtExtractionTestSupport
                 == ["Healing Potion (Minor)"])
     }
 
+    @Test func countsWhatTheFiltersHideAmongThePanesKinds() {
+        let consumables = ItemQuery(text: "longsword", kinds: [.consumable])
+        #expect(catalog.hiddenCount(consumables, among: ItemKind.itemKinds) == 1)
+        #expect(catalog.hiddenCount(consumables, among: ItemKind.spellKinds) == 0)
+        #expect(catalog.hiddenCount(ItemQuery(text: "healing", levels: 0...2), among: ItemKind.itemKinds) == 1)
+        #expect(catalog.hiddenCount(ItemQuery(kinds: Set(ItemKind.itemKinds)), among: ItemKind.itemKinds) == 0)
+    }
+
+    @Test func clearingTheFiltersKeepsTheText() {
+        var query = ItemQuery(text: "choker", games: [.starfinder], kinds: [.consumable], levels: 0...4,
+                              traditions: ["arcane"])
+        query.clearFilters()
+        #expect(query == ItemQuery(text: "choker"))
+    }
+
     @Test func sortsByNameThenLevel() {
         let twins = ItemCatalog(items: [catalogItem("Bomb", level: 3), catalogItem("Bomb", level: 1)])
         #expect(twins.search(ItemQuery()).map(\.level) == [1, 3])

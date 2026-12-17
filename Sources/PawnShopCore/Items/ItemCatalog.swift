@@ -21,6 +21,11 @@ public struct ItemQuery: Equatable, Sendable {
         self.levels = levels
         self.traditions = traditions
     }
+
+    /// Shows everything the text finds.
+    public mutating func clearFilters() { self = ItemQuery(text: text) }
+
+    var words: [String] { text.split(whereSeparator: \.isWhitespace).map(String.init) }
 }
 
 /// Every Pathfinder and Starfinder item and spell, from `Generated/Items/items.json` (written by `ItemImport`).
@@ -66,12 +71,23 @@ public struct ItemCatalog: Sendable {
 
     /// The items matching `query`, by name, then level.
     public func search(_ query: ItemQuery) -> [CatalogItem] {
-        let words = query.text.split(whereSeparator: \.isWhitespace).map(String.init)
+        let words = query.words
         return items.filter { matches($0, query: query, words: words) }
             .sorted { first, second in
                 let order = first.name.localizedStandardCompare(second.name)
                 return order == .orderedSame ? first.level < second.level : order == .orderedAscending
             }
+    }
+
+    /// How many items with `query`'s text its filters leave out, among items of `kinds`.
+    public func hiddenCount(_ query: ItemQuery, among kinds: [ItemKind]) -> Int {
+        let unfiltered = ItemQuery(text: query.text, kinds: Set(kinds))
+        return matchCount(unfiltered) - matchCount(query)
+    }
+
+    private func matchCount(_ query: ItemQuery) -> Int {
+        let words = query.words
+        return items.count { matches($0, query: query, words: words) }
     }
 
     private static func decoded<Value: Decodable>(_ type: Value.Type, from file: URL) -> Value? {

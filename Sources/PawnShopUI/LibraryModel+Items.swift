@@ -5,6 +5,10 @@ import PawnShopCore
 extension LibraryModel {
     func searchItems(_ query: ItemQuery) -> [CatalogItem] { catalog.search(query) }
 
+    func hiddenItemCount(_ query: ItemQuery, among kinds: [ItemKind]) -> Int {
+        catalog.hiddenCount(query, among: kinds)
+    }
+
     /// How many cards the item's or spell's text takes (R8.3.1).
     func cardCount(for item: CatalogItem) -> Int {
         guard let renderer else { return 1 }

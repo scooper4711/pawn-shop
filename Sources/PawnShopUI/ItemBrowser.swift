@@ -40,11 +40,18 @@ struct ItemBrowser: View {
 
     var body: some View {
         let results = library.searchItems(paneQuery)
+        let hiddenCount = library.hiddenItemCount(paneQuery, among: pane.kinds)
         VStack(spacing: 0) {
             ItemFilterBar(query: $query, pane: pane)
+            if hiddenCount > 0 {
+                HiddenByFiltersBar(count: hiddenCount) { query.clearFilters() }
+            }
             Divider()
             if library.catalog.items.isEmpty {
                 MissingCatalogView()
+            } else if results.isEmpty {
+                ContentUnavailableView("No \(pane.noun.capitalized)s Match", systemImage: "magnifyingglass")
+                    .frame(maxHeight: .infinity)
             } else {
                 grid(results)
             }
@@ -173,7 +180,7 @@ struct ItemFilterBar: View {
             }
             levelPicker
             Divider()
-            Button("Clear Filters") { query = ItemQuery(text: query.text) }
+            Button("Clear Filters") { query.clearFilters() }
         } label: {
             Image(systemName: isFiltered ? "line.3.horizontal.decrease.circle.fill"
                                          : "line.3.horizontal.decrease.circle")
@@ -201,6 +208,26 @@ struct ItemFilterBar: View {
                 set: { isOn in
                     if isOn { query[keyPath: keyPath].insert(value) } else { query[keyPath: keyPath].remove(value) }
                 })
+    }
+}
+
+/// Says how many items or spells the filters leave out, so a filter never hides one unnoticed (R8.1).
+private struct HiddenByFiltersBar: View {
+    let count: Int
+    let clear: () -> Void
+
+    var body: some View {
+        HStack {
+            Text("\(count) hidden by filters")
+                .foregroundStyle(.secondary)
+            Spacer()
+            Button("Clear Filters", action: clear)
+                .buttonStyle(.borderless)
+                .accessibilityIdentifier("clearHiddenByFilters")
+        }
+        .font(.caption)
+        .padding(.horizontal, 10)
+        .padding(.bottom, 8)
     }
 }
 
