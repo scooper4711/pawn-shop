@@ -45,6 +45,21 @@ final class LayoutUITests: XCTestCase {
         keepScreenshot("Items")
     }
 
+    /// Items opens with consumables only, so a search for a piece of equipment finds nothing at first.
+    func testASearchSaysWhatTheFiltersHide() {
+        showNewSheet(.landscapeLeft)
+        app.buttons["Items"].firstMatch.tap()
+        let search = app.textFields["Search names, traits and books"]
+        XCTAssertTrue(search.waitForExistence(timeout: 10), app.debugDescription)
+        search.tap()
+        search.typeText("choker of elocution")
+        XCTAssertTrue(app.staticTexts["2 hidden by filters"].waitForExistence(timeout: 10), app.debugDescription)
+        keepScreenshot("Items hidden by filters")
+        app.buttons["clearHiddenByFilters"].tap()
+        XCTAssertTrue(app.staticTexts["Choker of Elocution"].waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(app.buttons["clearHiddenByFilters"].exists, app.debugDescription)
+    }
+
     func testItemPreviewOpensFromTheContextMenu() {
         showNewSheet(.landscapeLeft)
         app.buttons["Items"].firstMatch.tap()

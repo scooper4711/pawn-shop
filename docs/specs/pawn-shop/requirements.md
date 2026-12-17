@@ -225,7 +225,8 @@ is cut out and folded at the heads, giving a two-ply pawn.
 Players forget the consumables they are given at the table; a printed card for each is a reminder to use it.
 - R8.1 The library pane has a Pawns | Items switch. Items lists every Pathfinder and Starfinder item from the
   pf2e system's equipment packs (consumables, weapons, armor, shields, ammunition, gear, treasure), searchable
-  by name, trait and category, and filtered by game, kind (consumables by default) and level.
+  by name, trait and category, and filtered by game, kind (consumables by default) and level. When filters hide
+  items the search would find, the pane says how many, with a button that clears the filters.
 - R8.2 An item is added to a sheet with a number of copies, as a pawn is; one sheet holds pawns and item cards
   together, and they are packed together (R4.5).
 - R8.3 An item prints as single-sided cards the size of Paizo's item decks (63 × 88 mm), cut like strips

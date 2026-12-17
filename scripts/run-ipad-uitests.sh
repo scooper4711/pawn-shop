@@ -18,7 +18,7 @@ cd "$(dirname "$0")/.."
 SOURCE="$(scripts/ipad-simulator-id.sh)"
 [ -n "$SOURCE" ] || { echo "Running the UI tests failed: no iPad simulator is installed." >&2; exit 1; }
 
-CI_SIMULATOR=/usr/local/libexec/ci-slots/simulator.sh
+CI_SIMULATOR="${CI_SIMULATOR:-/usr/local/libexec/ci-slots/simulator.sh}"
 LOG="$(mktemp)"
 DEVICE=""
 [ -x "$CI_SIMULATOR" ] && DEVICE="$("$CI_SIMULATOR" checkout "$SOURCE")"

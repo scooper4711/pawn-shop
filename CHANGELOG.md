@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Items and Spells say how many results the filters hide, with a button to clear the filters
+
 ## [2.2.0] - 2026-12-08
 
 ### Added
