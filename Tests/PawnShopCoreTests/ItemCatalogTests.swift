@@ -26,11 +26,14 @@ import ArtExtractionTestSupport
     }
 
     @Test func countsWhatTheFiltersHideAmongThePanesKinds() {
+        func hiddenCount(_ query: ItemQuery, among kinds: [ItemKind] = ItemKind.itemKinds) -> Int {
+            catalog.search(query, among: kinds).hiddenCount
+        }
         let consumables = ItemQuery(text: "longsword", kinds: [.consumable])
-        #expect(catalog.hiddenCount(consumables, among: ItemKind.itemKinds) == 1)
-        #expect(catalog.hiddenCount(consumables, among: ItemKind.spellKinds) == 0)
-        #expect(catalog.hiddenCount(ItemQuery(text: "healing", levels: 0...2), among: ItemKind.itemKinds) == 1)
-        #expect(catalog.hiddenCount(ItemQuery(kinds: Set(ItemKind.itemKinds)), among: ItemKind.itemKinds) == 0)
+        #expect(hiddenCount(consumables) == 1 && hiddenCount(consumables, among: ItemKind.spellKinds) == 0)
+        #expect(hiddenCount(ItemQuery(text: "healing", levels: 0...2)) == 1)
+        #expect(hiddenCount(ItemQuery()) == 0)
+        #expect(catalog.search(ItemQuery(), among: [.weapon]).items.map(\.name) == ["Longsword"])
     }
 
     @Test func clearingTheFiltersKeepsTheText() {

@@ -28,6 +28,12 @@ public struct ItemQuery: Equatable, Sendable {
     var words: [String] { text.split(whereSeparator: \.isWhitespace).map(String.init) }
 }
 
+/// What a search finds, and how many more items its filters hide.
+public struct ItemSearchResult: Equatable, Sendable {
+    public let items: [CatalogItem]
+    public let hiddenCount: Int
+}
+
 /// Every Pathfinder and Starfinder item and spell, from `Generated/Items/items.json` (written by `ItemImport`).
 public struct ItemCatalog: Sendable {
     /// The levels items have.
@@ -71,34 +77,38 @@ public struct ItemCatalog: Sendable {
 
     /// The items matching `query`, by name, then level.
     public func search(_ query: ItemQuery) -> [CatalogItem] {
-        let words = query.words
-        return items.filter { matches($0, query: query, words: words) }
-            .sorted { first, second in
-                let order = first.name.localizedStandardCompare(second.name)
-                return order == .orderedSame ? first.level < second.level : order == .orderedAscending
-            }
+        search(query, among: ItemKind.allCases).items
     }
 
-    /// How many items with `query`'s text its filters leave out, among items of `kinds`.
-    public func hiddenCount(_ query: ItemQuery, among kinds: [ItemKind]) -> Int {
-        let unfiltered = ItemQuery(text: query.text, kinds: Set(kinds))
-        return matchCount(unfiltered) - matchCount(query)
-    }
-
-    private func matchCount(_ query: ItemQuery) -> Int {
+    /// The items of `kinds` matching `query`, by name, then level, and how many more its text finds that its
+    /// filters hide. Each text is matched once: the search runs for every letter typed.
+    public func search(_ query: ItemQuery, among kinds: [ItemKind]) -> ItemSearchResult {
         let words = query.words
-        return items.count { matches($0, query: query, words: words) }
+        var found: [CatalogItem] = []
+        var hiddenCount = 0
+        for item in items where kinds.contains(item.kind) && matchesText(of: item, words: words) {
+            if passesFilters(item, query: query) { found.append(item) } else { hiddenCount += 1 }
+        }
+        found.sort { first, second in
+            let order = first.name.localizedStandardCompare(second.name)
+            return order == .orderedSame ? first.level < second.level : order == .orderedAscending
+        }
+        return ItemSearchResult(items: found, hiddenCount: hiddenCount)
     }
 
     private static func decoded<Value: Decodable>(_ type: Value.Type, from file: URL) -> Value? {
         (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode(type, from: $0) }
     }
 
-    private func matches(_ item: CatalogItem, query: ItemQuery, words: [String]) -> Bool {
-        guard query.games.isEmpty || query.games.contains(item.game),
-              query.kinds.isEmpty || query.kinds.contains(item.kind), query.levels.contains(item.level),
-              query.traditions.isEmpty || !query.traditions.isDisjoint(with: item.traditions)
-        else { return false }
+    private func passesFilters(_ item: CatalogItem, query: ItemQuery) -> Bool {
+        (query.games.isEmpty || query.games.contains(item.game))
+            && (query.kinds.isEmpty || query.kinds.contains(item.kind))
+            && query.levels.contains(item.level)
+            && (query.traditions.isEmpty || !query.traditions.isDisjoint(with: item.traditions))
+    }
+
+    private func matchesText(of item: CatalogItem, words: [String]) -> Bool {
+        guard !words.isEmpty else { return true }
         let haystack = item.name + " " + item.source
         let traitWords = item.traits.flatMap { $0.split(whereSeparator: \.isWhitespace) }
         let options: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive]

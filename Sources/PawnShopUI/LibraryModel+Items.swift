@@ -3,10 +3,8 @@ import PawnShopCore
 
 /// Items and spells, and the cards they print as.
 extension LibraryModel {
-    func searchItems(_ query: ItemQuery) -> [CatalogItem] { catalog.search(query) }
-
-    func hiddenItemCount(_ query: ItemQuery, among kinds: [ItemKind]) -> Int {
-        catalog.hiddenCount(query, among: kinds)
+    func searchItems(_ query: ItemQuery, among kinds: [ItemKind]) -> ItemSearchResult {
+        catalog.search(query, among: kinds)
     }
 
     /// How many cards the item's or spell's text takes (R8.3.1).

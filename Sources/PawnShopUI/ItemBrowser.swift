@@ -31,32 +31,24 @@ struct ItemBrowser: View {
         _query = State(initialValue: ItemQuery(kinds: pane.initialKinds))
     }
 
-    /// The query limited to the pane's kinds when no kind is chosen.
-    private var paneQuery: ItemQuery {
-        var paneQuery = query
-        if paneQuery.kinds.isEmpty { paneQuery.kinds = Set(pane.kinds) }
-        return paneQuery
-    }
-
     var body: some View {
-        let results = library.searchItems(paneQuery)
-        let hiddenCount = library.hiddenItemCount(paneQuery, among: pane.kinds)
+        let results = library.searchItems(query, among: pane.kinds)
         VStack(spacing: 0) {
             ItemFilterBar(query: $query, pane: pane)
-            if hiddenCount > 0 {
-                HiddenByFiltersBar(count: hiddenCount) { query.clearFilters() }
+            if results.hiddenCount > 0 {
+                HiddenByFiltersBar(count: results.hiddenCount) { query.clearFilters() }
             }
             Divider()
             if library.catalog.items.isEmpty {
                 MissingCatalogView()
-            } else if results.isEmpty {
+            } else if results.items.isEmpty {
                 ContentUnavailableView("No \(pane.noun.capitalized)s Match", systemImage: "magnifyingglass")
                     .frame(maxHeight: .infinity)
             } else {
-                grid(results)
+                grid(results.items)
             }
             Divider()
-            addBar(resultCount: results.count)
+            addBar(resultCount: results.items.count)
         }
     }
 
