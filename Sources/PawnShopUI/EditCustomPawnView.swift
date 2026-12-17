@@ -15,7 +15,18 @@ struct EditCustomPawnView: View {
     @State private var size = CreatureSize.medium
     /// The size the creature had, to write a size only when the user chose another (Medium stands for none).
     @State private var startingSize = CreatureSize.medium
-    @State private var art = CustomArt(imageFile: "")
+    @State private var art: CustomArt
+
+    /// The art starts here, not in `start()`: filling it in on appearing would change the scaling from the
+    /// default and fire the picker's onChange, which puts the picture back in the center.
+    init(pawn: Pawn) {
+        self.pawn = pawn
+        if case .custom(let current) = pawn.art {
+            _art = State(initialValue: current)
+        } else {
+            _art = State(initialValue: CustomArt(imageFile: ""))
+        }
+    }
 
     var body: some View {
         HStack(alignment: .top, spacing: 20) {
@@ -76,14 +87,14 @@ struct EditCustomPawnView: View {
         name = pawn.name
         startingSize = library.creatureSize(ofCustomPawn: pawn.id) ?? .medium
         size = startingSize
-        if case .custom(let current) = pawn.art { art = current }
         image = library.customImage(of: pawn)
     }
 
     private func save() {
         var edit = CustomPawnEdit()
         if pawn.isCustomCreature {
-            edit.name = name
+            // Only a changed name: a rename made in Turnkeeper while the form is open must stay.
+            if name != pawn.name { edit.name = name }
             if size != startingSize { edit.size = size }
         }
         if hasOwnImage { edit.art = art }
