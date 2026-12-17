@@ -277,7 +277,8 @@ final class LibraryModel {
         perform { try $0.save() }
     }
 
-    private func perform(_ change: (PawnLibrary) throws -> Void) {
+    /// Makes a change to the library, shows its error if any, and tells sync.
+    func perform(_ change: (PawnLibrary) throws -> Void) {
         guard let library else { return }
         do {
             try change(library)
