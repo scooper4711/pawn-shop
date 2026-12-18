@@ -3,10 +3,11 @@ import PawnShopCore
 import SharedLibraries
 import SwiftUI
 
-/// Changes a custom pawn after adding it (R3.6a): its name and size, which are its creature's in every app, and
-/// how the user's image sits on it. Art chosen from the library prints as its PDF prints it, so it has no
-/// placement; art pasted onto another app's creature keeps that creature's name and size.
-struct EditCustomPawnView: View {
+/// Changes any pawn in the library (R2.5, R3.6a): its name and keywords; its size, which for a custom pawn is its
+/// creature's in every app and for a pawn read from a PDF is Pawn Shop's own; and how the user's image sits on it.
+/// Art chosen from the library prints as its PDF prints it, so it has no placement; art pasted onto another app's
+/// creature keeps that creature's name and size.
+struct EditPawnView: View {
     let pawn: Pawn
     @Environment(LibraryModel.self) private var library
     @Environment(\.dismiss) private var dismiss
@@ -16,6 +17,10 @@ struct EditCustomPawnView: View {
     /// The size the creature had, to write a size only when the user chose another (Medium stands for none).
     @State private var startingSize = CreatureSize.medium
     @State private var art: CustomArt
+    @State private var keywords = ""
+    /// A PDF pawn's size, and the one it has as printed; nil for any other pawn.
+    @State private var printedSize: PawnSize?
+    @State private var ownSize: PawnSize?
 
     /// The art starts here, not in `start()`: filling it in on appearing would change the scaling from the
     /// default and fire the picker's onChange, which puts the picture back in the center.
@@ -35,10 +40,13 @@ struct EditCustomPawnView: View {
                     .frame(width: 200, height: 300)
             }
             Form {
-                if pawn.isCustomCreature { creatureFields }
+                nameField
+                if pawn.isCustomCreature { creatureSizeFields }
+                if ownSize != nil { printedSizeField }
+                keywordsField
                 if hasOwnImage { placementFields }
             }
-            .frame(width: 260)
+            .frame(width: 300)
         }
         .padding()
         .onAppear(perform: start)
@@ -46,7 +54,7 @@ struct EditCustomPawnView: View {
             ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             ToolbarItem(placement: .confirmationAction) { Button("Save", action: save) }
         }
-        .sheetToolbar(title: "Edit Custom Pawn")
+        .sheetToolbar(title: "Edit Pawn")
     }
 
     /// True when the pawn is drawn from the user's own image, which has a placement.
@@ -55,8 +63,16 @@ struct EditCustomPawnView: View {
         return false
     }
 
-    @ViewBuilder private var creatureFields: some View {
-        TextField("Name", text: $name)
+    /// Art pasted onto another app's creature has that creature's name, which only that app changes (R3.5a).
+    @ViewBuilder private var nameField: some View {
+        if pawn.isCreatureArt {
+            LabeledContent("Name", value: pawn.name)
+        } else {
+            TextField("Name", text: $name)
+        }
+    }
+
+    @ViewBuilder private var creatureSizeFields: some View {
         Picker("Size", selection: $size) {
             ForEach(CreatureSize.allCases, id: \.self) { Text($0.trait).tag($0) }
         }
@@ -65,6 +81,22 @@ struct EditCustomPawnView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
+    }
+
+    /// The size a PDF pawn prints at from now on, on every sheet it's added to (R2.5b).
+    @ViewBuilder private var printedSizeField: some View {
+        Picker("Size", selection: $printedSize) {
+            ForEach(PawnSize.allCases, id: \.self) { size in
+                Text(size == ownSize ? "\(size.displayName) (as printed)" : size.displayName).tag(Optional(size))
+            }
+        }
+    }
+
+    @ViewBuilder private var keywordsField: some View {
+        TextField("Keywords", text: $keywords, prompt: Text("dwarf, undead, hammer"))
+        Text("Separate keywords with commas. Tagging won't change keywords you've edited.")
+            .font(.caption)
+            .foregroundStyle(.secondary)
     }
 
     @ViewBuilder private var placementFields: some View {
@@ -88,17 +120,21 @@ struct EditCustomPawnView: View {
         startingSize = library.creatureSize(ofCustomPawn: pawn.id) ?? .medium
         size = startingSize
         image = library.customImage(of: pawn)
+        keywords = pawn.tags.joined(separator: ", ")
+        ownSize = library.ownSize(ofPrintedPawn: pawn.id)
+        printedSize = ownSize.map { _ in pawn.size }
     }
 
     private func save() {
-        var edit = CustomPawnEdit()
-        if pawn.isCustomCreature {
-            // Only a changed name: a rename made in Turnkeeper while the form is open must stay.
-            if name != pawn.name { edit.name = name }
-            if size != startingSize { edit.size = size }
-        }
+        var edit = PawnEdit()
+        // Only a changed name: a rename made in Turnkeeper while the form is open must stay.
+        if name != pawn.name { edit.name = name }
+        if pawn.isCustomCreature, size != startingSize { edit.size = size }
+        if printedSize != pawn.size { edit.printedSize = printedSize }
+        let tags = PawnTags.parsed(keywords)
+        if tags != pawn.tags { edit.tags = tags }
         if hasOwnImage { edit.art = art }
-        library.editCustomPawn(pawn.id, edit)
+        library.editPawn(pawn.id, edit)
         dismiss()
     }
 }

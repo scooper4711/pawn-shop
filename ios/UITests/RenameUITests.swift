@@ -25,8 +25,8 @@ final class RenameUITests: XCTestCase {
         let tile = app.staticTexts["Test Goblin"].firstMatch
         XCTAssertTrue(tile.waitForExistence(timeout: 15), app.debugDescription)
         tile.press(forDuration: 1.2)
-        let rename = app.buttons["Rename…"]
-        XCTAssertTrue(rename.waitForExistence(timeout: 5), "The pawn's menu has no Rename…")
+        let rename = app.buttons["Edit Pawn…"]
+        XCTAssertTrue(rename.waitForExistence(timeout: 5), "The pawn's menu has no Edit Pawn…")
         rename.tap()
 
         let field = app.textFields["Name"]
@@ -34,9 +34,9 @@ final class RenameUITests: XCTestCase {
         field.tap()
         let current = field.value as? String ?? ""
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count) + "Goblin Archer")
-        let confirm = app.buttons["Rename"]
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "The rename sheet has no Rename button")
-        XCTAssertTrue(confirm.isHittable, "The rename sheet's Rename button isn't on screen")
+        let confirm = app.buttons["Save"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "Edit Pawn has no Save button")
+        XCTAssertTrue(confirm.isHittable, "Edit Pawn's Save button isn't on screen")
         confirm.tap()
 
         XCTAssertTrue(app.staticTexts["Goblin Archer"].firstMatch.waitForExistence(timeout: 5),

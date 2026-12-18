@@ -22,8 +22,8 @@ library and prints the same sheets as the Mac app.
 - R2.3 Import from Scrollkeeper reads Scrollkeeper's downloads from the Tableside Toolkit's App Group, where
   Scrollkeeper on the iPad keeps them. Without them it asks once for the folder in Files and remembers it.
 - R2.4 Add Custom Pawn takes an image from the file browser or the clipboard.
-- R2.5 Long-pressing a pawn shows the Mac's context menu, with Rename… and Edit Keywords….
-- R2.6 Every sheet that asks something (Rename, Edit Keywords, Add Custom Pawn, Review Unnamed Pawns, and the
+- R2.5 Long-pressing a pawn shows the Mac's context menu, with Edit Pawn….
+- R2.6 Every sheet that asks something (Edit Pawn, Add Custom Pawn, Review Unnamed Pawns, and the
   Print and Export options) shows its title and its buttons in a bar at its top.
 
 ## R3 Printing

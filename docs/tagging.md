@@ -83,7 +83,7 @@ Pawn Shop starts tagging at once.
 - **Search:** type keywords in the library's search field. Every word you type must appear in the pawn's
   name, product, traits or keywords; "sword" also finds "longsword".
 - **See a pawn's tags:** hover over it, or select it and press Space.
-- **Correct them:** choose Edit Keywords… in the pawn's preview or its context menu (Control-click). Tagging
+- **Correct them:** choose Edit Pawn… in the pawn's preview or its context menu (Control-click). Tagging
   never changes keywords you edited, even if you change the model later.
 - **Names:** pawns printed without a name wait under Library ▸ Review Unnamed Pawns…, each with a suggested
   name to accept or change.
