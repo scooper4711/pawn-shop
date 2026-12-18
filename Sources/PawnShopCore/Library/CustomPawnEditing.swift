@@ -1,19 +1,27 @@
+import ArtExtraction
 import Foundation
 import SharedLibraries
 
-/// What Edit Custom Pawn changes (R3.6a). A field left nil stays as it is.
-public struct CustomPawnEdit: Equatable, Sendable {
+/// What Edit Pawn changes (R2.5, R3.6a). A field left nil stays as it is.
+public struct PawnEdit: Equatable, Sendable {
     /// The new name; ignored for art pasted onto another app's creature, whose name is that creature's.
     public var name: String?
-    /// The creature's new size, only when the user chose another one: a creature without one of the six sizes
-    /// shows as Medium, and saving that unchanged must not write Medium.
+    /// A custom creature's new size, only when the user chose another one: a creature without one of the six
+    /// sizes shows as Medium, and saving that unchanged must not write Medium.
     public var size: CreatureSize?
+    /// The size a pawn read from a PDF prints at (R2.5b); its own size takes a chosen one away.
+    public var printedSize: PawnSize?
+    /// The user's keywords, which tagging then keeps.
+    public var tags: [String]?
     /// How the user's image sits on the pawn; ignored for art chosen from the library.
     public var art: CustomArt?
 
-    public init(name: String? = nil, size: CreatureSize? = nil, art: CustomArt? = nil) {
+    public init(name: String? = nil, size: CreatureSize? = nil, printedSize: PawnSize? = nil, tags: [String]? = nil,
+                art: CustomArt? = nil) {
         self.name = name
         self.size = size
+        self.printedSize = printedSize
+        self.tags = tags
         self.art = art
     }
 }
@@ -37,18 +45,65 @@ public extension PawnLibrary {
         return customFolder.appendingPathComponent(art.imageFile)
     }
 
-    /// Saves what Edit Custom Pawn changed. The size goes to the creature in every app; a blank name is ignored.
-    func edit(_ id: UUID, _ edit: CustomPawnEdit) throws {
-        guard var pawn = pawn(id: id), keepsOwnSettings(id) else { return }
-        if let size = edit.size, creatures[id] != nil, size != creatures[id]?.size {
-            try shared.setCustomCreatureSize(size, id: id)
+    /// The size a pawn read from a PDF has as printed; nil for any other pawn.
+    func ownSize(ofPrintedPawn id: UUID) -> PawnSize? {
+        entries[id]?.size
+    }
+
+    /// Saves what Edit Pawn changed (R2.5, R3.6a). A custom creature's size goes to the creature in every app; a
+    /// PDF pawn's size is Pawn Shop's own. A blank name is ignored.
+    func edit(_ id: UUID, _ edit: PawnEdit) throws {
+        guard var pawn = pawn(id: id) else { return }
+        var sizeChanged = false
+        if keepsOwnSettings(id) {
+            if let size = edit.size, creatures[id] != nil, size != creatures[id]?.size {
+                try shared.setCustomCreatureSize(size, id: id)
+            }
+            if let art = edit.art, case .custom(let current) = pawn.art {
+                pawn.art = .custom(CustomArt(imageFile: current.imageFile, focus: art.focus,
+                                             showsName: art.showsName, scaling: art.scaling))
+            }
+        } else if let entry = entries[id] {
+            sizeChanged = edit.printedSize.map { keepPrintedSize($0, of: entry.id, printed: entry.size) } ?? false
+        } else {
+            return
         }
-        let name = edit.name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        if !name.isEmpty, !pawn.isCreatureArt { pawn.name = name }
-        if let art = edit.art, case .custom(let current) = pawn.art {
-            pawn.art = .custom(CustomArt(imageFile: current.imageFile, focus: art.focus, showsName: art.showsName,
-                                         scaling: art.scaling))
-        }
+        pawn.take(name: edit.name, tags: edit.tags)
         try update(pawn)
+        if sizeChanged { try saveOwn() }
+    }
+}
+
+extension PawnLibrary {
+    /// Keeps the size a PDF pawn prints at, without saving, and notes the change for syncing (R10.2). Its own size
+    /// takes the setting away, and settings with nothing left go. True when anything changed.
+    func keepPrintedSize(_ size: PawnSize, of id: UUID, printed: PawnSize) -> Bool {
+        let key = id.uuidString
+        let current = own.pawnSettings[key] ?? PawnSettings()
+        var settings = current
+        settings.size = size == printed ? nil : size
+        guard settings != current else { return false }
+        let isEmpty = settings == PawnSettings()
+        own.pawnSettings[key] = isEmpty ? nil : settings
+        own.customPawnsModified[key] = isEmpty ? nil : Date().timeIntervalSinceReferenceDate
+        customPawnChanges += 1
+        return true
+    }
+}
+
+extension Pawn {
+    /// Takes the user's name and keywords from Edit Pawn: a blank or unchanged name is ignored, and so is any name
+    /// for art pasted onto another app's creature.
+    mutating func take(name: String?, tags: [String]?) {
+        let trimmed = name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !trimmed.isEmpty, trimmed != self.name, !isCreatureArt {
+            self.name = trimmed
+            needsName = false
+            suggestedName = ""
+        }
+        if let tags, PawnTags.cleaned(tags) != self.tags {
+            self.tags = PawnTags.cleaned(tags)
+            tagsCorrected = true
+        }
     }
 }

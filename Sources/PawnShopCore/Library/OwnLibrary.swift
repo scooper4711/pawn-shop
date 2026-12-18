@@ -1,9 +1,11 @@
+import ArtExtraction
 import CoreGraphics
 import Foundation
 
-/// What is Pawn Shop's own about a custom creature's pawn (R3.6, shared libraries R4.8): how its art sits on the
-/// pawn, and its tags. A creature without any, such as one made in Turnkeeper, has these defaults.
-struct CustomPawnSettings: Codable, Equatable {
+/// What is Pawn Shop's own about a pawn (R3.6, R2.5b, shared libraries R4.8): for a custom creature's pawn, how its
+/// art sits on it and its tags; for a pawn read from a PDF, the size it prints at when the user chose another. A
+/// pawn without any, such as a creature made in Turnkeeper, has these defaults.
+struct PawnSettings: Codable, Equatable {
     /// Where the image sits (`CustomArt.focus`).
     var focus = CGPoint(x: 0.5, y: 0.5)
     var showsName = true
@@ -11,10 +13,13 @@ struct CustomPawnSettings: Codable, Equatable {
     var tags: [String] = []
     var tagModel = ""
     var tagsCorrected = false
+    /// The size a pawn read from a PDF prints at, when the user chose one other than its own; nil otherwise.
+    /// Saved only when set, so versions before 2.3 read the settings and leave this out when they save them.
+    var size: PawnSize?
 
     /// The settings with what `pawn` says: its tags, and its art's placement when it is drawn from the user's
     /// image. Art chosen from the library has no placement, so the one here stays.
-    func taking(_ pawn: Pawn) -> CustomPawnSettings {
+    func taking(_ pawn: Pawn) -> PawnSettings {
         var settings = self
         if case .custom(let art) = pawn.art {
             settings.focus = art.focus
@@ -49,7 +54,7 @@ struct OwnLibrary: Codable, Equatable {
     /// The custom pawns from before they became custom creatures, until they move in (R3.7).
     var customPawns: [Pawn] = []
     /// By the custom creature's ID.
-    var pawnSettings: [String: CustomPawnSettings] = [:]
+    var pawnSettings: [String: PawnSettings] = [:]
     /// IDs of the pawns the user removed that the other apps keep: hidden in Pawn Shop (R2.5).
     var hidden: Set<UUID> = []
     var importedFiles: [String: ImportedFile] = [:]
@@ -70,7 +75,7 @@ struct OwnLibrary: Codable, Equatable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         version = try container.decodeIfPresent(Int.self, forKey: .version) ?? OwnLibrary.currentVersion
         customPawns = try container.decodeIfPresent([Pawn].self, forKey: .customPawns) ?? []
-        pawnSettings = try container.decodeIfPresent([String: CustomPawnSettings].self, forKey: .pawnSettings) ?? [:]
+        pawnSettings = try container.decodeIfPresent([String: PawnSettings].self, forKey: .pawnSettings) ?? [:]
         hidden = try container.decodeIfPresent(Set<UUID>.self, forKey: .hidden) ?? []
         importedFiles = try container.decodeIfPresent([String: ImportedFile].self, forKey: .importedFiles) ?? [:]
         readAgain = try container.decodeIfPresent([String: String].self, forKey: .readAgain) ?? [:]

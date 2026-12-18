@@ -1,12 +1,14 @@
+import ArtExtraction
 import CoreGraphics
 import CryptoKit
 import Foundation
 
-/// What a custom pawn's record holds, as JSON with sorted keys (R10.2): what is Pawn Shop's own about the pawn.
-/// Its name, size and image are its creature's, and sync with the creature library. Fields are only ever added,
-/// as optionals, and a missing one keeps the value here. A digest is always taken of the payload as this version
-/// encodes it, never of the bytes that arrived, or two versions of the app would send their records over each
-/// other forever (tabletop-kit library sync design).
+/// What a pawn's record holds, as JSON with sorted keys (R10.2): what is Pawn Shop's own about the pawn. A custom
+/// pawn's name, size and image are its creature's, and sync with the creature library. Fields are only ever added,
+/// as optionals. A record replaces the settings here whole, so a missing field means none: a size the user took
+/// back travels like any other change (versions before 2.3 never send a pawn read from a PDF). A digest is always
+/// taken of the payload as this version encodes it, never of the bytes that arrived, or two versions of the app
+/// would send their records over each other forever (tabletop-kit library sync design).
 struct CustomPawnPayload: Codable, Equatable {
     /// The custom creature's ID.
     var id: UUID
@@ -18,11 +20,13 @@ struct CustomPawnPayload: Codable, Equatable {
     var tags: [String]
     var tagModel: String
     var tagsCorrected: Bool
+    /// The size a pawn read from a PDF prints at (`PawnSettings.size`); absent for none.
+    var size: PawnSize?
     /// The user's last change, in seconds since the reference date; 0 for a pawn made before changes were timed.
     var modified: Double
 
     /// The payload of a custom pawn's settings.
-    init(id: UUID, settings: CustomPawnSettings, modified: Double) {
+    init(id: UUID, settings: PawnSettings, modified: Double) {
         self.id = id
         focusX = Double(settings.focus.x)
         focusY = Double(settings.focus.y)
@@ -31,6 +35,7 @@ struct CustomPawnPayload: Codable, Equatable {
         tags = settings.tags
         tagModel = settings.tagModel
         tagsCorrected = settings.tagsCorrected
+        size = settings.size
         self.modified = modified
     }
 
@@ -48,9 +53,9 @@ struct CustomPawnPayload: Codable, Equatable {
     }
 
     /// The settings the payload describes.
-    var settings: CustomPawnSettings {
-        CustomPawnSettings(focus: CGPoint(x: focusX, y: focusY), showsName: showsName, scaling: scaling, tags: tags,
-                           tagModel: tagModel, tagsCorrected: tagsCorrected)
+    var settings: PawnSettings {
+        PawnSettings(focus: CGPoint(x: focusX, y: focusY), showsName: showsName, scaling: scaling, tags: tags,
+                           tagModel: tagModel, tagsCorrected: tagsCorrected, size: size)
     }
 
     /// The SHA-256 of a payload's bytes, in hexadecimal.
