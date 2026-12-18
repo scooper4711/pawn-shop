@@ -27,8 +27,9 @@ public final class PawnRenderer {
     private let images = BoundedCache<CGImage>(countLimit: 256, totalCostLimit: keptPictureBytes) { image in
         image.bytesPerRow * image.height
     }
-    /// The same PDFs opened with PDFKit, which knows where their text is; only tagging reads them.
+    /// The same PDFs opened with PDFKit, which knows where their text is: for tagging and copyright lines.
     private let textDocuments = BoundedCache<PDFDocument>(countLimit: 4)
+    let sheetFigures = BoundedCache<Figure?>(countLimit: 64)  // Renamed PDF faces' raw figures (#131).
     static let keptPictureBytes = 100 << 20
     /// The creatures of Battle Card pawns.
     private(set) lazy var figures = FigureReader(folders: folders)

@@ -21,9 +21,13 @@ extension PawnRenderer {
     /// Draws a PDF face's figure where the page has it, on white and without its printed words; false when the
     /// face has no figure to draw, so the face is drawn as printed.
     func drawFigure(of face: PawnFace, sourceID: String, in rect: CGRect, context: CGContext) -> Bool {
-        guard let page = document(sourceID)?.page(at: face.pageIndex + 1),
-              let figure = Figure.largest(inside: face.rect, among: PageScanner.images(on: page))
-        else { return false }
+        // Scanning the page and decoding its images takes most of the drawing, so the figure is kept.
+        let key = "\(sourceID)|\(face.pageIndex)|\(face.rect)"
+        guard let found = sheetFigures.value(for: key, make: { () -> Figure?? in
+            document(sourceID)?.page(at: face.pageIndex + 1).map {
+                Figure.largest(inside: face.rect, among: PageScanner.images(on: $0))
+            }
+        }), let figure = found else { return false }
         context.setFillColor(gray: 1, alpha: 1)
         context.fill(rect)
         context.saveGState()
@@ -55,8 +59,9 @@ extension PawnRenderer {
         guard let page = textDocument(sourceID)?.page(at: face.pageIndex),
               let lines = page.selection(for: face.rect)?.selectionsByLine()
         else { return nil }
+        // From the © on: PDFKit joins what shares a baseline, such as a name or badge printed beside it.
         return lines.compactMap(\.string)
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .first { $0.contains("©") }?.uppercased()
+            .compactMap { line in line.firstIndex(of: "©").map { String(line[$0...]) } }
+            .first?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
     }
 }
