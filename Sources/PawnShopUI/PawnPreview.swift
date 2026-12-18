@@ -11,6 +11,7 @@ struct PawnPreview: View {
     @Environment(LibraryModel.self) private var library
     @State private var editingKeywords = false
     @State private var renaming = false
+    @State private var editing = false
 
     var body: some View {
         ZStack {
@@ -36,6 +37,10 @@ struct PawnPreview: View {
                     Button("Rename…") { renaming = true }
                         .disabled(pawn.isCreatureArt)
                         .controlSize(.small)
+                    if pawn.isCustomCreature || pawn.isCreatureArt {
+                        Button("Edit Custom Pawn…") { editing = true }
+                            .controlSize(.small)
+                    }
                     Button("Edit Keywords…") { editingKeywords = true }
                         .controlSize(.small)
                 }
@@ -49,6 +54,7 @@ struct PawnPreview: View {
         .sheet(isPresented: $editingKeywords) {
             EditKeywordsView(pawn: pawn) { library.correctTags($0, of: pawn.id) }
         }
+        .sheet(isPresented: $editing) { EditCustomPawnView(pawn: pawn) }
         .sheet(isPresented: $renaming) {
             RenamePawnView(pawn: pawn) { library.rename(pawn.id, to: $0) }
         }

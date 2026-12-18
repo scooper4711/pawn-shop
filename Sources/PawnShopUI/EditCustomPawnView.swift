@@ -1,0 +1,104 @@
+import ArtExtraction
+import PawnShopCore
+import SharedLibraries
+import SwiftUI
+
+/// Changes a custom pawn after adding it (R3.6a): its name and size, which are its creature's in every app, and
+/// how the user's image sits on it. Art chosen from the library prints as its PDF prints it, so it has no
+/// placement; art pasted onto another app's creature keeps that creature's name and size.
+struct EditCustomPawnView: View {
+    let pawn: Pawn
+    @Environment(LibraryModel.self) private var library
+    @Environment(\.dismiss) private var dismiss
+    @State private var image: CGImage?
+    @State private var name = ""
+    @State private var size = CreatureSize.medium
+    /// The size the creature had, to write a size only when the user chose another (Medium stands for none).
+    @State private var startingSize = CreatureSize.medium
+    @State private var art: CustomArt
+
+    /// The art starts here, not in `start()`: filling it in on appearing would change the scaling from the
+    /// default and fire the picker's onChange, which puts the picture back in the center.
+    init(pawn: Pawn) {
+        self.pawn = pawn
+        if case .custom(let current) = pawn.art {
+            _art = State(initialValue: current)
+        } else {
+            _art = State(initialValue: CustomArt(imageFile: ""))
+        }
+    }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 20) {
+            if hasOwnImage {
+                CustomPawnPreview(image: image, name: name, size: size.pawnSize, art: $art)
+                    .frame(width: 200, height: 300)
+            }
+            Form {
+                if pawn.isCustomCreature { creatureFields }
+                if hasOwnImage { placementFields }
+            }
+            .frame(width: 260)
+        }
+        .padding()
+        .onAppear(perform: start)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+            ToolbarItem(placement: .confirmationAction) { Button("Save", action: save) }
+        }
+        .sheetToolbar(title: "Edit Custom Pawn")
+    }
+
+    /// True when the pawn is drawn from the user's own image, which has a placement.
+    private var hasOwnImage: Bool {
+        if case .custom = pawn.art { return true }
+        return false
+    }
+
+    @ViewBuilder private var creatureFields: some View {
+        TextField("Name", text: $name)
+        Picker("Size", selection: $size) {
+            ForEach(CreatureSize.allCases, id: \.self) { Text($0.trait).tag($0) }
+        }
+        if library.hasStatBlock(pawn.id) {
+            Text("Its name and size change in Turnkeeper too.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder private var placementFields: some View {
+        Picker("Picture", selection: $art.scaling) {
+            ForEach(ArtScaling.allCases, id: \.self) { Text($0.displayName).tag($0) }
+        }
+        #if os(macOS)
+        .pickerStyle(.radioGroup)
+        #else
+        .pickerStyle(.inline)
+        #endif
+        .onChange(of: art.scaling) { art.focus = CGPoint(x: 0.5, y: 0.5) }
+        Toggle("Print the name", isOn: $art.showsName)
+        Text("Drag the art in the preview to place it.")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+    }
+
+    private func start() {
+        name = pawn.name
+        startingSize = library.creatureSize(ofCustomPawn: pawn.id) ?? .medium
+        size = startingSize
+        image = library.customImage(of: pawn)
+    }
+
+    private func save() {
+        var edit = CustomPawnEdit()
+        if pawn.isCustomCreature {
+            // Only a changed name: a rename made in Turnkeeper while the form is open must stay.
+            if name != pawn.name { edit.name = name }
+            if size != startingSize { edit.size = size }
+        }
+        if hasOwnImage { edit.art = art }
+        library.editCustomPawn(pawn.id, edit)
+        dismiss()
+    }
+}

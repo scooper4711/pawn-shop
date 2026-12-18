@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Edit Custom Pawn changes a custom pawn's size, picture placement and printed name after adding it
+
 ### Fixed
 - Items and Spells say how many results the filters hide, with a button to clear the filters
 

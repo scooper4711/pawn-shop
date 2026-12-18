@@ -164,8 +164,14 @@ is cut out and folded at the heads, giving a two-ply pawn.
   the creature's and can't be changed here. Removing it hides it in Pawn Shop only (R2.5), without a question.
 - R3.6 Renaming a custom pawn renames its creature in every app, and a rename made in Turnkeeper shows here. The
   image's placement and scaling, whether the name is printed, and the tags are Pawn Shop's own (shared libraries
-  R4.8); a creature made in Turnkeeper starts filled, centered and with its name printed. Changing the size after
-  adding comes with editing a custom pawn (issue #20).
+  R4.8); a creature made in Turnkeeper starts filled, centered and with its name printed.
+- R3.6a Edit Custom Pawn… (the pawn's context menu and its large preview) changes a custom pawn after adding it,
+  without making it again: its name and size, which are its creature's in every app, and how its image sits:
+  scaling, placement and whether the name is printed. The image itself stays: another picture is another pawn.
+  The size is written only when the user picks another one, so a creature without one of the six sizes, shown as
+  Medium, keeps having none, and a Tiny one stays Tiny. A pawn drawn from art chosen from the library has no
+  placement to edit; art pasted onto another app's creature (R3.5a) has only its placement. Sheets the pawn is on
+  show the change, and a larger size can give a sheet another page.
 - R3.7 The first launch of this version moves the custom pawns into the creature library, once (shared libraries
   R6.6): each keeps its ID, name and size, so sheets saved before keep finding it, and its image moves rather
   than copies. A move cut short finishes at the next launch.
