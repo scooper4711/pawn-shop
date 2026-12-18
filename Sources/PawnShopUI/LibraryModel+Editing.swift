@@ -11,7 +11,7 @@ extension LibraryModel {
         perform { try $0.edit(id, edit) }
     }
 
-    /// The size a pawn read from a PDF has as printed; nil for any other pawn.
+    /// The size a pawn from the shared library has as printed; nil for a custom pawn.
     func ownSize(ofPrintedPawn id: UUID) -> PawnSize? {
         library?.ownSize(ofPrintedPawn: id)
     }

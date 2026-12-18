@@ -20,10 +20,7 @@ public extension SheetEntry {
     func applied(to pawn: Pawn) -> Pawn {
         var printed = pawn
         if let name { printed.name = name }
-        if let size, size != pawn.size {
-            if case .pdf = pawn.art { printed.printScale = size.outlineSize.height / pawn.size.outlineSize.height }
-            printed.size = size
-        }
+        if let size { printed.resize(to: size) }
         if let showsName {
             if case .custom(var art) = pawn.art {
                 art.showsName = showsName
@@ -55,5 +52,16 @@ public extension SheetEntry {
         var plain = self
         plain.showsName = nil
         showsName = newShowsName == plain.printsName(of: pawn) ? nil : newShowsName
+    }
+}
+
+extension Pawn {
+    /// Prints the pawn at `size`: in the library (R2.5b) or on one sheet over that (R12.6a). A face cut from a
+    /// PDF is drawn at its outline on the page, so it is scaled by the new outline over the one it prints at now;
+    /// other art is drawn at its size's outline.
+    mutating func resize(to size: PawnSize) {
+        guard size != self.size else { return }
+        if case .pdf = art { printScale *= size.outlineSize.height / self.size.outlineSize.height }
+        self.size = size
     }
 }

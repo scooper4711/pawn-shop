@@ -45,7 +45,8 @@ public extension PawnLibrary {
         return customFolder.appendingPathComponent(art.imageFile)
     }
 
-    /// The size a pawn read from a PDF has as printed; nil for any other pawn.
+    /// The size a pawn from the shared library (a pawn box's, a token, a card or a saved picture) has as printed;
+    /// nil for a custom pawn.
     func ownSize(ofPrintedPawn id: UUID) -> PawnSize? {
         entries[id]?.size
     }
@@ -68,9 +69,10 @@ public extension PawnLibrary {
         } else {
             return
         }
+        // The size is saved first, so a failing note can't leave it changed in memory only.
+        if sizeChanged { try saveOwn() }
         pawn.take(name: edit.name, tags: edit.tags)
         try update(pawn)
-        if sizeChanged { try saveOwn() }
     }
 }
 

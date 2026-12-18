@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import Testing
+import ArtExtraction
 import ArtExtractionTestSupport
 @testable import PawnShopCore
 
@@ -35,6 +36,23 @@ import ArtExtractionTestSupport
         let reopened = try PawnLibrary(folder: folder.appendingPathComponent("Mac"))
         #expect(reopened.pawn(id: id)?.size == .large)
         #expect(reopened.ownSize(ofPrintedPawn: id) == .medium)
+    }
+
+    /// What prints, not only what the library says (Maud's finding): the face cut from the PDF is scaled.
+    @Test func aChosenSizeScalesTheFaceAndASheetsSizeGoesOnTop() throws {
+        let library = try device("Mac")
+        let id = try goblinID(in: library)
+        let renderer = PawnRenderer(library: library)
+        let printed = renderer.uprightSize(of: try #require(library.pawn(id: id))).height
+        try library.edit(id, PawnEdit(printedSize: .large))
+        let large = try #require(library.pawn(id: id))
+        let ratio = { (size: PawnSize) in size.outlineSize.height / PawnSize.medium.outlineSize.height }
+        #expect(abs(renderer.uprightSize(of: large).height - printed * ratio(.large)) < 0.01)
+        var entry = SheetEntry(pawnID: id, count: 1)
+        entry.size = .huge
+        #expect(abs(renderer.uprightSize(of: entry.applied(to: large)).height - printed * ratio(.huge)) < 0.01)
+        try library.edit(id, PawnEdit(printedSize: .medium))
+        #expect(abs(renderer.uprightSize(of: try #require(library.pawn(id: id))).height - printed) < 0.01)
     }
 
     @Test func itsOwnSizeTakesTheChosenOneAway() throws {

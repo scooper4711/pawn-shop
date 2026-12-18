@@ -167,7 +167,7 @@ public final class PawnLibrary {
                 ItemArtwork(entry: entry).map { items.append($0) }
             } else if !isHidden(entry) {
                 var pawn = Pawn(entry: entry, note: notes[entry.id], reachable: reachable)
-                pawn.size = own.pawnSettings[entry.id.uuidString]?.size ?? pawn.size
+                own.pawnSettings[entry.id.uuidString]?.size.map { pawn.resize(to: $0) }
                 extracted.append(pawn)
             }
         }

@@ -166,7 +166,8 @@ is cut out and folded at the heads, giving a two-ply pawn.
 - R3.6 Renaming a custom pawn renames its creature in every app, and a rename made in Turnkeeper shows here. The
   image's placement and scaling, whether the name is printed, and the tags are Pawn Shop's own (shared libraries
   R4.8); a creature made in Turnkeeper starts filled, centered and with its name printed.
-- R2.5b A pawn read from a PDF prints at the size Edit Pawn gives it, on every sheet it is added to from then
+- R2.5b A pawn from the shared library (a pawn box's, a token, a card or a saved picture) prints at the size
+  Edit Pawn gives it, a face cut from a PDF scaled by the outlines' ratio, on every sheet it is added to from then
   on, on every device (R10.2). Its size as printed stays the default: choosing it again takes the setting away.
   The size is Pawn Shop's own, kept by the pawn's ID in its own library; versions before 2.3 ignore it, and save
   it away when they save the library on the same device. When the art is re-keyed, the size stays behind for now
