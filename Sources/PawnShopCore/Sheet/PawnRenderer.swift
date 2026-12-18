@@ -64,7 +64,8 @@ public final class PawnRenderer {
     /// The pawn's outline size, upright.
     public func uprightSize(of pawn: Pawn) -> CGSize {
         switch pawn.art {
-        case .pdf(_, let front, _): front.uprightSize
+        case .pdf(_, let front, _): front.uprightSize.applying(CGAffineTransform(scaleX: pawn.printScale,
+                                                                                   y: pawn.printScale))
         case .custom, .token, .card, .picture: pawn.size.outlineSize
         }
     }
@@ -90,6 +91,7 @@ public final class PawnRenderer {
         case .picture:
             drawPicture(of: pawn, side: side, in: rect, context: context)
         }
+        if pawn.printsNameBand { drawNameBand(pawn.name, in: rect, context: context) }
         context.restoreGState()
     }
 

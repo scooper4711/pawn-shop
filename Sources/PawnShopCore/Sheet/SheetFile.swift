@@ -18,13 +18,15 @@ public enum SheetFileError: Error, Equatable, LocalizedError {
 
 /// What a `.pawnsheet` file holds: its format, the sheet, and the small pictures of its pages (R12).
 public struct SheetFile: Encodable, Equatable, Sendable {
-    /// The newest format this app opens (R12.6): 2, in which a sheet another app made may leave its settings out.
-    /// Raise it only for a change an older app would get wrong: one that only adds keys, which older apps ignore,
-    /// keeps the number.
-    public static let currentFormatVersion = 2
-    /// The format this app saves: 1, because a sheet it saves holds its settings, so apps that only know format 1
-    /// keep opening it.
-    public static let savedFormatVersion = 1
+    /// The newest format this app opens (R12.6): 3, in which a pawn may have a name, size or printed name of its
+    /// own on the sheet. Raise it only for a change an older app would get wrong: one that only adds keys, which
+    /// older apps ignore, keeps the number.
+    public static let currentFormatVersion = 3
+    /// The format a sheet saves as: 1, which every version opens, because a sheet it saves holds its settings;
+    /// 3 when a pawn has its own name, size or printed name on it, which older versions would drop on saving.
+    public var savedFormatVersion: Int {
+        sheet.entries.contains(where: \.hasOwnLooks) ? 3 : 1
+    }
     /// What the sheet's list says when the file comes from a newer reader and some of its pawns aren't found.
     public static let newerReaderNotice =
         "This sheet was made with a newer version of Pawn Shop. Update Pawn Shop to see the pawns missing here."
@@ -68,7 +70,7 @@ public struct SheetFile: Encodable, Equatable, Sendable {
     /// file.
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: SheetFileHeader.CodingKeys.self)
-        try container.encode(Self.savedFormatVersion, forKey: .formatVersion)
+        try container.encode(savedFormatVersion, forKey: .formatVersion)
         try container.encodeIfPresent(readerVersion, forKey: .readerVersion)
         try sheet.encode(to: encoder)
         try previews.encode(to: encoder)

@@ -199,6 +199,12 @@ public struct Pawn: Codable, Identifiable, Hashable, Sendable {
     /// True for the pawn of art pasted onto a creature that isn't a custom one, such as a bestiary creature
     /// (R3.5a): its name is the creature's, so it isn't renamed here. Not saved with the pawn either.
     public internal(set) var isCreatureArt = false
+    /// How much larger a sheet prints the pawn's PDF face than the PDF does, for a size of the sheet's own
+    /// (`SheetEntry.applied(to:)`). Not saved with the pawn.
+    public internal(set) var printScale: CGFloat = 1
+    /// True when a sheet prints the name below art that has none of its own (`SheetEntry.applied(to:)`).
+    /// Not saved with the pawn.
+    public internal(set) var printsNameBand = false
 
     public init(id: UUID = UUID(), name: String, size: PawnSize, art: PawnArt,
                 fingerprint: ArtFingerprint = ArtFingerprint(imageDigests: []), appearances: [Appearance] = [],

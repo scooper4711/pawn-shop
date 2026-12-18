@@ -28,7 +28,8 @@ public struct SheetExporter {
                 return LayoutItem(entryID: entry.id, stripSize: ItemCard.size, count: entry.count,
                                   cardsPerCopy: cards)
             }
-            let upright = library.pawn(id: pawnID).map(renderer.uprightSize(of:)) ?? Self.placeholderSize
+            let upright = library.pawn(id: pawnID).map { renderer.uprightSize(of: entry.applied(to: $0)) }
+                ?? Self.placeholderSize
             let strip = LayoutItem.stripSize(forPawn: upright, footRoom: sheet.settings.footRoom)
             return LayoutItem(entryID: entry.id, stripSize: strip, count: entry.count)
         }
@@ -73,7 +74,8 @@ public struct SheetExporter {
                     ItemCardContent(item: $0, artwork: matcher.artwork(for: $0), card: placed.card)
                 })
             case .pawn(let pawnID):
-                return .pawn(library.pawn(id: pawnID).map(StripPawn.found) ?? .missing(entry.missingDescription))
+                return .pawn(library.pawn(id: pawnID).map { .found(entry.applied(to: $0)) }
+                    ?? .missing(entry.missingDescription))
             }
         }
     }

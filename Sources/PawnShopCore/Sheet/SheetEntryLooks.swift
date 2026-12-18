@@ -1,0 +1,51 @@
+import ArtExtraction
+import CoreGraphics
+import Foundation
+
+/// A pawn's name, size and printed name of its own on one sheet (#131), over the library's. The same pawn can be
+/// on a sheet twice, as "Goblin" and as a Large "Goblin Boss".
+public extension SheetEntry {
+    /// True when the entry gives its pawn a name, size or printed name of its own, which older versions would
+    /// drop on saving (so the sheet saves as format 3).
+    var hasOwnLooks: Bool {
+        name != nil || size != nil || showsName != nil
+    }
+
+    /// The pawn as this sheet prints it.
+    func applied(to pawn: Pawn) -> Pawn {
+        var printed = pawn
+        if let name { printed.name = name }
+        if let size, size != pawn.size {
+            if case .pdf = pawn.art { printed.printScale = size.outlineSize.height / pawn.size.outlineSize.height }
+            printed.size = size
+        }
+        if let showsName {
+            if case .custom(var art) = pawn.art {
+                art.showsName = showsName
+                printed.art = .custom(art)
+            } else {
+                printed.printsNameBand = showsName
+            }
+        }
+        return printed
+    }
+
+    /// True when the pawn prints its name on this sheet: the entry's choice, else the pawn's own.
+    func printsName(of pawn: Pawn) -> Bool {
+        if let showsName { return showsName }
+        if case .custom(let art) = pawn.art { return art.showsName }
+        return false
+    }
+
+    /// Gives the entry what the sheet's form chose, keeping only what differs from the library's pawn, so
+    /// choosing the library's values again makes it a plain entry (format 1) again.
+    mutating func setLooks(name newName: String, size newSize: PawnSize, showsName newShowsName: Bool,
+                           over pawn: Pawn) {
+        let trimmed = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        name = trimmed.isEmpty || trimmed == pawn.name ? nil : trimmed
+        size = newSize == pawn.size ? nil : newSize
+        var plain = self
+        plain.showsName = nil
+        showsName = newShowsName == plain.printsName(of: pawn) ? nil : newShowsName
+    }
+}

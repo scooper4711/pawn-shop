@@ -90,6 +90,12 @@ public struct SheetEntry: Codable, Hashable, Identifiable, Sendable {
     /// What the pawn is called and where it is printed, so a device without it can say what is missing (shared
     /// libraries R2.8); nil for an item card, and for a pawn until the sheet is labeled (`PawnLibrary.labeled`).
     public var label: ArtReference?
+    /// This sheet's own name for the pawn, over the library's (#131); nil to print the library's.
+    public var name: String?
+    /// This sheet's own size for the pawn (#131); nil to print the library's.
+    public var size: PawnSize?
+    /// Whether this sheet prints the pawn's name (#131); nil for the pawn's own choice.
+    public var showsName: Bool?
 
     public init(id: UUID = UUID(), content: SheetContent, count: Int) {
         self.id = id
@@ -120,13 +126,16 @@ public struct SheetEntry: Codable, Hashable, Identifiable, Sendable {
     }
 
     // A pawn is saved under `pawnID`, as before items, so older versions still open sheets of pawns alone.
-    private enum CodingKeys: String, CodingKey { case id, pawnID, itemID, count, label }
+    private enum CodingKeys: String, CodingKey { case id, pawnID, itemID, count, label, name, size, showsName }
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(UUID.self, forKey: .id)
         count = try container.decode(Int.self, forKey: .count)
         label = try container.decodeIfPresent(ArtReference.self, forKey: .label)
+        name = try container.decodeIfPresent(String.self, forKey: .name)
+        size = try container.decodeIfPresent(PawnSize.self, forKey: .size)
+        showsName = try container.decodeIfPresent(Bool.self, forKey: .showsName)
         if let itemID = try container.decodeIfPresent(String.self, forKey: .itemID) {
             content = .item(itemID)
         } else {
@@ -139,6 +148,9 @@ public struct SheetEntry: Codable, Hashable, Identifiable, Sendable {
         try container.encode(id, forKey: .id)
         try container.encode(count, forKey: .count)
         try container.encodeIfPresent(label, forKey: .label)
+        try container.encodeIfPresent(name, forKey: .name)
+        try container.encodeIfPresent(size, forKey: .size)
+        try container.encodeIfPresent(showsName, forKey: .showsName)
         switch content {
         case .pawn(let pawnID): try container.encode(pawnID, forKey: .pawnID)
         case .item(let itemID): try container.encode(itemID, forKey: .itemID)
@@ -172,14 +184,21 @@ public struct PawnSheet: Codable, Hashable, Sendable {
         add(.pawn(pawnID), copies: copies)
     }
 
-    /// Adds copies of a pawn or item card, to its existing entry when it has one.
+    /// Adds copies of a pawn or item card, to its existing entry when it has one without looks of its own.
     public mutating func add(_ content: SheetContent, copies: Int = 1) {
         guard copies > 0 else { return }
-        if let index = entries.firstIndex(where: { $0.content == content }) {
+        if let index = entries.firstIndex(where: { $0.content == content && !$0.hasOwnLooks }) {
             entries[index].count += copies
         } else {
             entries.append(SheetEntry(content: content, count: copies))
         }
+    }
+
+    /// Puts a second entry for `entryID`'s pawn right after it, with one copy and the library's looks, to give
+    /// it a name or size of its own (#131).
+    public mutating func duplicate(_ entryID: UUID) {
+        guard let index = entries.firstIndex(where: { $0.id == entryID }) else { return }
+        entries.insert(SheetEntry(content: entries[index].content, count: 1), at: index + 1)
     }
 
     /// Adds copies of each pawn or item card, in order.

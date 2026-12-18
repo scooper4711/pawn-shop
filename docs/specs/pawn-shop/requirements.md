@@ -360,6 +360,13 @@ each of the user's devices.
     1 and 2.
   - The app saves format 1, since a sheet it saves holds its settings: apps that only know format 1 keep opening
     it.
+- R12.6a A pawn on a sheet can have a name and size of its own there, and its own choice of printing the name
+  (#131), set with Edit on This Sheet… in the sheet's list; the library's pawn and other sheets don't change.
+  Add Another puts the pawn on the sheet a second time, to give it other ones; adding from the library adds to
+  the pawn's entry without such changes. A pawn printed from a PDF prints its face scaled to the chosen size, and
+  can print a name band. A sheet with such a change saves as format 3, which older versions refuse ("Update Pawn
+  Shop") rather than print the library's pawn and drop the change on saving (Stephen, 2026-12-18); a sheet
+  without one stays format 1, which every version opens.
 - R12.7 A saved sheet says which version of the PDF reader made the library its pawns come from. A sheet from a
   newer reader than the app's may name pawns the app doesn't find; where it lacks one, the sheet's list says the
   sheet was made with a newer Pawn Shop and to update.
