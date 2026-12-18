@@ -29,7 +29,7 @@ public extension SheetEntry {
                 art.showsName = showsName
                 printed.art = .custom(art)
             } else {
-                printed.printsNameBand = showsName
+                printed.sheetPrintsName = showsName
             }
         }
         return printed
@@ -38,8 +38,11 @@ public extension SheetEntry {
     /// True when the pawn prints its name on this sheet: the entry's choice, else the pawn's own.
     func printsName(of pawn: Pawn) -> Bool {
         if let showsName { return showsName }
-        if case .custom(let art) = pawn.art { return art.showsName }
-        return false
+        switch pawn.art {
+        case .custom(let art): return art.showsName
+        case .pdf: return false
+        case .card, .token, .picture: return true
+        }
     }
 
     /// Gives the entry what the sheet's form chose, keeping only what differs from the library's pawn, so

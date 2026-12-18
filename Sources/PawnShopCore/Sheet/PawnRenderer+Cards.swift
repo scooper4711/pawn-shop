@@ -9,7 +9,7 @@ extension PawnRenderer {
         context.setFillColor(gray: 1, alpha: 1)
         context.fill(rect)
         drawCardFigure(art, in: Self.areaAboveName(pawn.name, in: rect), mirrored: side == .back, context: context)
-        drawNameBand(pawn.name, in: rect, context: context)
+        if pawn.sheetPrintsName ?? true { drawNameBand(pawn.name, in: rect, context: context) }
     }
 
     /// A token's, card's or saved picture alone, without the name, `height` pixels tall; nil for other pawns.

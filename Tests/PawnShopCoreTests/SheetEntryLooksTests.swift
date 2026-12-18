@@ -44,7 +44,7 @@ import ArtExtractionTestSupport
         entry.setLooks(name: "Goblin Boss", size: .large, showsName: true, over: goblin)
         #expect(entry.looksKey != SheetEntry(pawnID: goblin.id, count: 1).looksKey)
         let printed = entry.applied(to: goblin)
-        #expect(printed.name == "Goblin Boss" && printed.size == .large && printed.printsNameBand)
+        #expect(printed.name == "Goblin Boss" && printed.size == .large && printed.sheetPrintsName == true)
         #expect(printed.printScale == PawnSize.large.outlineSize.height / PawnSize.medium.outlineSize.height)
         let renderer = PawnRenderer(library: try PawnLibrary(folder: temporaryFolder()))
         #expect(renderer.uprightSize(of: printed).height > renderer.uprightSize(of: goblin).height)
@@ -55,7 +55,24 @@ import ArtExtractionTestSupport
         #expect(entry.printsName(of: hero))
         entry.setLooks(name: "Hero", size: .medium, showsName: false, over: hero)
         guard case .custom(let art) = entry.applied(to: hero).art else { Issue.record("not custom"); return }
-        #expect(!art.showsName && !entry.applied(to: hero).printsNameBand && entry.showsName == false)
+        #expect(!art.showsName && entry.applied(to: hero).sheetPrintsName == nil && entry.showsName == false)
+    }
+
+    @Test func aSheetCanHideTheNameOfArtThatAlwaysPrintsOne() {
+        let saved = Pawn(name: "Ogre", size: .large, art: .picture(PictureArt(sourceID: "box", picture: "ogre.png")))
+        var entry = SheetEntry(pawnID: saved.id, count: 1)
+        #expect(entry.printsName(of: saved) && entry.applied(to: saved).sheetPrintsName == nil)
+        entry.setLooks(name: "Ogre", size: .large, showsName: false, over: saved)
+        #expect(entry.applied(to: saved).sheetPrintsName == false && entry.showsName == false)
+    }
+
+    @Test func aFaceThatCantBeReadPrintsAsTodayWithoutACopyright() throws {
+        var entry = SheetEntry(pawnID: goblin.id, count: 1)
+        entry.setLooks(name: "Goblin Boss", size: .medium, showsName: true, over: goblin)
+        let renderer = PawnRenderer(library: try PawnLibrary(folder: temporaryFolder()))
+        let printed = entry.applied(to: goblin)
+        #expect(renderer.copyrightLine(of: printed, side: .front) == nil)
+        #expect(renderer.thumbnail(of: printed, height: 100) != nil)
     }
 
     @Test func addingFromTheLibraryLeavesAnEditedEntryAlone() {

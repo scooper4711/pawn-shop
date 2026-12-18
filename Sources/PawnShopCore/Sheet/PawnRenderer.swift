@@ -75,8 +75,8 @@ public final class PawnRenderer {
         context.saveGState()
         context.clip(to: rect)
         switch pawn.art {
-        case .pdf(let sourceID, let front, let back):
-            drawPDFFace(side == .front ? front : back, sourceID: sourceID, in: rect, context: context)
+        case .pdf:
+            drawPDFFace(of: pawn, side: side, in: rect, context: context)
         case .custom(let art):
             context.setFillColor(gray: 1, alpha: 1)
             context.fill(rect)
@@ -93,7 +93,9 @@ public final class PawnRenderer {
         }
         context.restoreGState()
         // Drawn in the face's own space: a PDF face leaves its page's transform behind.
-        if pawn.printsNameBand { drawNameBand(pawn.name, in: rect, context: context) }
+        if case .pdf = pawn.art, pawn.sheetPrintsName == true {
+            drawSheetName(of: pawn, side: side, in: rect, context: context)
+        }
     }
 
     /// Draws a folded strip where `placed` says: the front below the fold, the back above it turned 180°, each
@@ -186,7 +188,7 @@ public final class PawnRenderer {
 
     // MARK: Faces
 
-    private func drawPDFFace(_ face: PawnFace, sourceID: String, in rect: CGRect, context: CGContext) {
+    func drawPDFFace(_ face: PawnFace, sourceID: String, in rect: CGRect, context: CGContext) {
         guard let page = document(sourceID)?.page(at: face.pageIndex + 1) else {
             drawPlaceholder(in: rect, context: context)
             return
@@ -272,7 +274,7 @@ public final class PawnRenderer {
     }
 
     /// One line of text centered on `anchor.x`, with its baseline at `anchor.y`.
-    private func drawLine(_ text: String, size: CGFloat, at anchor: CGPoint, context: CGContext) {
+    func drawLine(_ text: String, size: CGFloat, at anchor: CGPoint, context: CGContext) {
         let width = NameLayout.textWidth(text, size: size)
         context.textMatrix = .identity
         context.textPosition = CGPoint(x: anchor.x - width / 2, y: anchor.y)
@@ -281,11 +283,11 @@ public final class PawnRenderer {
 
     // MARK: Sources
 
-    private func document(_ sourceID: String) -> CGPDFDocument? {
+    func document(_ sourceID: String) -> CGPDFDocument? {
         documents.value(for: sourceID) { CGPDFDocument(folders.sourceFile(id: sourceID) as CFURL) }
     }
 
-    private func textDocument(_ sourceID: String) -> PDFDocument? {
+    func textDocument(_ sourceID: String) -> PDFDocument? {
         textDocuments.value(for: sourceID) { PDFDocument(url: folders.sourceFile(id: sourceID)) }
     }
 
