@@ -12,7 +12,7 @@ extension PawnRenderer {
         context.setFillColor(gray: 1, alpha: 1)
         context.fill(rect)
         drawSavedPicture(art, in: Self.areaAboveName(pawn.name, in: rect), mirrored: side == .back, context: context)
-        drawNameBand(pawn.name, in: rect, context: context)
+        if pawn.sheetPrintsName ?? true { drawNameBand(pawn.name, in: rect, context: context) }
     }
 
     /// The saved picture as large as fits in `area`, centered across it and standing on its foot; a placeholder

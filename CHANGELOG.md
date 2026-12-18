@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Edit Custom Pawn changes a custom pawn's size, picture placement and printed name after adding it
+- Edit on This Sheet gives a pawn a name and size of its own on one sheet, and chooses whether its name is printed; Add Another puts the same pawn on a sheet twice
 
 ### Fixed
 - Items and Spells say how many results the filters hide, with a button to clear the filters

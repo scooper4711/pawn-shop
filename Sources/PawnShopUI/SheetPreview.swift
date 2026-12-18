@@ -100,7 +100,10 @@ struct PageView: View {
     /// Changes whenever the page would look different: also when pictures its sheet lacked arrive, but not for
     /// pictures arriving for other pawns, which would draw every open page again at each batch.
     private var renderKey: String {
-        let contents = Dictionary(uniqueKeysWithValues: sheet.entries.map { ($0.id, $0.content) })
+        // An entry's own name and printed name move no strip, so they are in the key beside its content (#131).
+        let contents = Dictionary(uniqueKeysWithValues: sheet.entries.map { entry in
+            (entry.id, "\(entry.content)\(entry.looksKey)")
+        })
         let strips = page.map { "\(contents[$0.entryID].map { "\($0)" } ?? "-")#\($0.card)@\($0.rect)\($0.sideways)" }
         return strips.joined(separator: ";") + "|\(sheet.settings)|\(library.pawns.count)|\(library.itemArt.count)"
             + "|\(artOpacity)|\(printsBackgrounds)|\(smallestTextSize)|\(library.missingPictureCount(of: sheet))"

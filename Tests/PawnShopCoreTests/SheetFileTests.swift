@@ -40,9 +40,8 @@ import Testing
 
     @Test func aSavedSheetSaysItsFormat() throws {
         let json = try JSONSerialization.jsonObject(with: SheetFile(sheet: sheet).data()) as? [String: Any]
-        #expect(json?["formatVersion"] as? Int == SheetFile.savedFormatVersion)
         // Format 1, so apps from before sheets could leave their settings out still open it.
-        #expect(SheetFile.savedFormatVersion == 1 && json?["settings"] != nil)
+        #expect(json?["formatVersion"] as? Int == 1 && json?["settings"] != nil)
     }
 
     @Test func aSheetWithoutAFormatIsTheFirst() throws {

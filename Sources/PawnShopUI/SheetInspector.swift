@@ -15,7 +15,8 @@ struct SheetInspector: View {
             List(selection: $selectedEntry) {
                 Section {
                     ForEach($sheet.entries) { $entry in
-                        SheetEntryRow(entry: $entry) { sheet.remove(entry.id) }
+                        SheetEntryRow(entry: $entry, remove: { sheet.remove(entry.id) },
+                                      addAnother: { sheet.duplicate(entry.id) })
                             .tag(entry.id)
                     }
                 } header: {
@@ -69,7 +70,10 @@ struct SheetInspector: View {
 struct SheetEntryRow: View {
     @Binding var entry: SheetEntry
     let remove: () -> Void
+    /// Puts a second entry of the pawn below this one, to give it a name or size of its own (#131).
+    let addAnother: () -> Void
     @Environment(LibraryModel.self) private var library
+    @State private var editing: Pawn?
 
     var body: some View {
         HStack {
@@ -81,12 +85,19 @@ struct SheetEntryRow: View {
                 .buttonStyle(.borderless)
                 .help("Remove from the sheet")
         }
+        .contextMenu {
+            if let pawn = entry.pawnID.flatMap(library.pawn(id:)) {
+                Button("Edit on This Sheet…") { editing = pawn }
+                Button("Add Another", action: addAnother)
+            }
+        }
+        .sheet(item: $editing) { pawn in EditSheetPawnView(entry: $entry, pawn: pawn) }
     }
 
     @ViewBuilder private var label: some View {
         switch entry.content {
         case .pawn(let pawnID):
-            let pawn = library.pawn(id: pawnID)
+            let pawn = library.pawn(id: pawnID).map(entry.applied(to:))
             if let pawn {
                 PawnThumbnail(pawn: pawn).frame(width: 28, height: 40)
             }
