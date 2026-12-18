@@ -91,8 +91,9 @@ public final class PawnRenderer {
         case .picture:
             drawPicture(of: pawn, side: side, in: rect, context: context)
         }
-        if pawn.printsNameBand { drawNameBand(pawn.name, in: rect, context: context) }
         context.restoreGState()
+        // Drawn in the face's own space: a PDF face leaves its page's transform behind.
+        if pawn.printsNameBand { drawNameBand(pawn.name, in: rect, context: context) }
     }
 
     /// Draws a folded strip where `placed` says: the front below the fold, the back above it turned 180°, each
