@@ -24,6 +24,11 @@ struct EditSheetPawnView: View {
     var body: some View {
         Form {
             TextField("Name", text: $name)
+                // Art that isn't the user's own prints no name of its own, so a new name is printed (Maud on #132).
+                .onChange(of: name) {
+                    if case .custom = pawn.art { return }
+                    if name != pawn.name { showsName = true }
+                }
             Picker("Size", selection: $size) {
                 ForEach(PawnSize.allCases, id: \.self) { Text($0.displayName).tag($0) }
             }

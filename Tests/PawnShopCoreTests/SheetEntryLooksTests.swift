@@ -35,13 +35,14 @@ import ArtExtractionTestSupport
         var entry = SheetEntry(pawnID: goblin.id, count: 1)
         entry.setLooks(name: "Goblin Boss", size: .large, showsName: true, over: goblin)
         entry.setLooks(name: " Goblin ", size: .medium, showsName: false, over: goblin)
-        #expect(!entry.hasOwnLooks)
+        #expect(!entry.hasOwnLooks && entry.looksKey == SheetEntry(pawnID: goblin.id, count: 1).looksKey)
         #expect(try format(of: PawnSheet(entries: [entry])) == 1)
     }
 
     @Test func aSheetPrintsItsOwnNameAndScalesAPDFFace() throws {
         var entry = SheetEntry(pawnID: goblin.id, count: 1)
         entry.setLooks(name: "Goblin Boss", size: .large, showsName: true, over: goblin)
+        #expect(entry.looksKey != SheetEntry(pawnID: goblin.id, count: 1).looksKey)
         let printed = entry.applied(to: goblin)
         #expect(printed.name == "Goblin Boss" && printed.size == .large && printed.printsNameBand)
         #expect(printed.printScale == PawnSize.large.outlineSize.height / PawnSize.medium.outlineSize.height)

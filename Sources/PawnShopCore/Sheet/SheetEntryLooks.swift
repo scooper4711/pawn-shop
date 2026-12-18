@@ -11,6 +11,11 @@ public extension SheetEntry {
         name != nil || size != nil || showsName != nil
     }
 
+    /// Changes with the entry's own looks, for keys that say when a page must be drawn again.
+    var looksKey: String {
+        "\(name ?? "")|\(size?.rawValue ?? "")|\(showsName.map { "\($0)" } ?? "")"
+    }
+
     /// The pawn as this sheet prints it.
     func applied(to pawn: Pawn) -> Pawn {
         var printed = pawn
