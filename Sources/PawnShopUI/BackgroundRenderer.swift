@@ -155,6 +155,7 @@ final class BackgroundRenderer: @unchecked Sendable {
         looks.combine(pawn.name)
         looks.combine(pawn.size)
         looks.combine(pawn.art)
+        looks.combine(pawn.printsNameBand)
         looks.combine(pawn.pictureFiles.allSatisfy { name in
             FileManager.default.fileExists(atPath: folders.pictures.appendingPathComponent(name).path)
         })
