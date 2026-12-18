@@ -86,20 +86,7 @@ final class LayoutUITests: XCTestCase {
     /// The document browser comes first: a sheet an earlier test made opens, or else a new one. In the simulator a
     /// new document sometimes fails with "Unable to Import Document"; the test then opens one that was made.
     private func createDocument() {
-        let create = app.buttons["Create Document"]
-        guard create.waitForExistence(timeout: 10) else { return }
-        let existing = app.cells.matching(NSPredicate(format: "identifier CONTAINS '.pawnsheet'")).firstMatch
-        if existing.waitForExistence(timeout: 3) {
-            existing.tap()
-            return
-        }
-        create.tap()
-        let failure = app.alerts["Unable to Import Document"]
-        if failure.waitForExistence(timeout: 3) {
-            failure.buttons["OK"].tap()
-            XCTAssertTrue(existing.waitForExistence(timeout: 5), "No sheet could be made or opened")
-            existing.tap()
-        }
+        app.openSheetFromBrowser()
     }
 
     private func keepScreenshot(_ name: String) {

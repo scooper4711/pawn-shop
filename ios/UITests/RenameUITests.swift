@@ -46,28 +46,9 @@ final class RenameUITests: XCTestCase {
 }
 
 extension XCUIApplication {
-    /// How long a sheet may take to open from the document browser. The browser is the slow part: 9 to 27 s
-    /// measured in a simulator (#71, #121), and a CI run on the first, just-reset simulator came past 15 s (#130).
-    /// A passing test waits only as long as the sheet takes.
-    static let sheetOpening: TimeInterval = 45
-
-    /// The document browser comes first: a sheet an earlier test made opens, or else a new one. In the simulator a
-    /// new document sometimes fails with "Unable to Import Document"; the test then opens one that was made.
+    /// Opens a sheet from the document browser, on its pawns.
     func openSheet() {
-        let create = buttons["Create Document"]
-        if create.waitForExistence(timeout: 10) {
-            let existing = cells.matching(NSPredicate(format: "identifier CONTAINS '.pawnsheet'")).firstMatch
-            if existing.waitForExistence(timeout: 3) {
-                existing.tap()
-            } else {
-                create.tap()
-                let failure = alerts["Unable to Import Document"]
-                if failure.waitForExistence(timeout: 3) {
-                    failure.buttons["OK"].tap()
-                    existing.tap()
-                }
-            }
-        }
+        openSheetFromBrowser()
         let pawns = buttons["Pawns"].firstMatch
         XCTAssertTrue(pawns.waitForExistence(timeout: Self.sheetOpening), debugDescription)
         // A sheet made by an earlier test may open on its items.
