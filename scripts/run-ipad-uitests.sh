@@ -54,7 +54,7 @@ for test in ${ONLY:-}; do set -- "$@" -only-testing:"PawnShopUITests/$test"; don
 
 STATUS=0
 xcodebuild test "$@" > "$LOG" 2>&1 || STATUS=$?
-grep -E " error: |Test Case .*(passed|failed)|\*\* TEST" "$LOG" || tail -n 20 "$LOG"
+grep -E " error: |Test Case .*(passed|failed)|\*\* TEST|pawn-shop#71" "$LOG" || tail -n 20 "$LOG"
 if [ "$STATUS" -ne 0 ]; then
     echo "Why the run failed, as xcodebuild tells it:"
     sed -n '/^Failing tests:/,/^\*\* TEST/p; /^Testing failed:/,/^\*\* TEST/p' "$LOG" | head -n 60

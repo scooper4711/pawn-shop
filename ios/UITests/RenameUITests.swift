@@ -46,25 +46,11 @@ final class RenameUITests: XCTestCase {
 }
 
 extension XCUIApplication {
-    /// The document browser comes first: a sheet an earlier test made opens, or else a new one. In the simulator a
-    /// new document sometimes fails with "Unable to Import Document"; the test then opens one that was made.
+    /// Opens a sheet from the document browser, on its pawns.
     func openSheet() {
-        let create = buttons["Create Document"]
-        if create.waitForExistence(timeout: 10) {
-            let existing = cells.matching(NSPredicate(format: "identifier CONTAINS '.pawnsheet'")).firstMatch
-            if existing.waitForExistence(timeout: 3) {
-                existing.tap()
-            } else {
-                create.tap()
-                let failure = alerts["Unable to Import Document"]
-                if failure.waitForExistence(timeout: 3) {
-                    failure.buttons["OK"].tap()
-                    existing.tap()
-                }
-            }
-        }
+        openSheetFromBrowser()
         let pawns = buttons["Pawns"].firstMatch
-        XCTAssertTrue(pawns.waitForExistence(timeout: 15), debugDescription)
+        XCTAssertTrue(pawns.waitForExistence(timeout: Self.sheetOpening), debugDescription)
         // A sheet made by an earlier test may open on its items.
         pawns.tap()
     }

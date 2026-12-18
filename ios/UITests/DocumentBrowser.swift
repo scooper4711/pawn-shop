@@ -1,0 +1,40 @@
+import XCTest
+
+/// Opening a sheet from the system's document browser, shared by the UI tests (#121).
+extension XCUIApplication {
+    /// How long a sheet may take to open once asked.
+    static let sheetOpening: TimeInterval = 15
+
+    /// Opens a sheet an earlier test made, or else a new one. On a just-reset simulator iPadOS can fail the new
+    /// document with "Unable to Import Document" yet make it anyway: it shows in Recents some seconds later. Its
+    /// cell is in the accessibility tree before it is drawn, so it is tapped only once it can be hit, and again
+    /// if the sheet doesn't open.
+    func openSheetFromBrowser() {
+        let create = buttons["Create Document"]
+        guard create.waitForExistence(timeout: 10) else { return }
+        let existing = cells.matching(NSPredicate(format: "identifier CONTAINS '.pawnsheet'")).firstMatch
+        if existing.waitForExistence(timeout: 3) {
+            existing.tap()
+            return
+        }
+        create.tap()
+        let failure = alerts["Unable to Import Document"]
+        guard failure.waitForExistence(timeout: 5) else { return }
+        // A user meets this alert too: say so in every run's log, to learn how often (Maud).
+        print("pawn-shop#71: \"Unable to Import Document\" on Create Document; opening the sheet from Recents")
+        failure.buttons["OK"].tap()
+        tapWhenShown(existing)
+        if !buttons["Pawns"].firstMatch.waitForExistence(timeout: Self.sheetOpening) { tapWhenShown(existing) }
+    }
+
+    /// Taps a Recents cell once the browser draws it: "No Recents" is gone and the cell can be hit.
+    private func tapWhenShown(_ cell: XCUIElement) {
+        let shown = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == true AND isHittable == true"),
+                                              object: cell)
+        let emptied = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"),
+                                                object: staticTexts["No Recents"])
+        _ = XCTWaiter().wait(for: [emptied, shown], timeout: 15)
+        XCTAssertTrue(cell.isHittable, "The new sheet never showed in Recents: \(debugDescription)")
+        cell.tap()
+    }
+}
