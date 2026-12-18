@@ -77,7 +77,8 @@ final class LayoutUITests: XCTestCase {
         XCUIDevice.shared.orientation = orientation
         app.launch()
         createDocument()
-        XCTAssertTrue(app.buttons["Pawns"].firstMatch.waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertTrue(app.buttons["Pawns"].firstMatch.waitForExistence(timeout: XCUIApplication.sheetOpening),
+                      app.debugDescription)
         XCTAssertTrue(app.buttons["Print"].firstMatch.waitForExistence(timeout: 5), app.debugDescription)
         keepScreenshot("New sheet, \(orientation == .portrait ? "portrait" : "landscape")")
     }
