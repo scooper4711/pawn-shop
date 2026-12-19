@@ -216,10 +216,9 @@ is cut out and folded at the heads, giving a two-ply pawn.
 ## R6 The app
 - R6.1 macOS 15 or later.
 - R6.2 The app has its own icon, legible at small sizes: a wizard on a pawn standing in its base.
-- R6.3 When it opens, the app asks GitHub whether a newer version has been released, and says so only when
-  there is one. A switch in Settings turns this off.
-- R6.4 Pawn Shop › Check for Updates… checks at any time and always reports the result. A newer version is
-  downloaded to the Downloads folder only when the user agrees.
+- R6.3 (Retired 12-19: Pawn Shop comes from the App Store and TestFlight, which update it. The app no longer
+  asks GitHub for newer versions.)
+- R6.4 (Retired with R6.3.)
 - R6.5 Pawn Shop › About Pawn Shop shows the notice Paizo's Community Use Policy requires, the Paizo
   Compatibility License's trademark line, credits for the item text, the Rexard art and the action icon font, and
   a link for reaching the author, then the full texts of the Open Game License and the ORC License the item text is

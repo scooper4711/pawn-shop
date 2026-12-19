@@ -88,8 +88,6 @@ right.*
   worked out for the spell's rank, so Acid Grip reads "1d6 persistent acid damage".
 - All cards use the same text size, as Paizo's do. One that runs a little long is set slightly smaller; a long
   item or spell continues on a second or third card, each marked "Card 1 of 2", and copies print whole sets.
-- Tells you when a new version is released, if you like: it checks when it opens (turn that off in Settings)
-  and on Pawn Shop › Check for Updates….
 
 ## Artwork
 

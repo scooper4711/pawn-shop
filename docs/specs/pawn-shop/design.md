@@ -289,7 +289,7 @@ is a view over it, so the app above it changes little.
   where the pictures go. `NSAllowsLocalNetworking` in the Info.plist lets plain HTTP reach a server on the
   user's network (R2.13). `TaggingProgress(of:by:)` counts the library's pawns still to tag (the same test
   as `pawnsNeedingTags`) against all of them, so the count includes pawns tagged in earlier runs. Settings has
-  Updates and Tagging tabs; the Tagging tab's toggle, progress bar and status, and the library's progress bar
+  a Tagging tab; the Tagging tab's toggle, progress bar and status, and the library's progress bar
   (its tooltip has the counts), observe the model.
 - For trying the app from a script: `PAWN_SHOP_LIBRARY` points it at another library folder, and
   `PAWN_SHOP_SNAPSHOT=<prefix>` draws each window, and the library and inspector panels on their own, to
@@ -476,9 +476,9 @@ green, with a wizard on it (pointed hat, white beard, blue robe, staff with a gl
 shapes so the pawn and the hat still read at 32 px.
 
 ## Releases
-- App Sandbox (R6.6): `Resources/PawnShop.entitlements` allows network access (GitHub's update check and Ollama on
+- App Sandbox (R6.6): `Resources/PawnShop.entitlements` allows network access (Ollama on
   localhost), printing, read-write access to files the user picks, app-scoped bookmarks (Scrollkeeper's folder),
-  the Downloads folder (updates) and the Tableside Toolkit's App Group (`TEAM_ID.io.github.scooper4711.tableside`;
+  the Downloads folder and the Tableside Toolkit's App Group (`TEAM_ID.io.github.scooper4711.tableside`;
   `build-app.sh` puts in the team of the Developer ID certificate, or `TEAM_ID`, and leaves the group out of an ad
   hoc build). `build-app.sh` signs with them and copies
   `Resources/container-migration.plist` into the bundle, which makes macOS move `Application Support/Pawn Shop`
@@ -508,12 +508,6 @@ shapes so the pawn and the hat still read at 32 px.
   `release.yml` for it, which leaves a draft release to publish.
 - `coverage.sh` measures every test bundle (newer toolchains build one per test target) and gates
   `PawnShopCore` and `ItemCatalogImport` together.
-- Updates (`PawnShopCore/Updates`): `AppUpdater` asks GitHub's `releases/latest` for the repository, compares
-  the tag with the bundle version (`AppVersion`, number by number), and offers the release's `.dmg`. A 404,
-  which GitHub answers before the first release, counts as up to date. Builds without a version (0.0.0) skip
-  the launch check, which would otherwise always find an update. The app shows the results in app-modal
-  alerts (`UpdateAlerts`), so they appear once however many sheet windows are open; the launch check is the
-  user default `checksForUpdatesAtLaunch`, on unless turned off in Settings.
 - Pawn bases (`pawn-bases/`): `pawn_base.scad` puts its Customizer parameters first, in Base, Fit and Hidden
   tabs, before any function or module, as the Customizer requires. A label's height is the size's label height
   times min(1, 1.6 / (characters + 0.6)), so one character keeps the original size and the ready-made 1–4
