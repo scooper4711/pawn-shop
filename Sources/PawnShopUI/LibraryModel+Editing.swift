@@ -1,13 +1,19 @@
+import ArtExtraction
 import CoreGraphics
 import Foundation
 import PawnShopCore
 import SharedLibraries
 
-/// Edit Custom Pawn (R3.6a): what the form starts from, and saving it.
+/// Edit Pawn (R2.5, R3.6a): what the form starts from, and saving it.
 extension LibraryModel {
-    /// Saves what Edit Custom Pawn changed (R3.6a).
-    func editCustomPawn(_ id: UUID, _ edit: CustomPawnEdit) {
+    /// Saves what Edit Pawn changed.
+    func editPawn(_ id: UUID, _ edit: PawnEdit) {
         perform { try $0.edit(id, edit) }
+    }
+
+    /// The size a pawn from the shared library has as printed; nil for a custom pawn.
+    func ownSize(ofPrintedPawn id: UUID) -> PawnSize? {
+        library?.ownSize(ofPrintedPawn: id)
     }
 
     /// The size of a custom pawn's creature; nil when it has none of the six.

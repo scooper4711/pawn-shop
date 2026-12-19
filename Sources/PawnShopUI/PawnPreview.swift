@@ -9,8 +9,6 @@ struct PawnPreview: View {
     let pawn: Pawn
     let close: () -> Void
     @Environment(LibraryModel.self) private var library
-    @State private var editingKeywords = false
-    @State private var renaming = false
     @State private var editing = false
 
     var body: some View {
@@ -34,14 +32,7 @@ struct PawnPreview: View {
                     if !pawn.tags.isEmpty {
                         Text(pawn.tags.joined(separator: ", ")).font(.callout).foregroundStyle(.secondary)
                     }
-                    Button("Rename…") { renaming = true }
-                        .disabled(pawn.isCreatureArt)
-                        .controlSize(.small)
-                    if pawn.isCustomCreature || pawn.isCreatureArt {
-                        Button("Edit Custom Pawn…") { editing = true }
-                            .controlSize(.small)
-                    }
-                    Button("Edit Keywords…") { editingKeywords = true }
+                    Button("Edit Pawn…") { editing = true }
                         .controlSize(.small)
                 }
             }
@@ -51,42 +42,6 @@ struct PawnPreview: View {
             .padding(40)
         }
         .ignoresSafeArea()
-        .sheet(isPresented: $editingKeywords) {
-            EditKeywordsView(pawn: pawn) { library.correctTags($0, of: pawn.id) }
-        }
-        .sheet(isPresented: $editing) { EditCustomPawnView(pawn: pawn) }
-        .sheet(isPresented: $renaming) {
-            RenamePawnView(pawn: pawn) { library.rename(pawn.id, to: $0) }
-        }
-    }
-}
-
-/// Lets the user correct a pawn's tags, as a comma-separated list.
-struct EditKeywordsView: View {
-    let pawn: Pawn
-    let save: ([String]) -> Void
-    @State private var text = ""
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        Form {
-            TextField("Keywords", text: $text, prompt: Text("dwarf, undead, hammer"))
-            Text("Separate keywords with commas. Tagging won't change keywords you've edited.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-        .padding()
-        .frame(width: 420)
-        .onAppear { text = pawn.tags.joined(separator: ", ") }
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Save") {
-                    save(PawnTags.parsed(text))
-                    dismiss()
-                }
-            }
-        }
-        .sheetToolbar(title: "Edit Keywords")
+        .sheet(isPresented: $editing) { EditPawnView(pawn: pawn) }
     }
 }

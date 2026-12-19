@@ -238,10 +238,6 @@ final class LibraryModel {
         perform { try $0.rename(id, to: name) }
     }
 
-    func correctTags(_ tags: [String], of id: UUID) {
-        perform { try $0.correctTags(tags, of: id) }
-    }
-
     func remove(_ ids: Set<UUID>) {
         let removed = ids.compactMap { library?.pawn(id: $0) }
         perform { try $0.remove(ids) }

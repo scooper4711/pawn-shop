@@ -14,7 +14,7 @@ import SharedLibraries
 
     @Test func aTinyCreatureStaysTinyWhenOnlyItsNameChanges() throws {
         let pawn = try library.addCustomPawn(NewCustomPawn(image: headRedImage(), name: "Imp", size: .tiny))
-        try library.edit(pawn.id, CustomPawnEdit(name: "Grinning Imp"))
+        try library.edit(pawn.id, PawnEdit(name: "Grinning Imp"))
         #expect(library.pawn(id: pawn.id)?.name == "Grinning Imp")
         let stored = try storedSize(of: pawn.id)
         #expect(library.creatureSize(ofCustomPawn: pawn.id) == .tiny && stored == .tiny)
@@ -25,7 +25,7 @@ import SharedLibraries
         try library.shared.setCustomCreatureSize(nil, id: pawn.id)
         _ = try library.refresh()
         let art = CustomArt(imageFile: "", showsName: false)
-        try library.edit(pawn.id, CustomPawnEdit(name: "Rat Swarm", art: art))
+        try library.edit(pawn.id, PawnEdit(name: "Rat Swarm", art: art))
         let stored = try storedSize(of: pawn.id)
         #expect(library.creatureSize(ofCustomPawn: pawn.id) == nil && stored == nil)
         #expect(library.pawn(id: pawn.id)?.size == .medium)
@@ -33,7 +33,7 @@ import SharedLibraries
 
     @Test func aNewSizeGoesToTheCreatureInEveryApp() throws {
         let pawn = try library.addCustomPawn(NewCustomPawn(image: headRedImage(), name: "Ogre"))
-        try library.edit(pawn.id, CustomPawnEdit(size: .large))
+        try library.edit(pawn.id, PawnEdit(size: .large))
         let stored = try storedSize(of: pawn.id)
         #expect(library.pawn(id: pawn.id)?.size == .large && stored == .large)
     }
@@ -43,7 +43,7 @@ import SharedLibraries
         guard case .custom(let before) = pawn.art else { Issue.record("not custom art"); return }
         let placed = CustomArt(imageFile: "ignored.png", focus: CGPoint(x: 0.1, y: 0.9), showsName: false,
                                scaling: .fit)
-        try library.edit(pawn.id, CustomPawnEdit(art: placed))
+        try library.edit(pawn.id, PawnEdit(art: placed))
         let edited = try #require(library.pawn(id: pawn.id))
         guard case .custom(let after) = edited.art else { Issue.record("not custom art"); return }
         #expect(after.imageFile == before.imageFile && after.focus == placed.focus)
@@ -53,8 +53,8 @@ import SharedLibraries
 
     @Test func ignoresABlankNameAndPawnsThatAreNotCustom() throws {
         let pawn = try library.addCustomPawn(NewCustomPawn(image: headRedImage(), name: "Hero"))
-        try library.edit(pawn.id, CustomPawnEdit(name: "  "))
-        try library.edit(UUID(), CustomPawnEdit(name: "Nobody"))
+        try library.edit(pawn.id, PawnEdit(name: "  "))
+        try library.edit(UUID(), PawnEdit(name: "Nobody"))
         #expect(library.pawn(id: pawn.id)?.name == "Hero" && !library.hasStatBlock(pawn.id))
     }
 

@@ -166,7 +166,9 @@ public final class PawnLibrary {
             if entry.artEntry.isItem {
                 ItemArtwork(entry: entry).map { items.append($0) }
             } else if !isHidden(entry) {
-                extracted.append(Pawn(entry: entry, note: notes[entry.id], reachable: reachable))
+                var pawn = Pawn(entry: entry, note: notes[entry.id], reachable: reachable)
+                own.pawnSettings[entry.id.uuidString]?.size.map { pawn.resize(to: $0) }
+                extracted.append(pawn)
             }
         }
         extracted.sort(by: Self.isOrdered)

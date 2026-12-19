@@ -13,9 +13,7 @@ struct LibraryBrowser: View {
     @State private var query = PawnQuery()
     @State private var selection: Set<UUID> = []
     @State private var copies = 1
-    @State private var renaming: Pawn?
-    @State private var editingCustomPawn: Pawn?
-    @State private var editingKeywords: Pawn?
+    @State private var editing: Pawn?
     /// The pawns Remove from Library is asking about, when removing them deletes custom pawns (R2.5).
     @State private var removal: PendingRemoval?
     /// The pawn the arrow keys move from: the one last clicked or arrowed to.
@@ -46,13 +44,7 @@ struct LibraryBrowser: View {
             Divider()
             addBar(resultCount: results.count)
         }
-        .sheet(item: $renaming) { pawn in
-            RenamePawnView(pawn: pawn) { library.rename(pawn.id, to: $0) }
-        }
-        .sheet(item: $editingCustomPawn) { pawn in EditCustomPawnView(pawn: pawn) }
-        .sheet(item: $editingKeywords) { pawn in
-            EditKeywordsView(pawn: pawn) { library.correctTags($0, of: pawn.id) }
-        }
+        .sheet(item: $editing) { pawn in EditPawnView(pawn: pawn) }
         .confirmsRemoval($removal, remove: remove)
     }
 
@@ -156,12 +148,7 @@ struct LibraryBrowser: View {
             Button("Add \(count) to Sheet") { sheet.add(pawn.id, copies: count) }
         }
         Divider()
-        Button("Rename…") { renaming = pawn }
-            .disabled(pawn.isCreatureArt)
-        if pawn.isCustomCreature || pawn.isCreatureArt {
-            Button("Edit Custom Pawn…") { editingCustomPawn = pawn }
-        }
-        Button("Edit Keywords…") { editingKeywords = pawn }
+        Button("Edit Pawn…") { editing = pawn }
         Button("Remove from Library", role: .destructive) {
             let ids = selection.contains(pawn.id) ? selection : [pawn.id]
             guard let warning = library.removalWarning(for: ids) else { return remove(ids) }

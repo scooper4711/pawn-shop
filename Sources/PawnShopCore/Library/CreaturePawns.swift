@@ -103,8 +103,8 @@ extension PawnLibrary {
     }
 
     /// What Pawn Shop keeps about a custom pawn, or the defaults.
-    func settings(ofCustomPawn id: UUID) -> CustomPawnSettings {
-        own.pawnSettings[id.uuidString] ?? CustomPawnSettings()
+    func settings(ofCustomPawn id: UUID) -> PawnSettings {
+        own.pawnSettings[id.uuidString] ?? PawnSettings()
     }
 
     /// Forgets what Pawn Shop kept about custom pawns whose creatures are gone, without saving. Their settings'

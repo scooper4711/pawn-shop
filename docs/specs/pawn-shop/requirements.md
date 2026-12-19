@@ -85,8 +85,9 @@ is cut out and folded at the heads, giving a two-ply pawn.
   word typed, anywhere in a word and ignoring case and accents, so "sword" also finds "longsword".
 - R2.3 Results can be filtered by size and by product.
 - R2.4 Pawns with the same name are shown next to each other with their product, so the art can be compared.
-- R2.5 A pawn can be removed from the library, or renamed: Rename… is in its context menu and its preview
-  (R2.8). A blank name changes nothing. Removing a pawn read from a PDF hides it in Pawn Shop and leaves the art
+- R2.5 A pawn can be removed from the library, or edited: Edit Pawn… is in its context menu and its preview
+  (R2.8), the same for every pawn, custom or read from a PDF. It changes the name, the keywords (R6.2) and the
+  size, and for a custom pawn also what R3.6a lists. A blank name changes nothing. Removing a pawn read from a PDF hides it in Pawn Shop and leaves the art
   to the other apps. Removing a custom pawn deletes its creature and art in every app (shared libraries R4.9),
   after Pawn Shop asks; where Turnkeeper shares the library on this device, the question says that the creature
   will be deleted from Turnkeeper and removed from all its encounters. A custom pawn whose creature has a stat block is only hidden, as a
@@ -165,7 +166,13 @@ is cut out and folded at the heads, giving a two-ply pawn.
 - R3.6 Renaming a custom pawn renames its creature in every app, and a rename made in Turnkeeper shows here. The
   image's placement and scaling, whether the name is printed, and the tags are Pawn Shop's own (shared libraries
   R4.8); a creature made in Turnkeeper starts filled, centered and with its name printed.
-- R3.6a Edit Custom Pawn… (the pawn's context menu and its large preview) changes a custom pawn after adding it,
+- R2.5b A pawn from the shared library (a pawn box's, a token, a card or a saved picture) prints at the size
+  Edit Pawn gives it, a face cut from a PDF scaled by the outlines' ratio, on every sheet it is added to from then
+  on, on every device (R10.2). Its size as printed stays the default: choosing it again takes the setting away.
+  The size is Pawn Shop's own, kept by the pawn's ID in its own library; versions before 2.3 ignore it, and save
+  it away when they save the library on the same device. When the art is re-keyed, the size stays behind for now
+  (#134).
+- R3.6a Edit Pawn… (the pawn's context menu and its large preview) changes a custom pawn after adding it,
   without making it again: its name and size, which are its creature's in every app, and how its image sits:
   scaling, placement and whether the name is printed. The image itself stays: another picture is another pawn.
   The size is written only when the user picks another one, so a creature without one of the six sizes, shown as

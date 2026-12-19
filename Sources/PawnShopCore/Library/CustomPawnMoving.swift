@@ -49,8 +49,8 @@ extension PawnLibrary {
     /// change stays as it was, so the move itself isn't a change to send over another device's.
     private func keepMovedSettings(of pawn: Pawn) {
         let key = pawn.id.uuidString
-        let settings = CustomPawnSettings().taking(pawn)
-        guard own.pawnSettings[key] == nil, settings != CustomPawnSettings() else { return }
+        let settings = PawnSettings().taking(pawn)
+        guard own.pawnSettings[key] == nil, settings != PawnSettings() else { return }
         own.pawnSettings[key] = settings
     }
 
