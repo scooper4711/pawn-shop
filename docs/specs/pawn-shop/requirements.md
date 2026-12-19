@@ -147,8 +147,11 @@ is cut out and folded at the heads, giving a two-ply pawn.
 - R3.1 Library ▸ Add Custom Pawn… makes a pawn from an image (chosen, dropped, or pasted, such as one copied
   from Pluck) with a name and a size, one of Paizo's six: tiny, small, medium, large, huge or gargantuan. Tiny
   prints the same pawn as Small.
-- R3.2 The image either fills the pawn (cropping what overflows) or fits whole above the name, with white
-  around it; its position can be adjusted in a live preview either way.
+- R3.2 A slider sizes the image (#21): at its left end the whole picture fits above the name, with white around
+  it; in the middle it fills the pawn, cropping what overflows; at its right end it is zoomed in to twice that.
+  Fit Whole Picture and Fill Pawn jump to the two ends. Its position can be dragged in a live preview at any size,
+  and moving the slider leaves it where it was dragged. Versions before the slider show the picture fitted or
+  filled, whichever end is nearer; a pawn whose slider was never used is stored as before.
 - R3.3 The back is the mirrored front.
 - R3.4 A custom pawn is a custom creature in the creature library Pawn Shop shares with Turnkeeper and Field
   Guide (tabletop-kit shared libraries R4.6): a name, a size and art, without a stat block, under one ID.

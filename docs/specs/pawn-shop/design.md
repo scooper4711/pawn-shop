@@ -267,7 +267,8 @@ is a view over it, so the app above it changes little.
   this review only. Closing the review loses nothing; reopening starts with the pawns still unnamed.
 - Library ▸ Add Custom Pawn… (⌥⌘N) opens `AddCustomPawnView`: choose, drop or paste (⌘V or Paste Image; image data or a copied
   file) an image, name, size and whether
-  the name prints, and Fill Pawn or Fit Whole Picture; the preview uses `PawnRenderer.artArea`, `artRect`,
+  the name prints, and the picture size (`PictureSizeSlider`, R3.2); the preview uses `PawnRenderer.artArea`,
+  `CustomArt.framing` (`ArtFraming`, geometry only, to move to tabletop-kit#27 with a second app),
   `nameLayout` and `nameBandHeight`, so it matches the printed front, and dragging moves the art within its room. `PawnLibrary.addCustomPawn(_:)` adds the creature with its image as
   PNG (R3.4); the window also adds one copy to its sheet. The size picker lists `CreatureSize`'s six and the
   preview draws its pawn.
@@ -308,7 +309,7 @@ Pawn Shop starts that engine, adds a zone of its own for what is its own about c
 |---|---|
 | Where custom pawns' settings sync | A zone `PawnShop` in the suite's container, on the toolkit's engine (CloudKit wants one `CKSyncEngine` per database), owned by `CustomPawnSync`, a `SyncZoneHandler`. |
 | Record | One `CustomPawn` per custom pawn with settings, named `pawn-<UUID>` after its creature: `format` Int64 (1), `title` String (the creature's name when the record was saved, for the CloudKit Console), `payload` Bytes (`CustomPawnPayload` as JSON with sorted keys). No image: it is the store's custom art, which the toolkit syncs. This is the record type to deploy to Production with the toolkit's; a record saved before the image left (Development only) is read without it. |
-| Payload | The creature's ID, the image's focus and scaling, whether the name prints, tags, tag model, whether the tags were corrected, and `modified`. Not the name or the size, which are the creature's and sync with it (R3.6). Fields are only added, as optionals. |
+| Payload | The creature's ID, the image's focus and scaling, its slider size (`scale`, only when set; a record without it keeps the size here while its scaling is the size's nearer end, #21), whether the name prints, tags, tag model, whether the tags were corrected, and `modified`. Not the name or the size, which are the creature's and sync with it (R3.6). Fields are only added, as optionals. |
 | What needs uploading | `pawn-shop-sync.json` (`CustomPawnLedger`), the device's note of what the server holds: each record's archived system fields and the digest of its payload, and the iCloud account they describe. Settings whose payload's digest isn't the noted one are saved; a noted record whose settings are gone is deleted. A creature Turnkeeper made has no record until Pawn Shop has something to say about it (a tag). |
 | Settings and their creature | They arrive apart, in two zones, so settings are kept whether or not their creature is here yet and apply when it comes. They go when the creature is deleted: by Pawn Shop, or when the store lists the deletion (another app's, or another device's through the toolkit), which is then sent as the record's deletion. |
 | Conflicts | A record from another device replaces the settings here, unless they have changes still to send and their `modified` is later; then the settings here stay and are sent. A deletion from another device removes the settings unless they have changes still to send. `modified` is kept in `pawn-shop.json` (`customPawnsModified`). |

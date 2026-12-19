@@ -38,15 +38,7 @@ struct AddCustomPawnView: View {
                 Picker("Size", selection: $size) {
                     ForEach(CreatureSize.allCases, id: \.self) { Text($0.trait).tag($0) }
                 }
-                Picker("Picture", selection: $art.scaling) {
-                    ForEach(ArtScaling.allCases, id: \.self) { Text($0.displayName).tag($0) }
-                }
-                #if os(macOS)
-                .pickerStyle(.radioGroup)
-                #else
-                .pickerStyle(.inline)
-                #endif
-                .onChange(of: art.scaling) { art.focus = CGPoint(x: 0.5, y: 0.5) }
+                PictureSizeSlider(art: $art)
                 Toggle("Print the name", isOn: $art.showsName)
                 Text("Drop or paste (⌘V) an image, then drag the art in the preview to place it.")
                     .font(.caption)
@@ -95,6 +87,7 @@ struct AddCustomPawnView: View {
         guard let image else { return }
         var new = NewCustomPawn(image: image, name: name, size: size, focus: art.focus, showsName: art.showsName)
         new.scaling = art.scaling
+        new.scale = art.scale
         if let pawn = library.addCustomPawn(new) { added(pawn) }
         dismiss()
     }
@@ -136,8 +129,7 @@ struct CustomPawnPreview: View {
 
     private func picture(_ image: CGImage, in outline: CGRect) -> some View {
         let area = PawnRenderer.artArea(for: art, named: name, in: outline)
-        let placed = PawnRenderer.artRect(for: CGSize(width: image.width, height: image.height), in: area,
-                                          focus: art.focus, scaling: art.scaling)
+        let placed = art.framing.rect(for: CGSize(width: image.width, height: image.height), in: area)
         return Image(decorative: image, scale: 1)
             .resizable()
             .frame(width: placed.width, height: placed.height)

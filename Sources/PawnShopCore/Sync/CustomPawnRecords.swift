@@ -22,6 +22,8 @@ struct CustomPawnPayload: Codable, Equatable {
     var tagsCorrected: Bool
     /// The size a pawn read from a PDF prints at (`PawnSettings.size`); absent for none.
     var size: PawnSize?
+    /// A custom pawn's picture size on the slider (`PawnSettings.scale`); absent while it was never used.
+    var scale: Double?
     /// The user's last change, in seconds since the reference date; 0 for a pawn made before changes were timed.
     var modified: Double
 
@@ -36,6 +38,7 @@ struct CustomPawnPayload: Codable, Equatable {
         tagModel = settings.tagModel
         tagsCorrected = settings.tagsCorrected
         size = settings.size
+        scale = settings.scale
         self.modified = modified
     }
 
@@ -55,7 +58,8 @@ struct CustomPawnPayload: Codable, Equatable {
     /// The settings the payload describes.
     var settings: PawnSettings {
         PawnSettings(focus: CGPoint(x: focusX, y: focusY), showsName: showsName, scaling: scaling, tags: tags,
-                           tagModel: tagModel, tagsCorrected: tagsCorrected, size: size)
+                           tagModel: tagModel, tagsCorrected: tagsCorrected, size: size,
+                     scale: scale)
     }
 
     /// The SHA-256 of a payload's bytes, in hexadecimal.

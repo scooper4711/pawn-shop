@@ -136,7 +136,6 @@ struct Canvas {
         #expect(PawnRenderer.artArea(for: CustomArt(imageFile: "x"), named: "Goblin", in: face) == face)
         #expect(PawnRenderer.nameBandHeight(for: "Nodocite Experimenter", in: face)
                 > PawnRenderer.nameBandHeight(for: "Goblin", in: face))
-        #expect(ArtScaling.fit.displayName == "Fit Whole Picture" && ArtScaling.fill.displayName == "Fill Pawn")
     }
 
     @Test func leavesWhiteBesideAFittedPicture() throws {

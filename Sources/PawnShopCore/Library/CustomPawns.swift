@@ -14,6 +14,8 @@ public struct NewCustomPawn: @unchecked Sendable {
     public var focus: CGPoint
     public var showsName: Bool
     public var scaling: ArtScaling = .fill
+    /// The picture's size on the slider (`CustomArt.scale`); nil when the slider wasn't used.
+    public var scale: CGFloat?
 
     public init(image: CGImage, name: String, size: CreatureSize = .medium,
                 focus: CGPoint = CGPoint(x: 0.5, y: 0.5), showsName: Bool = true) {
@@ -41,7 +43,7 @@ public extension PawnLibrary {
         let id = UUID()
         let trimmed = new.name.trimmingCharacters(in: .whitespacesAndNewlines)
         let art = CustomArt(imageFile: "\(id.uuidString).png", focus: new.focus, showsName: new.showsName,
-                            scaling: new.scaling)
+                            scaling: new.scaling, scale: new.scale)
         let pawn = Pawn(id: id, name: trimmed.isEmpty ? "Custom Pawn" : trimmed, size: new.size.pawnSize,
                         art: .custom(art))
         try add(NewCreature(pawn: pawn, size: new.size, image: try Self.pngData(of: new.image)))

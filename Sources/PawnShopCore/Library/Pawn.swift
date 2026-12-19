@@ -125,13 +125,6 @@ public enum ArtScaling: String, Codable, CaseIterable, Sendable {
     case fill
     /// Shows the whole picture above the name, with white around it.
     case fit
-
-    public var displayName: String {
-        switch self {
-        case .fill: "Fill Pawn"
-        case .fit: "Fit Whole Picture"
-        }
-    }
 }
 
 /// A user's image and how it sits in the pawn's outline.
@@ -143,17 +136,33 @@ public struct CustomArt: Codable, Hashable, Sendable {
     public var focus: CGPoint
     /// Whether the pawn's name is printed at its foot.
     public var showsName: Bool
+    /// Fit or fill: what versions before the size slider show, always the end nearest `scale`.
     public var scaling: ArtScaling
+    /// The picture's size on the slider (#21, `ArtFraming.scale`); nil while the slider was never used, and the
+    /// art then fits or fills as `scaling` says. Saved only when set, so older versions read it and ignore it.
+    public var scale: CGFloat?
 
     public init(imageFile: String, focus: CGPoint = CGPoint(x: 0.5, y: 0.5), showsName: Bool = true,
-                scaling: ArtScaling = .fill) {
+                scaling: ArtScaling = .fill, scale: CGFloat? = nil) {
         self.imageFile = imageFile
         self.focus = focus
         self.showsName = showsName
         self.scaling = scaling
+        self.scale = scale
     }
 
-    private enum CodingKeys: String, CodingKey { case imageFile, focus, showsName, scaling }
+    /// The picture's size and place in the pawn.
+    public var framing: ArtFraming {
+        ArtFraming(scale: scale ?? (scaling == .fill ? ArtFraming.fill : ArtFraming.fit), focus: focus)
+    }
+
+    /// Sets the size from the slider, and fit or fill to its nearest end.
+    public mutating func setScale(_ newScale: CGFloat) {
+        scale = newScale
+        scaling = ArtFraming.isNearerFill(newScale) ? .fill : .fit
+    }
+
+    private enum CodingKeys: String, CodingKey { case imageFile, focus, showsName, scaling, scale }
 
     /// Art saved before `scaling` existed fills the pawn.
     public init(from decoder: Decoder) throws {
@@ -162,6 +171,7 @@ public struct CustomArt: Codable, Hashable, Sendable {
         focus = try container.decode(CGPoint.self, forKey: .focus)
         showsName = try container.decode(Bool.self, forKey: .showsName)
         scaling = try container.decodeIfPresent(ArtScaling.self, forKey: .scaling) ?? .fill
+        scale = try container.decodeIfPresent(CGFloat.self, forKey: .scale)
     }
 }
 
