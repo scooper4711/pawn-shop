@@ -12,8 +12,6 @@
     <true/>
     <key>com.apple.security.files.bookmarks.app-scope</key>
     <true/>
-    <key>com.apple.security.files.downloads.read-write</key>
-    <true/>
     <!-- Scrollkeeper's folder in the Tableside Toolkit's App Group, whose downloads Pawn Shop imports from.
          scripts/build-app.sh puts the signing team's ID in place of TEAM_ID, and leaves the group out of an ad hoc
          build. -->

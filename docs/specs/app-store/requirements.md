@@ -5,13 +5,11 @@ are tabletop-kit's `scripts/package-appstore.sh` (its `appstore-build` spec).
 
 ## R1 The build
 - R1.1 `CHANNEL=appstore scripts/build-app.sh` (or `make appstore`) builds `build/appstore/Pawn Shop.pkg` from the
-  same sources as the disk image, compiled with `-DAPP_STORE`.
-- R1.2 That build has no updater: not the Check for Updates command, the launch check, its settings tab, nor the
-  code. The build script fails if the binary still names `AppUpdater` or GitHub's API; the disk image build keeps
-  the updater (guideline 2.4.5(vii)). Since 12-19 no build has the updater (pawn-shop R6.3); the check stays as a
-  guard.
-- R1.3 Its entitlements leave out the Downloads folder, which only the updater used. The network client entitlement
-  stays for tagging with the user's own Ollama.
+  same sources as the disk image.
+- R1.2 No build has an updater (pawn-shop R6.3, retired 12-19): the App Store and TestFlight update the app
+  (guideline 2.4.5(vii)).
+- R1.3 No build asks for the Downloads folder, which only the updater used. The network client entitlement stays
+  for tagging with the user's own Ollama.
 - R1.4 The build number (`BUILD_NUMBER`) is apart from the version: it is the number of commits on main
   (scripts/version.sh), so it increases with every merge and every upload. The version is the one in the `VERSION`
   file, which names the release being worked toward. The bundle declares `ITSAppUsesNonExemptEncryption` as false, a

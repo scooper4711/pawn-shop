@@ -477,8 +477,8 @@ shapes so the pawn and the hat still read at 32 px.
 
 ## Releases
 - App Sandbox (R6.6): `Resources/PawnShop.entitlements` allows network access (Ollama on
-  localhost), printing, read-write access to files the user picks, app-scoped bookmarks (Scrollkeeper's folder),
-  the Downloads folder and the Tableside Toolkit's App Group (`TEAM_ID.io.github.scooper4711.tableside`;
+  localhost), printing, read-write access to files the user picks, app-scoped bookmarks (Scrollkeeper's folder)
+  and the Tableside Toolkit's App Group (`TEAM_ID.io.github.scooper4711.tableside`;
   `build-app.sh` puts in the team of the Developer ID certificate, or `TEAM_ID`, and leaves the group out of an ad
   hoc build). `build-app.sh` signs with them and copies
   `Resources/container-migration.plist` into the bundle, which makes macOS move `Application Support/Pawn Shop`
