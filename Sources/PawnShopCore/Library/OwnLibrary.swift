@@ -16,6 +16,8 @@ struct PawnSettings: Codable, Equatable {
     /// The size a pawn read from a PDF prints at, when the user chose one other than its own; nil otherwise.
     /// Saved only when set, so versions before 2.3 read the settings and leave this out when they save them.
     var size: PawnSize?
+    /// A custom pawn's picture size on the slider (`CustomArt.scale`); nil while the slider was never used.
+    var scale: Double?
 
     /// The settings with what `pawn` says: its tags, and its art's placement when it is drawn from the user's
     /// image. Art chosen from the library has no placement, so the one here stays.
@@ -25,6 +27,7 @@ struct PawnSettings: Codable, Equatable {
             settings.focus = art.focus
             settings.showsName = art.showsName
             settings.scaling = art.scaling
+            settings.scale = art.scale.map(Double.init)
         }
         settings.tags = pawn.tags
         settings.tagModel = pawn.tagModel
@@ -34,7 +37,8 @@ struct PawnSettings: Codable, Equatable {
 
     /// The user's image as these settings place it.
     func art(imageFile: String) -> CustomArt {
-        CustomArt(imageFile: imageFile, focus: focus, showsName: showsName, scaling: scaling)
+        CustomArt(imageFile: imageFile, focus: focus, showsName: showsName, scaling: scaling,
+                  scale: scale.map { CGFloat($0) })
     }
 }
 

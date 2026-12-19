@@ -103,10 +103,20 @@ extension PawnLibrary {
             ledger.records[key] = known
             return false
         }
-        own.pawnSettings[key] = incoming.settings
+        own.pawnSettings[key] = keepingScale(of: own.pawnSettings[key], under: incoming)
         own.customPawnsModified[key] = incoming.modified
         ledger.records[key] = known
         return true
+    }
+
+    /// The incoming settings, keeping the picture size here when the record comes from a version without the
+    /// slider (no `scale`) and its fit or fill is still the end nearest that size: tagging on an older device
+    /// then keeps the zoom, while its switch between fit and fill is taken (#21, Maud).
+    private func keepingScale(of kept: PawnSettings?, under incoming: CustomPawnPayload) -> PawnSettings {
+        var settings = incoming.settings
+        guard incoming.scale == nil, let scale = kept?.scale else { return settings }
+        if ArtFraming.isNearerFill(CGFloat(scale)) == (incoming.scaling == .fill) { settings.scale = scale }
+        return settings
     }
 
     /// Removes the settings of a pawn another device removed, unless they have changes still to send: they then

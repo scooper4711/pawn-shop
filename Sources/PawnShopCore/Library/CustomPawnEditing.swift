@@ -62,7 +62,8 @@ public extension PawnLibrary {
             }
             if let art = edit.art, case .custom(let current) = pawn.art {
                 pawn.art = .custom(CustomArt(imageFile: current.imageFile, focus: art.focus,
-                                             showsName: art.showsName, scaling: art.scaling))
+                                             showsName: art.showsName, scaling: art.scaling,
+                                             scale: art.scale))
             }
         } else if let entry = entries[id] {
             sizeChanged = edit.printedSize.map { keepPrintedSize($0, of: entry.id, printed: entry.size) } ?? false

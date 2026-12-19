@@ -206,16 +206,17 @@ public final class PawnRenderer {
         }
         if let image = image(folders.custom.appendingPathComponent(art.imageFile)) {
             context.interpolationQuality = .high
-            context.draw(image, in: Self.artRect(for: CGSize(width: image.width, height: image.height),
-                                                 in: rect, focus: art.focus, scaling: art.scaling))
+            context.draw(image, in: art.framing.rect(for: CGSize(width: image.width, height: image.height), in: rect))
         }
         context.restoreGState()
     }
 
-    /// Where custom art may go: the whole face, or above the name when fitting the whole picture.
+    /// Where custom art may go: above a printed name when fitting the whole picture, the whole face when filling,
+    /// and in between on the way there, so the picture doesn't jump as its size changes (#21).
     public static func artArea(for art: CustomArt, named name: String, in rect: CGRect) -> CGRect {
-        guard art.scaling == .fit, art.showsName else { return rect }
-        return areaAboveName(name, in: rect)
+        guard art.showsName else { return rect }
+        let lift = nameBandHeight(for: name, in: rect) * (1 - min(max(art.framing.scale, 0), 1))
+        return CGRect(x: rect.minX, y: rect.minY + lift, width: rect.width, height: rect.height - lift)
     }
 
     /// The face above the band holding the name.
@@ -228,13 +229,8 @@ public final class PawnRenderer {
     /// within the room it has to move: its overflow, or the free space.
     public static func artRect(for imageSize: CGSize, in rect: CGRect, focus: CGPoint,
                                scaling: ArtScaling) -> CGRect {
-        guard imageSize.width > 0, imageSize.height > 0 else { return rect }
-        let widthScale = rect.width / imageSize.width, heightScale = rect.height / imageSize.height
-        let scale = scaling == .fill ? max(widthScale, heightScale) : min(widthScale, heightScale)
-        let size = CGSize(width: imageSize.width * scale, height: imageSize.height * scale)
-        let clamped = CGPoint(x: min(max(focus.x, 0), 1), y: min(max(focus.y, 0), 1))
-        return CGRect(x: rect.minX - (size.width - rect.width) * clamped.x,
-                      y: rect.minY - (size.height - rect.height) * clamped.y, width: size.width, height: size.height)
+        ArtFraming(scale: scaling == .fill ? ArtFraming.fill : ArtFraming.fit, focus: focus)
+            .rect(for: imageSize, in: rect)
     }
 
     /// The name across the foot on a white band: one line if it fits, else two at the same size (the band
