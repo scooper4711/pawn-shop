@@ -17,9 +17,9 @@ struct PictureSizeSlider: View {
                 Image(systemName: "plus.magnifyingglass")
             }
             .accessibilityIdentifier("Picture Size")
+            // Side by side: on the Mac the slider's label moves its track, so a button can't sit under a point of it.
             HStack {
                 Button("Fit Whole Picture") { art.setScale(ArtFraming.fit) }
-                Spacer()
                 Button("Fill Pawn") { art.setScale(ArtFraming.fill) }
             }
             .controlSize(.small)
