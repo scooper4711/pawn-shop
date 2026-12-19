@@ -22,8 +22,8 @@ struct EditPawnView: View {
     @State private var printedSize: PawnSize?
     @State private var ownSize: PawnSize?
 
-    /// The art starts here, not in `start()`: filling it in on appearing would change the scaling from the
-    /// default and fire the picker's onChange, which puts the picture back in the center.
+    /// The art starts here, not in `start()`, so the preview and the size slider show the pawn's own from the first
+    /// frame.
     init(pawn: Pawn) {
         self.pawn = pawn
         if case .custom(let current) = pawn.art {
@@ -100,15 +100,7 @@ struct EditPawnView: View {
     }
 
     @ViewBuilder private var placementFields: some View {
-        Picker("Picture", selection: $art.scaling) {
-            ForEach(ArtScaling.allCases, id: \.self) { Text($0.displayName).tag($0) }
-        }
-        #if os(macOS)
-        .pickerStyle(.radioGroup)
-        #else
-        .pickerStyle(.inline)
-        #endif
-        .onChange(of: art.scaling) { art.focus = CGPoint(x: 0.5, y: 0.5) }
+        PictureSizeSlider(art: $art)
         Toggle("Print the name", isOn: $art.showsName)
         Text("Drag the art in the preview to place it.")
             .font(.caption)
