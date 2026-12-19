@@ -16,7 +16,7 @@
 #            which CHANNEL=appstore needs (scripts/add-quicklook-extensions.sh)
 # BUILD_NUMBER  CFBundleVersion, which must increase with every App Store upload (default: scripts/version.sh build)
 # CHANNEL    "appstore" builds the Mac App Store package, build/appstore/Pawn Shop.pkg, from the same
-#            sources, compiled with -DAPP_STORE so the updater is left out; needs TEAM_ID and the variables of
+#            sources; needs TEAM_ID and the variables of
 #            tabletop-kit's scripts/package-appstore.sh (PACKAGER names another copy; TRIAL=1 checks it without
 #            them). PROVISIONING_PROFILE is then the Mac App Store profile, with iCloud.
 set -euo pipefail
@@ -27,14 +27,11 @@ BUILD_NUMBER="${BUILD_NUMBER:-$(scripts/version.sh build)}"
 APP="build/Pawn Shop.app"
 EXECUTABLE="PawnShop"
 
-SWIFT_FLAGS=()
-[[ "${CHANNEL:-}" == "appstore" ]] && SWIFT_FLAGS=(-Xswiftc -DAPP_STORE)
-
 ARCHS=()
 [[ "${UNIVERSAL:-0}" == "1" ]] && ARCHS=(--arch arm64 --arch x86_64)
 # The app and its Quick Look extensions (scripts/add-quicklook-extensions.sh).
 for product in "$EXECUTABLE" PawnShopThumbnail PawnShopPreview; do
-    swift build -c release ${SWIFT_FLAGS[@]+"${SWIFT_FLAGS[@]}"} --product "$product" ${ARCHS[@]+"${ARCHS[@]}"}
+    swift build -c release --product "$product" ${ARCHS[@]+"${ARCHS[@]}"}
 done
 # Asked rather than assumed: newer SwiftPM moved universal builds out of .build/apple, and a copy left there by an
 # older toolchain would otherwise be bundled instead.
@@ -74,10 +71,6 @@ else
     cp Resources/PawnShop.entitlements "$ENTITLEMENTS"
     /usr/libexec/PlistBuddy -c "Delete :com.apple.security.application-groups" "$ENTITLEMENTS"
 fi
-if [[ "${CHANNEL:-}" == "appstore" ]]; then
-    # Only the updater saves into Downloads, and the App Store build has none (review asks what each is for).
-    /usr/libexec/PlistBuddy -c "Delete :com.apple.security.files.downloads.read-write" "$ENTITLEMENTS"
-fi
 # With a provisioning profile that allows iCloud, the app joins the toolkit's container and names it in its
 # Info.plist, which turns syncing on (docs/specs/pawn-shop R10.10); an ad hoc signature can't carry them. The script
 # is found beside the package after the build above resolved it, so it follows the dependency pin.
@@ -92,12 +85,6 @@ scripts/sign-app.sh "$APP" "$ENTITLEMENTS"
 echo "Built $APP ($VERSION, build $BUILD_NUMBER)"
 
 if [[ "${CHANNEL:-}" == "appstore" ]]; then
-    # The App Store build must not update itself (guideline 2.4.5(vii)).
-    # grep reads the binary itself: piped from strings, grep -q leaving early fails the pipeline under pipefail.
-    if grep -q -a -E "AppUpdater|api\.github\.com" "$APP/Contents/MacOS/$EXECUTABLE"; then
-        echo "The App Store build still contains the updater." >&2
-        exit 1
-    fi
     # Found beside the package after "swift package resolve", so the script follows the dependency pin.
     "${PACKAGER:-.build/checkouts/tabletop-kit/scripts/package-appstore.sh}" "$APP" "$ENTITLEMENTS" \
         io.github.scooper4711.PawnShop

@@ -27,9 +27,6 @@ public struct PawnShopApp: App {
         }
         .commands {
             AboutCommands(info: .pawnShop)
-            #if !APP_STORE
-            UpdateCommands(updater: .shared)
-            #endif
             HelpLinkCommands()
             SheetFileCommands()
             LibraryCommands(library: library)
@@ -37,10 +34,6 @@ public struct PawnShopApp: App {
 
         Settings {
             TabView {
-                #if !APP_STORE
-                UpdateSettingsView(updater: .shared)
-                    .tabItem { Label("Updates", systemImage: "arrow.down.circle") }
-                #endif
                 TaggingSettingsView(tagging: .shared)
                     .tabItem { Label("Tagging", systemImage: "tag") }
                 ItemCardSettingsView()
@@ -56,12 +49,6 @@ public struct PawnShopApp: App {
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    func applicationDidFinishLaunching(_: Notification) {
-        #if !APP_STORE
-        Task { await UpdateAlerts.checkAtLaunch(.shared) }
-        #endif
-    }
-
     /// The links other Tableside Toolkit apps send, whether or not the app was running.
     func application(_: NSApplication, open urls: [URL]) {
         urls.filter { $0.scheme?.lowercased() == PawnSheetRequest.scheme }.forEach { IncomingSheets.open($0) }
