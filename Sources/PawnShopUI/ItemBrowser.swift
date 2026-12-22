@@ -6,8 +6,6 @@ enum CatalogPane: String {
     case items, spells
 
     var kinds: [ItemKind] { self == .spells ? ItemKind.spellKinds : ItemKind.itemKinds }
-    /// What the pane shows before the user filters: consumables, or every spell.
-    var initialKinds: Set<ItemKind> { self == .spells ? [] : [.consumable] }
     var noun: String { self == .spells ? "spell" : "item" }
 }
 
@@ -28,7 +26,7 @@ struct ItemBrowser: View {
         _sheet = sheet
         _preview = preview
         self.pane = pane
-        _query = State(initialValue: ItemQuery(kinds: pane.initialKinds))
+        _query = State(initialValue: ItemQuery())
     }
 
     var body: some View {
