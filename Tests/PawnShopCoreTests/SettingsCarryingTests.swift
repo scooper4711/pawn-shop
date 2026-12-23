@@ -112,6 +112,15 @@ import ArtExtractionTestSupport
         #expect(library.own.pawnSettings[creature.uuidString] != nil)
     }
 
+    /// Another app added the art since this one last read the shared library (Maud).
+    @Test func settingsOfArtNotReadYetStay() throws {
+        let library = try device("Mac").library
+        let id = try #require(library.pawns.first).id
+        library.own.pawnSettings[id.uuidString] = PawnSettings()
+        library.entries[id] = nil
+        #expect(try !library.carrySettingsOfRekeyedArt() && library.customPawnChanges == 0)
+    }
+
     /// The device that read the PDF again sends the new ID's record and deletes the old one's.
     @Test func theOldRecordGoesAndTheNewOneIsSent() throws {
         let before = try device("Mac"), warrior = before.warrior, twin = before.twin
