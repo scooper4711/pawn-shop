@@ -6,6 +6,16 @@ import SQLite3
 import Testing
 @testable import PawnShopCore
 
+/// Records that an older reader, version `version`, read all of `library`'s PDFs, for the next launch to find.
+func markReadByAnOlderReader(_ library: PawnLibrary, version: Int = 0) throws {
+    var database: OpaquePointer?
+    defer { sqlite3_close(database) }
+    let file = library.folders.shared.appendingPathComponent("Library.sqlite").path
+    try #require(sqlite3_open(file, &database) == SQLITE_OK)
+    let update = "UPDATE sources SET readerVersion = \(version)"
+    try #require(sqlite3_exec(database, update, nil, nil, nil) == SQLITE_OK)
+}
+
 /// Reading PDFs again at launch once the reader is newer (R1.7).
 @Suite struct ReadingAgainTests {
     let folder = temporaryFolder()
@@ -14,12 +24,7 @@ import Testing
 
     /// The library as the next launch opens it, after an older reader, version `version`, read all its PDFs.
     func libraryReadByAnOlderReader(version: Int = 0) throws -> PawnLibrary {
-        var database: OpaquePointer?
-        defer { sqlite3_close(database) }
-        let file = try library().folders.shared.appendingPathComponent("Library.sqlite").path
-        try #require(sqlite3_open(file, &database) == SQLITE_OK)
-        let update = "UPDATE sources SET readerVersion = \(version)"
-        try #require(sqlite3_exec(database, update, nil, nil, nil) == SQLITE_OK)
+        try markReadByAnOlderReader(library(), version: version)
         return try library()
     }
 
