@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Items and Spells say how many results the filters hide, with a button to clear the filters
+- VoiceOver names the filter button, and says whether a filter is on
 
 ## [2.2.0] - 2026-12-08
 
