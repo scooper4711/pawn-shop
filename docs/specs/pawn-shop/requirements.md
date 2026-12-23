@@ -173,8 +173,8 @@ is cut out and folded at the heads, giving a two-ply pawn.
   Edit Pawn gives it, a face cut from a PDF scaled by the outlines' ratio, on every sheet it is added to from then
   on, on every device (R10.2). Its size as printed stays the default: choosing it again takes the setting away.
   The size is Pawn Shop's own, kept by the pawn's ID in its own library; versions before 2.3 ignore it, and save
-  it away when they save the library on the same device. When the art is re-keyed, the size stays behind for now
-  (#134).
+  it away when they save the library on the same device. When the art gets another ID (a newer reader reads its
+  PDF again), the size goes along; when both IDs have a size, the one chosen later stays (#134).
 - R3.6a Edit Pawn… (the pawn's context menu and its large preview) changes a custom pawn after adding it,
   without making it again: its name and size, which are its creature's in every app, and how its image sits:
   scaling, placement and whether the name is printed. The image itself stays: another picture is another pawn.
