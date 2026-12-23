@@ -20,7 +20,8 @@ extension PawnLibrary {
     /// in use, and for one nothing answers to, such as a creature's that hasn't arrived yet.
     private func artRekeyed(from id: UUID) throws -> UUID? {
         guard entries[id] == nil, !keepsOwnSettings(id) else { return nil }
-        return try shared.artEntry(id: id)?.id
+        // Art another app added since the last reading answers to its own ID.
+        return try shared.artEntry(id: id).flatMap { $0.id == id ? nil : $0.id }
     }
 }
 
