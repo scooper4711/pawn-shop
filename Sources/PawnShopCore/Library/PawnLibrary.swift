@@ -120,6 +120,7 @@ public final class PawnLibrary {
         notes = try shared.notes()
         try readSources()
         try readCreatures()
+        try carrySettingsOfRekeyedArt()
         rebuild()
     }
 
@@ -143,6 +144,7 @@ public final class PawnLibrary {
         }
         try readCreatures(changed: changes)
         counter = changes.counter
+        try carrySettingsOfRekeyedArt()
         rebuild()
         return true
     }

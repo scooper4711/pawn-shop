@@ -2,7 +2,6 @@ import CoreGraphics
 import Foundation
 import Testing
 import ArtExtractionTestSupport
-@testable import ArtExtraction
 @testable import PawnShopCore
 
 /// A label PDFKit couldn't read when a PDF was imported (tabletop-kit#232), and could when it was read again.
@@ -19,21 +18,11 @@ import ArtExtractionTestSupport
         return pawn
     }
 
-    /// The library after a first read that missed the labels of the pawns whose left edges are `unread`.
-    func library(printing pawns: [DrawnPawn], unread: Set<CGFloat>) throws -> (library: PawnLibrary, box: URL) {
+    /// The library after a first read that missed the label of the pawn `unread`.
+    func library(printing pawns: [DrawnPawn], unread: DrawnPawn) throws -> (library: PawnLibrary, box: URL) {
         let library = try PawnLibrary(folder: folder.appendingPathComponent("Library"))
         let box = try writePawnPDF(pawns, named: "Mystery Box PDF.pdf", in: folder)
-        let prepared = try PawnLibrary.prepareImport(of: box)
-        var missed = ExtractionResult()
-        for pawn in pawns {
-            var found = try #require(prepared.extraction.pawns.first)
-            found.copies = 1
-            found.front.rect = pawn.rect
-            if unread.contains(pawn.rect.minX) { found.name = "" }
-            PawnExtractor.add(found, to: &missed)
-        }
-        try library.commit(PreparedArt(file: prepared.file, title: prepared.title, digest: prepared.digest,
-                                       byteCount: prepared.byteCount, extraction: missed))
+        try library.commit(prepareArt(of: box, missingLabelsIn: [unread.rect]))
         return (library, box)
     }
 
@@ -48,7 +37,7 @@ import ArtExtractionTestSupport
     }
 
     @Test func aPawnTakesItsNameWhenItsLabelIsRead() throws {
-        let (before, box) = try library(printing: [first], unread: [first.rect.minX])
+        let (before, box) = try library(printing: [first], unread: first)
         let nameless = try #require(before.pawnsNeedingNames.first)
         #expect(before.pawns.map(\.name) == [Self.standIn])
 
@@ -58,7 +47,7 @@ import ArtExtractionTestSupport
     }
 
     @Test func aNameTheUserGaveStays() throws {
-        let (before, box) = try library(printing: [first], unread: [first.rect.minX])
+        let (before, box) = try library(printing: [first], unread: first)
         let nameless = try #require(before.pawnsNeedingNames.first)
         try before.rename(nameless.id, to: "Masked Duelist")
 
@@ -70,7 +59,7 @@ import ArtExtractionTestSupport
     @Test(arguments: [0, 1])
     func copiesComeTogetherWhenEveryLabelIsRead(unread: Int) throws {
         let printed = [first, second]
-        let (before, box) = try library(printing: printed, unread: [printed[unread].rect.minX])
+        let (before, box) = try library(printing: printed, unread: printed[unread])
         let twin = try #require(before.pawnsNeedingNames.first)
         let named = try #require(before.pawns.first { !$0.needsName })
         #expect(before.pawns.count == 2 && before.pawns.allSatisfy { $0.appearances.map(\.copies) == [1] })
@@ -79,7 +68,6 @@ import ArtExtractionTestSupport
         #expect(after.pawns.map(\.name) == ["Warrior"])
         #expect(after.pawns.first?.appearances.map(\.copies) == [2])
         #expect(after.pawn(id: named.id)?.name == "Warrior")
-        // A later copy's ID answers to nothing yet: only the first copy's place is kept, for the kit to pair with.
-        if unread == 0 { #expect(after.pawn(id: twin.id)?.name == "Warrior") }
+        #expect(after.pawn(id: twin.id)?.name == "Warrior")
     }
 }
