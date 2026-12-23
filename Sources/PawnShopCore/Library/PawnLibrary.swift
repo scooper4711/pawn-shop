@@ -7,12 +7,16 @@ public enum PawnLibraryError: Error, Equatable, CustomStringConvertible {
     case unreadableFile(String)
     case saveFailed(String)
     case nothingFoundAgain(String)
+    /// A newer version of Pawn Shop saved the library, in a layout this one would lose something of.
+    case newerLibrary
 
     public var description: String {
         switch self {
         case .unreadableFile(let file): "Pawn import failed: \(file) could not be read"
         case .saveFailed(let reason): "Saving the pawn library failed: \(reason)"
         case .nothingFoundAgain(let file): "Reading \(file) again found nothing, so its pawns were left as they were"
+        case .newerLibrary:
+            "a newer version of Pawn Shop saved it. Nothing was changed. Update Pawn Shop to open it."
         }
     }
 }

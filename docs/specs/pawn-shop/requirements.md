@@ -142,6 +142,8 @@ is cut out and folded at the heads, giving a two-ply pawn.
   folder, with progress, so each pawn lists every product again; one it can't reach is read at the next Import
   from Scrollkeeper. Nothing the user sees changes otherwise. A move cut short says why and finishes at the next
   launch.
+- R2.17 A library a newer version of Pawn Shop saved, in a layout this version would lose something of, isn't
+  opened: the app says to update, and leaves the library as it is, so the newer version finds everything again.
 
 ## R3 Custom pawns
 - R3.1 Library ▸ Add Custom Pawn… makes a pawn from an image (chosen, dropped, or pasted, such as one copied
