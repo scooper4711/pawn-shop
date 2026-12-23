@@ -74,7 +74,10 @@ extension PawnLibrary {
             guard case .saved(let remote) = change else { continue }
             changed = merge(remote) || changed
         }
-        if changed { try saveOwn() }
+        if changed {
+            try saveOwn()
+            if try carrySettingsOfRekeyedArt() { rebuild() }
+        }
         try saveLedger()
         return changed
     }
