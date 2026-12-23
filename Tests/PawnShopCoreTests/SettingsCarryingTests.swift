@@ -5,8 +5,9 @@ import ArtExtraction
 import ArtExtractionTestSupport
 @testable import PawnShopCore
 
-/// A pawn's size follows it when its art gets another ID (R2.5b, #134). Reading a PDF again does that to a copy
-/// whose label the first reading missed: it joins the named pawn.
+/// A pawn's size follows it when its art gets another ID (R2.5b, #134). Importing another product with the same art
+/// does that, and so does reading a PDF again, to a copy whose label the first reading missed: it joins the named
+/// pawn.
 @Suite struct SettingsCarryingTests {
     let folder = temporaryFolder()
     let named = DrawnPawn(rect: CGRect(x: 20, y: 600, width: 81, height: 138), art: artImage(variant: 0),
@@ -58,6 +59,19 @@ import ArtExtractionTestSupport
         let fields = Data("fields \(id)".utf8)
         try library.markSent(outgoing, systemFields: fields)
         return RemoteCustomPawn(id: id, payload: outgoing.payload, systemFields: fields)
+    }
+
+    /// A pawn's print gives the art its ID before a card's does.
+    @Test func aCardsSizeStaysWhenItsPawnBoxIsImportedLater() throws {
+        let library = try reopened("Mac")
+        try library.importPDF(at: writeCardDeck(threeCards, in: folder))
+        let card = try #require(library.pawns.first { $0.name == "Aeon, Arbiter" })
+        try library.edit(card.id, PawnEdit(printedSize: .huge))
+        let pawn = DrawnPawn(rect: named.rect, art: creatureArt(variant: 0), name: "AEON, ARBITER")
+        try library.importPDF(at: writePawnPDF([pawn], named: "Pathfinder Bestiary Pawn Box.pdf", in: folder))
+        let joined = try #require(library.pawns.first { $0.name == "Aeon, Arbiter" })
+        #expect(joined.id != card.id && joined.appearances.count == 2 && joined.size == .huge)
+        #expect(try reopened("Mac").pawn(id: card.id)?.size == .huge)
     }
 
     @Test func aSizeGoesAlongWithItsTime() throws {
