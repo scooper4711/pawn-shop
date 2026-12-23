@@ -75,7 +75,10 @@ is a view over it, so the app above it changes little.
   library in over hundreds of changes, and reading it again for each kept the window from answering. On the iPad
   the app calls `close()` when it goes to the background (shared libraries R5.4).
 - **Pawn IDs** (R2.14) are the store's: an entry's ID is its first print's `ArtKey`, pawns first, and any print
-  key or alias finds it (`artEntry(id:)`), so sheets saved with an old ID still open (`labeled`). Before the move a
+  key or alias finds it (`artEntry(id:)`), so sheets saved with an old ID still open (`labeled`). Settings kept
+  under an old ID move to the art's ID at every reading and after a sync (`carrySettingsOfRekeyedArt`), so the old
+  ID's record is deleted from iCloud and the new one sent; a device that hasn't read the PDF again prints the pawn
+  at its own size until it does. Before the move a
   version 1 library is still keyed in place first (`PawnKeys.swift`, R2.15), as below.
   - Version 1 libraries (`rekeyPawns`, R2.15): each extracted pawn is keyed from its art's source, its
     fingerprint, its front face, and its name, empty when the pawn needs a name or its first product is nameless,
