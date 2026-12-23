@@ -69,19 +69,12 @@ private func makeLandscapeA3() -> NSPrintInfo {
 }
 
 @Suite struct SheetPaperDefaultTests {
-    private let suiteName = "SheetPaperDefaultTests.\(UUID().uuidString)"
-
-    private func makeDefaults() throws -> UserDefaults {
-        try #require(UserDefaults(suiteName: suiteName))
-    }
-
-    @Test func newSheetsKeepTheirPaperUntilAPageSetupIsConfirmed() throws {
-        #expect(SheetPaperDefault(defaults: try makeDefaults()).startingPaper == nil)
+    @Test func newSheetsKeepTheirPaperUntilAPageSetupIsConfirmed() {
+        #expect(SheetPaperDefault(defaults: MemoryDefaults()).startingPaper == nil)
     }
 
     @Test func newSheetsStartOnTheLastConfirmedPaper() throws {
-        let defaults = try makeDefaults()
-        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let defaults = MemoryDefaults()
         SheetPaperDefault(defaults: defaults).confirm(makeLandscapeA3())
 
         let paper = try #require(SheetPaperDefault(defaults: defaults).startingPaper)
