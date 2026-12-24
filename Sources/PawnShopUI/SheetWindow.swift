@@ -13,6 +13,7 @@ struct SheetWindow: View {
     @State private var pendingOutput: PendingOutput?
     @State private var addingCustomPawn = false
     @State private var reviewingNames = false
+    @State private var pawnEdit: SheetPawnEdit?
     @State private var previewedPawn: UUID?
     @State private var previewedItem: String?
     /// The rendered sheet waiting for the user to choose where to save it.
@@ -69,6 +70,7 @@ struct SheetWindow: View {
         .sheet(isPresented: $showsSettings) { PadSettingsView() }
         #endif
         .sheet(isPresented: $reviewingNames) { ReviewNamesView() }
+        .editsPawn($pawnEdit, on: $document.sheet)
         .sheet(isPresented: $addingCustomPawn) {
             AddCustomPawnView { document.sheet.add($0.id) }
         }
@@ -179,7 +181,7 @@ struct SheetWindow: View {
 
     private var inspector: some View {
         SheetInspector(sheet: $document.sheet, selectedEntry: $selectedEntry, pageCount: pageCount,
-                       isFromNewerReader: document.isFromNewerReader)
+                       isFromNewerReader: document.isFromNewerReader) { pawnEdit = $0 }
     }
 
     private var printButton: some View {

@@ -389,6 +389,7 @@ each of the user's devices.
   (#131), set with Edit on This Sheet… in the sheet's list; the library's pawn and other sheets don't change.
   Both are in a … button on the pawn's row and in its context menu (#163); in the library, a pencil button edits
   the selected pawn.
+  The form keeps what is typed until Save or Cancel, also while the sheet saves itself (#168).
   Add Another puts the pawn on the sheet a second time, to give it other ones; adding from the library adds to
   the pawn's entry without such changes. A pawn printed from a PDF prints its face scaled to the chosen size.
   A sheet with such a change saves as format 3, which older versions refuse ("Update Pawn

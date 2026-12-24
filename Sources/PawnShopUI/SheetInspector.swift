@@ -8,6 +8,8 @@ struct SheetInspector: View {
     let pageCount: Int
     /// True when the sheet's file came from a newer reader than this app's (R12.7).
     var isFromNewerReader = false
+    /// Opens Edit on This Sheet for an entry's pawn.
+    let editPawn: (SheetPawnEdit) -> Void
     @Environment(LibraryModel.self) private var library
 
     var body: some View {
@@ -16,7 +18,7 @@ struct SheetInspector: View {
                 Section {
                     ForEach($sheet.entries) { $entry in
                         SheetEntryRow(entry: $entry, remove: { sheet.remove(entry.id) },
-                                      addAnother: { sheet.duplicate(entry.id) })
+                                      addAnother: { sheet.duplicate(entry.id) }, editPawn: editPawn)
                             .tag(entry.id)
                     }
                 } header: {
@@ -72,8 +74,8 @@ struct SheetEntryRow: View {
     let remove: () -> Void
     /// Puts a second entry of the pawn below this one, to give it a name or size of its own (#131).
     let addAnother: () -> Void
+    let editPawn: (SheetPawnEdit) -> Void
     @Environment(LibraryModel.self) private var library
-    @State private var editing: Pawn?
 
     var body: some View {
         HStack {
@@ -94,7 +96,6 @@ struct SheetEntryRow: View {
                 .help("Remove from the sheet")
         }
         .contextMenu { if let pawn { pawnMenu(pawn) } }
-        .sheet(item: $editing) { pawn in EditSheetPawnView(entry: $entry, pawn: pawn) }
     }
 
     /// The library's pawn; nil for an item card and for a pawn the library lacks.
@@ -102,7 +103,7 @@ struct SheetEntryRow: View {
 
     /// What the row's button and its context menu both offer.
     @ViewBuilder private func pawnMenu(_ pawn: Pawn) -> some View {
-        Button("Edit on This Sheet…") { editing = pawn }
+        Button("Edit on This Sheet…") { editPawn(SheetPawnEdit(entryID: entry.id, pawn: pawn)) }
         Button("Add Another", action: addAnother)
     }
 
