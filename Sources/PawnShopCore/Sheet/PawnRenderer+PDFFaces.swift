@@ -18,7 +18,8 @@ extension PawnRenderer {
     }
 
     /// The size at which the figure of a pawn cut from a PDF reaches the pawn's edge (R2.5c), on the face where that is
-    /// later. Nil when it has no figure to resize; other art is drawn as large as it fits.
+    /// later, or the largest size that is kept if that is less. Nil when it has no figure to resize; other art is drawn
+    /// as large as it fits.
     public func largestFigureScale(of pawn: Pawn) -> Double? {
         guard case .pdf(_, let front, let back) = pawn.art else { return nil }
         return [(PawnSide.front, front), (.back, back)].compactMap { side, face in
@@ -26,7 +27,7 @@ extension PawnRenderer {
                 let outline = CGRect(origin: .zero, size: face.uprightSize)
                 return figure.bounds.applying(face.transform(into: outline)).largestScale(within: outline)
             }
-        }.max()
+        }.max().map { min($0, FigureSize.largestKept) }
     }
 
     /// The figure on one face of a pawn from a PDF; nil when the face has none or its PDF is missing.

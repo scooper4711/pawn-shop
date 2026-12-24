@@ -133,6 +133,15 @@ import Testing
         #expect(try pixels(of: pawn.showingFigure(at: 2), printsName: false) == pixels(of: pawn, printsName: false))
     }
 
+    /// It could grow more than four times, but no more than that is kept, so the slider has to end there.
+    @Test func theSliderOfASmallFigureEndsAtTheLargestSizeThatIsKept() throws {
+        let pawn = try madePawn(lines: [], art: CGRect(x: 80, y: 20, width: 40, height: 40))
+        let largest = try #require(PawnRenderer(library: library).largestFigureScale(of: pawn))
+        #expect(largest == FigureSize.largestKept)
+        let atTheRight = FigureSize.scale(at: 1, largest: largest)
+        #expect(FigureSize.position(of: atTheRight, largest: largest) == 1)
+    }
+
     @Test func onlyAFigureCutFromAPDFCanBeResized() throws {
         let hero = Pawn(name: "Hero", size: .medium, art: .custom(CustomArt(imageFile: "hero.png")))
         #expect(PawnRenderer(library: library).largestFigureScale(of: hero) == nil)
