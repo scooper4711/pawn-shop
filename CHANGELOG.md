@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A new sheet starts on A4 or US Letter, whichever your region uses. On the Mac, the paper you last chose in Page Setup still comes first
 
 ### Fixed
+- A pawn whose name is printed on two lines keeps its words apart when you import it, such as "Small Dragon" instead of "Smalldragon". Pawns already in your library keep their name; Edit Pawn changes it
 - On the iPad, About Pawn Shop in Settings shows what it should: Paizo's notices, credits, licenses and links. Before, the page was empty
 - An exported PDF holds only what its pages show, nothing else of the page or photo a pawn came from. The files are smaller too
 - Items and Spells say how many results the filters hide, with a button to clear the filters
