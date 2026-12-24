@@ -57,7 +57,7 @@ extension XCUIApplication {
 }
 
 /// A pawn library on disk, written as Pawn Shop saves one: its index and the custom pawn's art.
-private enum TestLibrary {
+enum TestLibrary {
     static func write(pawnNamed name: String, to folder: URL) throws {
         let custom = folder.appendingPathComponent("Custom", isDirectory: true)
         try FileManager.default.createDirectory(at: custom, withIntermediateDirectories: true)

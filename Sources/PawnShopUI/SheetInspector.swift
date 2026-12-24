@@ -8,6 +8,8 @@ struct SheetInspector: View {
     let pageCount: Int
     /// True when the sheet's file came from a newer reader than this app's (R12.7).
     var isFromNewerReader = false
+    /// Opens Edit on This Sheet for an entry's pawn.
+    let editPawn: (SheetPawnEdit) -> Void
     @Environment(LibraryModel.self) private var library
 
     var body: some View {
@@ -16,7 +18,7 @@ struct SheetInspector: View {
                 Section {
                     ForEach($sheet.entries) { $entry in
                         SheetEntryRow(entry: $entry, remove: { sheet.remove(entry.id) },
-                                      addAnother: { sheet.duplicate(entry.id) })
+                                      addAnother: { sheet.duplicate(entry.id) }, editPawn: editPawn)
                             .tag(entry.id)
                     }
                 } header: {
@@ -72,8 +74,8 @@ struct SheetEntryRow: View {
     let remove: () -> Void
     /// Puts a second entry of the pawn below this one, to give it a name or size of its own (#131).
     let addAnother: () -> Void
+    let editPawn: (SheetPawnEdit) -> Void
     @Environment(LibraryModel.self) private var library
-    @State private var editing: Pawn?
 
     var body: some View {
         HStack {
@@ -87,11 +89,10 @@ struct SheetEntryRow: View {
         }
         .contextMenu {
             if let pawn = entry.pawnID.flatMap(library.pawn(id:)) {
-                Button("Edit on This Sheet…") { editing = pawn }
+                Button("Edit on This Sheet…") { editPawn(SheetPawnEdit(entryID: entry.id, pawn: pawn)) }
                 Button("Add Another", action: addAnother)
             }
         }
-        .sheet(item: $editing) { pawn in EditSheetPawnView(entry: $entry, pawn: pawn) }
     }
 
     @ViewBuilder private var label: some View {
