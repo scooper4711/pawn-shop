@@ -138,8 +138,11 @@ struct SheetWindow: View {
                 .badge(document.sheet.copyCount)
         }
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) { libraryMenu }
-            ToolbarItem(placement: .primaryAction) { printButton }
+            // Not on the leading side: there the document sets its own items again at each save, and ours went (#173).
+            ToolbarItemGroup(placement: .primaryAction) {
+                libraryMenu
+                printButton
+            }
         }
     }
 
@@ -286,13 +289,6 @@ struct ImportStatusBanner: View {
         }
     }
 }
-
-#if os(iOS)
-/// The tabs a narrow screen shows in place of the columns.
-enum CompactTab {
-    case browse, pages, sheet
-}
-#endif
 
 /// What the library pane lists.
 enum LibraryPane: String {

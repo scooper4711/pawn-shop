@@ -36,6 +36,18 @@ final class CompactLayoutUITests: XCTestCase {
         keepScreenshot("Sheet")
     }
 
+    /// The button was dropped when the document saved itself, some 15 seconds after a change (#173).
+    func testTheLibraryMenuOutlastsTheSheetSavingItself() {
+        let card = "Ablative Armor Plating (Lesser)"
+        app.buttons["Items"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts[card].waitForExistence(timeout: 10), app.debugDescription)
+        app.staticTexts[card].doubleTap()
+        Thread.sleep(forTimeInterval: 25)
+        keepScreenshot("After the save")
+        app.buttons["Library"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Settings…"].waitForExistence(timeout: 5), "No Settings… in the Library menu")
+    }
+
     private func keepScreenshot(_ name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name

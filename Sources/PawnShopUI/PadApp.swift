@@ -37,6 +37,11 @@ public struct PawnShopApp: App {
     }
 }
 
+/// The tabs a narrow screen shows in place of the columns.
+enum CompactTab {
+    case browse, pages, sheet
+}
+
 /// The Library menu, as a toolbar button: the iPad shows no menu bar without a keyboard.
 struct LibraryMenu: View {
     let actions: SheetActions
