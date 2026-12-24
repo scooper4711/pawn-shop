@@ -35,10 +35,9 @@ Scrollkeeper folder keeps its access until the app quits, as a remembered one do
 ## Printing and export
 - Export renders the PDF and presents `.fileExporter` with a `SheetPDF` on both platforms (on the Mac it replaces
   the modal save panel).
-- `SheetOutput.print` on iOS uses `ActualSizePrinter`: `UIPrintInteractionController` with a
-  `UIPrintPageRenderer` that draws each page at the paper's origin with no scaling, and a delegate whose
-  `choosePaper` picks `UIPrintPaper.bestPaper(forPageSize:withPapersFrom:)` for the sheet's paper. Mapsmith's iPad
-  app prints the same way; it moves to tabletop-kit when a third app needs it.
+- `SheetOutput.print` on iOS uses tabletop-kit's `ActualSizePrinter`, as Mapsmith does: it draws each page at the
+  paper's origin with no scaling, asks the printer for the sheet's paper, and turns the job for landscape paper.
+  When the PDF can't be read, `SheetOutput.print` throws on both platforms, and `SheetWindow` shows the error.
 - tabletop-kit's `StandardPaper` lists the paper sizes; `PaperSetup.named` (core) reads and sets one (R3.1).
 
 ## Testing

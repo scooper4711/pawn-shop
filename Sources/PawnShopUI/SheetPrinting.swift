@@ -1,5 +1,6 @@
 import PawnShopCore
 import SwiftUI
+import TablesideShared
 
 #if os(macOS)
 import AppKit
@@ -18,8 +19,9 @@ enum SheetOutput {
     }
 
     /// Prints exactly as laid out: no scaling, rotation or extra margins.
-    static func print(_ data: Data, title: String, paper: PaperSetup) {
-        guard let document = PDFDocument(data: data) else { return }
+    /// - Throws: `ActualSizePrintError` when the PDF can't be read, as on the iPad.
+    static func print(_ data: Data, title: String, paper: PaperSetup) throws {
+        guard let document = PDFDocument(data: data) else { throw ActualSizePrintError.unreadablePDF(title: title) }
         let info = paper.printInfo()
         info.topMargin = 0
         info.bottomMargin = 0
@@ -28,7 +30,7 @@ enum SheetOutput {
         info.isHorizontallyCentered = false
         info.isVerticallyCentered = false
         guard let operation = document.printOperation(for: info, scalingMode: .pageScaleNone, autoRotate: false)
-        else { return }
+        else { throw ActualSizePrintError.unreadablePDF(title: title) }
         operation.jobTitle = title
         operation.showsPrintPanel = true
         operation.showsProgressPanel = true
@@ -51,15 +53,13 @@ struct PaperControl: View {
 }
 
 #else
-import TablesideShared
-import UIKit
-
 /// Printing on the iPad.
 @MainActor
 enum SheetOutput {
-    /// Prints every page at 100%, asking the printer for the sheet's paper.
-    static func print(_ data: Data, title: String, paper: PaperSetup) {
-        ActualSizePrinter.print(data, title: title, paperSize: paper.paperSize)
+    /// Prints every page at 100%, asking the printer for the sheet's paper, turned for a landscape sheet.
+    /// - Throws: `ActualSizePrintError` when the PDF can't be read.
+    static func print(_ data: Data, title: String, paper: PaperSetup) throws {
+        try ActualSizePrinter(paperSize: paper.paperSize).print(data, title: title)
     }
 }
 
@@ -74,70 +74,6 @@ struct PaperControl: View {
             }
         }
         .fixedSize()
-    }
-}
-
-/// Prints a PDF on the iPad exactly as laid out. Handing the PDF to the print panel as a printing item would scale
-/// each page to the printer's printable area; this draws every page at the paper's origin at 100% instead, and
-/// asks the printer for the paper the sheet was laid out on.
-@MainActor
-enum ActualSizePrinter {
-    static func print(_ data: Data, title: String, paperSize: CGSize) {
-        guard let provider = CGDataProvider(data: data as CFData), let document = CGPDFDocument(provider) else {
-            return
-        }
-        let info = UIPrintInfo.printInfo()
-        info.jobName = title
-        info.outputType = .general
-        info.orientation = .portrait
-
-        let controller = UIPrintInteractionController.shared
-        let delegate = PaperChooser(paperSize: paperSize)
-        controller.printInfo = info
-        controller.printPageRenderer = ActualSizeRenderer(document: document)
-        controller.delegate = delegate
-        controller.present(animated: true) { _, _, _ in
-            // The controller holds its delegate weakly; this keeps it until the print panel is done.
-            withExtendedLifetime(delegate) {}
-        }
-    }
-}
-
-/// Asks the printer for the paper the sheet was laid out on, or the closest it has.
-private final class PaperChooser: NSObject, UIPrintInteractionControllerDelegate {
-    let paperSize: CGSize
-
-    init(paperSize: CGSize) {
-        self.paperSize = paperSize
-    }
-
-    func printInteractionController(_ controller: UIPrintInteractionController,
-                                    choosePaper paperList: [UIPrintPaper]) -> UIPrintPaper {
-        UIPrintPaper.bestPaper(forPageSize: paperSize, withPapersFrom: paperList)
-    }
-}
-
-/// Draws each page of the PDF at the paper's top-left corner, one PDF point to one printed point.
-private final class ActualSizeRenderer: UIPrintPageRenderer {
-    private let document: CGPDFDocument
-
-    init(document: CGPDFDocument) {
-        self.document = document
-    }
-
-    override var numberOfPages: Int { document.numberOfPages }
-
-    override func drawPage(at pageIndex: Int, in printableRect: CGRect) {
-        guard let page = document.page(at: pageIndex + 1), let context = UIGraphicsGetCurrentContext() else { return }
-        let box = page.getBoxRect(.mediaBox)
-        context.saveGState()
-        // The context is in paper coordinates with the origin at the top left; PDF pages have theirs at the
-        // bottom left.
-        context.translateBy(x: paperRect.minX, y: paperRect.minY + box.height)
-        context.scaleBy(x: 1, y: -1)
-        context.translateBy(x: -box.minX, y: -box.minY)
-        context.drawPDFPage(page)
-        context.restoreGState()
     }
 }
 #endif

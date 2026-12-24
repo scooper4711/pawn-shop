@@ -206,7 +206,12 @@ struct SheetWindow: View {
             guard let data = library.exporter(for: output.sheet)?.pdfData() else { return }
             switch output.kind {
             case .export: exportedPDF = SheetPDF(data: data, name: title)
-            case .print: SheetOutput.print(data, title: title, paper: output.sheet.settings.paper)
+            case .print:
+                do {
+                    try SheetOutput.print(data, title: title, paper: output.sheet.settings.paper)
+                } catch {
+                    library.errorMessage = error.localizedDescription
+                }
             }
         }
     }
