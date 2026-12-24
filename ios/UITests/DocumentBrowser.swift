@@ -2,8 +2,9 @@ import XCTest
 
 /// Opening a sheet from the system's document browser, shared by the UI tests (#121).
 extension XCUIApplication {
-    /// How long a sheet may take to open once asked. The system's document browser takes 9 to 27 seconds on a
-    /// simulator, and longer on a busy Mac.
+    /// How long a sheet may take to open once asked. Don't lower it: the system's document browser took 9 to 27
+    /// seconds on a simulator (measured 2026-12-05, #71), and 15 seconds was too short on a busy CI Mac
+    /// (2026-12-24, #153). The wait ends as soon as the sheet is open.
     static let sheetOpening: TimeInterval = 40
 
     /// Opens a sheet an earlier test made, or else a new one. On a just-reset simulator iPadOS can fail the new
