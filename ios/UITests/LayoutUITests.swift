@@ -39,8 +39,8 @@ final class LayoutUITests: XCTestCase {
         app.buttons["Settings…"].firstMatch.tap()
         app.buttons["About Pawn Shop"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["aboutVersion"].waitForExistence(timeout: 5), app.debugDescription)
-        let notice = NSPredicate(format: "label CONTAINS %@", "trademarks and copyrights of Paizo Inc.")
-        XCTAssertTrue(app.staticTexts.matching(notice).firstMatch.exists, app.debugDescription)
+        let notice = "Pathfinder and Starfinder are registered trademarks and copyrights of Paizo Inc."
+        XCTAssertTrue(app.staticTexts[notice].exists, app.debugDescription)
         keepScreenshot("About")
     }
 
