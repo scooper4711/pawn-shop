@@ -74,17 +74,9 @@ final class FigureReader {
             guard let page = page(source: source, pageIndex: face.pageIndex) else { return nil }
             // The figure is decoded from its picture's stream, so the PDF stays open until it is made.
             return withExtendedLifetime(page.document) {
-                let images = page.images
-                guard let imageIndex else { return Figure.largest(inside: face.rect, among: images) }
-                return images.indices.contains(imageIndex) ? Self.figure(images[imageIndex], bounds: face.rect) : nil
+                Figure.printed(in: face.rect, imageIndex: imageIndex, among: page.images)
             }
         }
-    }
-
-    /// The picture with its known bounds, without trimming it again.
-    private static func figure(_ placement: ImagePlacement, bounds: CGRect) -> Figure? {
-        placement.stream.flatMap(EmbeddedImage.maskedImage(of:))
-            .map { Figure(placement: placement, image: $0, bounds: bounds) }
     }
 
     private func page(source: String, pageIndex: Int) -> ReadPage? {
