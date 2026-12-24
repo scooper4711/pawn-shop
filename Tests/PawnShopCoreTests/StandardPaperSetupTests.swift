@@ -1,20 +1,19 @@
 import CoreGraphics
+import TablesideShared
 import Testing
 @testable import PawnShopCore
 
-@Suite struct NamedPaperTests {
+@Suite struct StandardPaperSetupTests {
     @Test func letterIsTheSheetsDefaultPaper() {
-        #expect(NamedPaper.letter.setup == .letter)
+        #expect(PaperSetup(paper: .letter) == .letter)
         #expect(PaperSetup.letter.named == .letter)
     }
 
     @Test func everyPaperHasAQuarterInchMargin() {
-        for paper in NamedPaper.allCases {
-            let setup = paper.setup
-            #expect(setup.imageableRect.minX == 18 && setup.imageableRect.minY == 18)
-            #expect(setup.paperSize.width - setup.imageableRect.maxX == 18)
-            #expect(paper.size.height > paper.size.width)
-            #expect(!paper.title.isEmpty && paper.id == paper.rawValue)
+        for paper in StandardPaper.allCases {
+            let setup = PaperSetup(paper: paper)
+            #expect(setup.paperSize == paper.size)
+            #expect(setup.imageableRect == CGRect(origin: .zero, size: paper.size).insetBy(dx: 18, dy: 18))
         }
     }
 
@@ -25,11 +24,16 @@ import Testing
         #expect(PaperSetup(paperSize: CGSize(width: 300, height: 400), imageableRect: .zero).named == nil)
     }
 
+    @Test func aLandscapePageSetupHasNoName() {
+        let landscapeA4 = CGSize(width: StandardPaper.a4.size.height, height: StandardPaper.a4.size.width)
+        #expect(PaperSetup(paperSize: landscapeA4, imageableRect: .zero).named == nil)
+    }
+
     @Test func choosingANamedPaperSetsItsSizeAndMargin() {
         var paper = PaperSetup.letter
         paper.named = .a3
-        #expect(paper == NamedPaper.a3.setup)
+        #expect(paper == PaperSetup(paper: .a3))
         paper.named = nil
-        #expect(paper == NamedPaper.a3.setup)
+        #expect(paper == PaperSetup(paper: .a3))
     }
 }

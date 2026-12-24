@@ -51,6 +51,7 @@ struct PaperControl: View {
 }
 
 #else
+import TablesideShared
 import UIKit
 
 /// Printing on the iPad.
@@ -69,7 +70,7 @@ struct PaperControl: View {
     var body: some View {
         Menu("Paper") {
             Picker("Paper", selection: $sheet.settings.paper.named) {
-                ForEach(NamedPaper.allCases) { Text($0.title).tag(Optional($0)) }
+                ForEach(StandardPaper.allCases) { Text($0.title).tag(Optional($0)) }
             }
         }
         .fixedSize()

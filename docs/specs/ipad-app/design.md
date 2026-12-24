@@ -39,10 +39,10 @@ Scrollkeeper folder keeps its access until the app quits, as a remembered one do
   `UIPrintPageRenderer` that draws each page at the paper's origin with no scaling, and a delegate whose
   `choosePaper` picks `UIPrintPaper.bestPaper(forPageSize:withPapersFrom:)` for the sheet's paper. Mapsmith's iPad
   app prints the same way; it moves to tabletop-kit when a third app needs it.
-- `NamedPaper` (core) lists the paper sizes; `PaperSetup.named` reads and sets one (R3.1).
+- tabletop-kit's `StandardPaper` lists the paper sizes; `PaperSetup.named` (core) reads and sets one (R3.1).
 
 ## Testing
-- Unit tests cover `NamedPaper`.
+- Unit tests cover the page a standard paper gives a sheet; the paper sizes are tested in tabletop-kit.
 - `ios/UITests` opens a sheet in both orientations, opens the Library menu and adds an item card, keeping
   screenshots. `CompactLayoutUITests` runs on an iPhone simulator only (`IPAD_SIMULATOR="iPhone 18 Pro"`) and
   checks the toolbar and the tabs. In the simulator a new document sometimes fails with "Unable to Import

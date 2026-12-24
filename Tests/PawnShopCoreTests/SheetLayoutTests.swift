@@ -88,7 +88,7 @@ import ArtExtraction
     @Test func stacksStripsInColumnsWhenRowsTakeMorePages() throws {
         // On A4 with room for a base, a huge, two large and a medium strip are 13 pt too wide for one row, but
         // fit side by side as three columns, the two large strips stacked.
-        var settings = SheetSettings(paper: NamedPaper.a4.setup)
+        var settings = SheetSettings(paper: PaperSetup(paper: .a4))
         settings.leavesRoomForBase = true
         let strip = { (size: PawnSize) in
             LayoutItem.stripSize(forPawn: size.outlineSize, footRoom: settings.footRoom)

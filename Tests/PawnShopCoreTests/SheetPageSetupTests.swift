@@ -1,6 +1,7 @@
 #if os(macOS)
 import AppKit
 import Foundation
+import TablesideShared
 import Testing
 @testable import PawnShopCore
 
@@ -31,9 +32,9 @@ private func makeLandscapeA3() -> NSPrintInfo {
     }
 
     @Test func aPaperWithoutAPageSetupStartsAtItsSize() {
-        let info = NamedPaper.a4.setup.printInfo()
-        #expect(abs(info.paperSize.width - NamedPaper.a4.size.width) < 1)
-        #expect(abs(info.paperSize.height - NamedPaper.a4.size.height) < 1)
+        let info = PaperSetup(paper: .a4).printInfo()
+        #expect(abs(info.paperSize.width - StandardPaper.a4.size.width) < 1)
+        #expect(abs(info.paperSize.height - StandardPaper.a4.size.height) < 1)
     }
 
     @Test func aPageSetupWithoutAPrintablePageGivesNoPaper() {
@@ -46,7 +47,7 @@ private func makeLandscapeA3() -> NSPrintInfo {
         var paper = try #require(PaperSetup(pageSetup: makeLandscapeA3()))
         paper.named = .letter
         #expect(paper.pageSetup == nil)
-        #expect(paper == NamedPaper.letter.setup)
+        #expect(paper == PaperSetup(paper: .letter))
     }
 
     @Test func thePageSetupIsSavedWithTheSheet() throws {
