@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import ImageIO
+import TablesideShared
 import UniformTypeIdentifiers
 
 public enum PawnTaggingError: Error, Equatable, CustomStringConvertible {
@@ -54,14 +55,14 @@ public struct OllamaTagger: Sendable {
     public static let guideURL = URL(string: "https://github.com/scooper4711/pawn-shop/blob/main/docs/tagging.md")!
 
     /// Whether to tag pawns: off until the user turns it on in Settings, as it needs Ollama installed.
-    public static func isOn(in defaults: UserDefaults) -> Bool {
-        defaults.bool(forKey: isOnKey)
+    public static func isOn(in storage: any SettingsStorage) -> Bool {
+        storage.bool(forKey: isOnKey)
     }
 
     /// The tagger the user set up in Settings, or the default one.
-    public static func configured(by defaults: UserDefaults) -> OllamaTagger {
-        configured(model: defaults.string(forKey: modelKey) ?? "",
-                   address: defaults.string(forKey: endpointKey) ?? "")
+    public static func configured(by storage: any SettingsStorage) -> OllamaTagger {
+        configured(model: storage.string(forKey: modelKey) ?? "",
+                   address: storage.string(forKey: endpointKey) ?? "")
     }
 
     /// The tagger for a model's name and a server's address as typed; the default takes the place of an empty

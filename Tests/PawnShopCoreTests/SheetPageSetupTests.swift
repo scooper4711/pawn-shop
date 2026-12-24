@@ -71,14 +71,14 @@ private func makeLandscapeA3() -> NSPrintInfo {
 
 @Suite struct SheetPaperDefaultTests {
     @Test func newSheetsKeepTheirPaperUntilAPageSetupIsConfirmed() {
-        #expect(SheetPaperDefault(defaults: MemoryDefaults()).startingPaper == nil)
+        #expect(SheetPaperDefault(storage: InMemorySettingsStorage()).startingPaper == nil)
     }
 
     @Test func newSheetsStartOnTheLastConfirmedPaper() throws {
-        let defaults = MemoryDefaults()
-        SheetPaperDefault(defaults: defaults).confirm(makeLandscapeA3())
+        let storage = InMemorySettingsStorage()
+        SheetPaperDefault(storage: storage).confirm(makeLandscapeA3())
 
-        let paper = try #require(SheetPaperDefault(defaults: defaults).startingPaper)
+        let paper = try #require(SheetPaperDefault(storage: storage).startingPaper)
         #expect(paper.paperSize == makeLandscapeA3().paperSize)
         #expect(paper.printInfo().orientation == .landscape)
     }

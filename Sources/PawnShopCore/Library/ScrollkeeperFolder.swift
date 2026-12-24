@@ -13,14 +13,15 @@ public struct ScrollkeeperFolder {
         realHomeDirectory.appendingPathComponent("Library/Application Support/Scrollkeeper/Files", isDirectory: true)
     }
 
-    private let defaults: UserDefaults
+    private let storage: any SettingsStorage
     private let defaultLocation: URL
     /// Scrollkeeper's folder in the App Group; nil when Pawn Shop isn't in the group.
     private let sharedFolder: URL?
 
-    public init(defaults: UserDefaults = .standard, defaultLocation: URL = Self.defaultLocation,
+    public init(storage: any SettingsStorage = UserDefaultsStorage.standard,
+                defaultLocation: URL = Self.defaultLocation,
                 sharedFolder: URL? = ToolkitGroup.scrollkeeperFolder()) {
-        self.defaults = defaults
+        self.storage = storage
         self.defaultLocation = defaultLocation
         self.sharedFolder = sharedFolder
     }
@@ -49,11 +50,11 @@ public struct ScrollkeeperFolder {
                                               relativeTo: nil)
         let bookmark = try scoped ?? folder.bookmarkData(options: [], includingResourceValuesForKeys: nil,
                                                          relativeTo: nil)
-        defaults.set(bookmark, forKey: Self.bookmarkKey)
+        storage.set(bookmark, forKey: Self.bookmarkKey)
     }
 
     private func rememberedFolder() -> URL? {
-        guard let bookmark = defaults.data(forKey: Self.bookmarkKey) else { return nil }
+        guard let bookmark = storage.data(forKey: Self.bookmarkKey) else { return nil }
         var isStale = false
         guard let folder = [Self.bookmarkResolution, []].lazy.compactMap({
             try? URL(resolvingBookmarkData: bookmark, options: $0, relativeTo: nil, bookmarkDataIsStale: &isStale)

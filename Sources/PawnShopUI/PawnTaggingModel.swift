@@ -2,6 +2,7 @@ import CoreGraphics
 import Foundation
 import Observation
 import PawnShopCore
+import TablesideShared
 
 /// Tags the library's pawns in the background with a vision model running in Ollama on this Mac.
 @MainActor
@@ -17,7 +18,7 @@ final class PawnTaggingModel {
     /// Why the last run stopped early, until a run finishes.
     private(set) var problem: String?
     /// The Settings switch; turning it off stops tagging after the pawn in hand, and turning it on resumes.
-    var isOn = OllamaTagger.isOn(in: .standard) {
+    var isOn = OllamaTagger.isOn(in: UserDefaultsStorage.standard) {
         didSet {
             UserDefaults.standard.set(isOn, forKey: OllamaTagger.isOnKey)
             if isOn { tagNewPawns() }
