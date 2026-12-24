@@ -28,16 +28,15 @@ final class EditOnSheetUITests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         app.launch()
         app.openSheet()
-        let tile = app.staticTexts["Test Goblin"].firstMatch
-        XCTAssertTrue(tile.waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["Test Goblin"].firstMatch.waitForExistence(timeout: 15), app.debugDescription)
         let field = app.textFields["Name"].firstMatch
-        var changed = changeSheet(with: tile)
+        var changed = changeSheet(toSay: "1 pawn on 1 page")
         typeName(in: field)
         // A busy Mac may take longer than the save does. The save must find the name typed, so try again after it.
-        for _ in 1...2 where Date().timeIntervalSince(changed) > Self.beforeTheSave {
+        for copies in 2...3 where Date().timeIntervalSince(changed) > Self.beforeTheSave {
             app.buttons["Cancel"].firstMatch.tap()
             Thread.sleep(until: changed.addingTimeInterval(Self.pastTheSave))
-            changed = changeSheet(with: tile)
+            changed = changeSheet(toSay: "\(copies) pawns on 1 page")
             typeName(in: field)
         }
         XCTAssertLessThan(Date().timeIntervalSince(changed), Self.beforeTheSave, "Typed too late, three times")
@@ -53,10 +52,14 @@ final class EditOnSheetUITests: XCTestCase {
                       "The sheet's list doesn't show the new name")
     }
 
-    /// Adds a copy of the pawn to the sheet, which saves itself some 15 seconds later.
-    @MainActor private func changeSheet(with tile: XCUIElement) -> Date {
-        tile.doubleTap()
-        return Date()
+    /// Adds a copy of the pawn to the sheet, which saves itself some 15 seconds later, and sees it counted. The
+    /// library's pawn is the leftmost place the name stands; a double tap on the sheet's own row would add nothing.
+    @MainActor private func changeSheet(toSay count: String) -> Date {
+        let names = app.staticTexts.matching(identifier: "Test Goblin").allElementsBoundByIndex
+        names.min { $0.frame.minX < $1.frame.minX }?.doubleTap()
+        let changed = Date()
+        XCTAssertTrue(app.staticTexts[count].waitForExistence(timeout: 5), "The sheet doesn't say \(count)")
+        return changed
     }
 
     /// Opens Edit on This Sheet from the … button on the pawn's row in the sheet's list (#163), and types.
