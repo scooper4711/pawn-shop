@@ -21,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Items and Spells say how many results the filters hide, with a button to clear the filters
 - VoiceOver names the filter button, and says whether a filter is on
 - A custom image from another device arrives even when the app was closed just as its change came in. Before, it never came
+- On the iPad, a sheet on landscape paper prints whole. Before, the columns on the right were cut off unless you chose Landscape in the print panel
+- On the iPad, a sheet on landscape US Letter asks the printer for US Letter. Before, it could ask for A4
+- When a sheet can't be printed because its PDF can't be read, Pawn Shop says so. Before, nothing happened
 - A library saved by a newer Pawn Shop than yours is left as it is when this version can't keep all of it, and the app says to update
 
 ## [2.2.0] - 2026-12-08
