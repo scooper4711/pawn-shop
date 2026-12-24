@@ -45,6 +45,17 @@ import Testing
         #expect(try darkPixels(of: pawn) == 0)
     }
 
+    /// Such a pawn is called "Unknown Test Box" in the library.
+    @Test func aPawnThatNeedsANamePrintsNoneUntilItHasOne() throws {
+        var pawn = try madePawn(lines: [])
+        pawn.needsName = true
+        #expect(try darkPixels(of: pawn) == 0)
+        var entry = SheetEntry(pawnID: pawn.id, count: 1)
+        #expect(!entry.printsName(of: pawn))
+        entry.setLooks(name: "Ember", size: .medium, showsName: true, over: pawn)
+        #expect(try darkPixels(of: entry.applied(to: pawn)) > 0)
+    }
+
     @Test func keepsTheCopyrightLineWhenTheNameIsHidden() throws {
         var pawn = try madePawn(lines: ["OGRE", "© 2013 Somebody"])
         pawn.sheetPrintsName = false
@@ -72,7 +83,7 @@ import Testing
 
     /// Paizo's art often reaches down behind its label: the name goes over it, and the art stays where it was.
     @Test func theNameNeverMovesTheFigure() throws {
-        var pawn = try madePawn(lines: ["OGRE", "© 2013 Somebody"], artFoot: 0)
+        var pawn = try madePawn(lines: ["OGRE", "© 2013 Somebody"], art: CGRect(x: 20, y: 0, width: 160, height: 280))
         let named = try pixels(of: pawn)
         pawn.sheetPrintsName = false
         let nameless = try pixels(of: pawn)
@@ -85,9 +96,22 @@ import Testing
         ("© 2020 Paizo Inc.© 2020 Paizo Inc.", "© 2020 PAIZO INC."),
         ("© © 20212021 Paizo Inc. Paizo Inc.", "© 2021 PAIZO INC."),
         ("© 2020Paizo Inc.© 2020Paizo Inc.", "© 2020 PAIZO INC."),
-        ("38 © 2013 Paizo Publishing, llC", "© 2013 PAIZO PUBLISHING, LLC")
+        ("38 © 2013 Paizo Publishing, llC", "© 2013 PAIZO PUBLISHING, LLC"),
+        ("© 2020 Boo Boo", "© 2020 BOO BOO")
     ]) func readsACopyrightLineThePDFDrawsTwiceOnce(found: String, line: String) {
         #expect(CopyrightLine.reading(found) == line)
+    }
+
+    /// The art's own picture often reaches past the face; what shows is what the page shows, at the same place.
+    @Test func artThatReachesPastTheFaceIsDrawnWhereThePageHasIt() throws {
+        let pawn = try madePawn(lines: [], art: CGRect(x: -40, y: -30, width: 280, height: 360))
+        #expect(try shareThatDiffers(from: pawn) < 0.01)
+    }
+
+    /// A weapon standing on its tip, with its name beside it instead of below.
+    @Test func aThinFigureKeepsItsPlace() throws {
+        let pawn = try madePawn(lines: [], art: CGRect(x: 90, y: 5, width: 20, height: 290))
+        #expect(try shareThatDiffers(from: pawn) < 0.01)
     }
 
     @Test func aLineWithoutACopyrightSignOrAfterItIsNone() {
@@ -100,9 +124,35 @@ import Testing
         return stride(from: pixels.count * 3 / 4, to: pixels.count, by: 4).filter { pixels[$0] < 60 }.count
     }
 
+    /// The share of the clean face's color values that clearly differ from the printed page's. Only the smoothed
+    /// edges may: the page and the figure are drawn in another way.
+    private func shareThatDiffers(from pawn: Pawn) throws -> Double {
+        let (clean, printed) = (try pixels(of: pawn, printsName: false), try printedPixels(of: pawn))
+        try #require(clean.count == printed.count && printed.contains { $0 < 200 })
+        let differing = zip(clean, printed).filter { abs(Int($0) - Int($1)) > 32 }.count
+        return Double(differing) / Double(clean.count)
+    }
+
+    private func pixels(of pawn: Pawn, printsName: Bool) throws -> [UInt8] {
+        var pawn = pawn
+        pawn.sheetPrintsName = printsName
+        return try pixels(of: pawn)
+    }
+
+    /// The page itself, as the renderer draws a face that has no figure.
+    private func printedPixels(of pawn: Pawn) throws -> [UInt8] {
+        let renderer = PawnRenderer(library: library)
+        return try pixels(of: try #require(renderer.bitmap(of: pawn, height: 300) { context, rect in
+            renderer.drawPDFFace(face, sourceID: "made", in: rect, context: context)
+        }))
+    }
+
     /// The pawn's front, 300 pixels tall, as red, green, blue and alpha from the top row down.
     private func pixels(of pawn: Pawn) throws -> [UInt8] {
-        let image = try #require(PawnRenderer(library: library).thumbnail(of: pawn, height: 300))
+        try pixels(of: try #require(PawnRenderer(library: library).thumbnail(of: pawn, height: 300)))
+    }
+
+    private func pixels(of image: CGImage) throws -> [UInt8] {
         var pixels = [UInt8](repeating: 0, count: image.width * image.height * 4)
         let context = try #require(CGContext(data: &pixels, width: image.width, height: image.height,
                                              bitsPerComponent: 8, bytesPerRow: image.width * 4,
@@ -113,22 +163,22 @@ import Testing
     }
 
     private func madePawn(lines: [String], hasArt: Bool = true, faceFoot: CGFloat = 0,
-                          artFoot: CGFloat = 80) throws -> Pawn {
+                          art: CGRect = CGRect(x: 20, y: 80, width: 160, height: 200)) throws -> Pawn {
         let url = library.folders.sourceFile(id: "made")
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try madePDF(lines: lines, hasArt: hasArt, artFoot: artFoot).write(to: url)
+        try madePDF(lines: lines, art: hasArt ? art : nil).write(to: url)
         let rect = CGRect(x: 0, y: faceFoot, width: face.rect.width, height: face.rect.height - faceFoot)
         let cut = PawnFace(pageIndex: 0, rect: rect, rotation: 0)
         return Pawn(name: "Goblin Boss", size: .medium, art: .pdf(sourceID: "made", front: cut, back: cut))
     }
 
-    private func madePDF(lines: [String], hasArt: Bool, artFoot: CGFloat) -> Data {
+    private func madePDF(lines: [String], art: CGRect?) -> Data {
         let data = NSMutableData()
         var box = face.rect
         guard let consumer = CGDataConsumer(data: data),
               let context = CGContext(consumer: consumer, mediaBox: &box, nil) else { return Data() }
         context.beginPDFPage(nil)
-        if hasArt { context.draw(creatureArt(), in: CGRect(x: 20, y: artFoot, width: 160, height: 280 - artFoot)) }
+        if let art { context.draw(creatureArt(), in: art) }
         let font = CTFontCreateWithName("Helvetica" as CFString, 12, nil)
         for (index, text) in lines.enumerated() {
             context.textPosition = CGPoint(x: 20, y: 50 - CGFloat(index) * 20)

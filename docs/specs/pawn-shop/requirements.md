@@ -226,6 +226,7 @@ is cut out and folded at the heads, giving a two-ply pawn.
   printed face, with the name Pawn Shop prints below it (#60; Stephen, 2026-12-24).
   - The figure is exactly where and as large as Paizo printed it, so a halfling stays smaller than a human. The name
     goes over its foot, as Paizo's own label does, in letters with a white rim, and never moves it.
+  - A pawn that needs a name (R1.10) prints none until it is given one, in the library or on the sheet.
   - The face's copyright line stays at the foot, with or without the name.
   - Each face is drawn from its own figure: the back is the PDF's back, not the front mirrored.
   - A face without a figure of its own prints as it is on the page. Its name can't be left out, and Edit on This

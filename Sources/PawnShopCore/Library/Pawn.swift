@@ -213,7 +213,8 @@ public struct Pawn: Codable, Identifiable, Hashable, Sendable {
     /// (`SheetEntry.applied(to:)`). Not saved with the pawn.
     public internal(set) var printScale: CGFloat = 1
     /// Whether a sheet prints the name (`SheetEntry.applied(to:)`) of art that isn't the user's own; nil prints it
-    /// too. On a PDF face that has no figure, true adds a name to the face as printed. Not saved with the pawn.
+    /// too, except on a PDF face while the pawn needs a name. On a PDF face that has no figure, true adds a name to
+    /// the face as printed. Not saved with the pawn.
     public internal(set) var sheetPrintsName: Bool?
 
     public init(id: UUID = UUID(), name: String, size: PawnSize, art: PawnArt,

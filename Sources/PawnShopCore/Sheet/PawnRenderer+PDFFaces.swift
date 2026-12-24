@@ -36,7 +36,8 @@ extension PawnRenderer {
         figure.draw(in: figure.bounds, context: context)
     }
 
-    /// Draws what is printed over the foot of a PDF face: its name, and the face's own copyright line below it.
+    /// Draws what is printed over the foot of a PDF face: its name, and the face's own copyright line below it. A pawn
+    /// whose face has no name is only called "Unknown …" (R1.10), which isn't printed until the user names it.
     func drawPDFFoot(of pawn: Pawn, side: PawnSide, in rect: CGRect, context: CGContext) {
         let isClean = figure(of: pawn, side: side) != nil
         // A face drawn as printed has both already, unless the sheet gives it another name.
@@ -48,7 +49,7 @@ extension PawnRenderer {
             context.setFillColor(gray: 1, alpha: 1)
             context.fill(CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: strip))
             drawNameBand(pawn.name, in: above, context: context)
-        } else if pawn.sheetPrintsName ?? true {
+        } else if pawn.sheetPrintsName ?? !pawn.needsName {
             drawRimmedName(pawn.name, in: above, context: context)
         }
         if let notice {

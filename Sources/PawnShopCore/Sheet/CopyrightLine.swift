@@ -10,17 +10,19 @@ enum CopyrightLine {
         let words = text[text.index(after: sign)...].uppercased()
             .replacing(/(\d{4})(?=[A-Z])/) { "\($0.output.1) " }
             .split(whereSeparator: \.isWhitespace).map(String.init)
-        guard let first = words.first else { return nil }
-        // Only a year found twice, "20212021": 2020 is itself the same thing twice.
-        let year = first.count == 8 ? String(once(Array(first))) : first
-        return (["©", year] + once(Array(words.dropFirst()))).joined(separator: " ")
+        guard let year = words.first else { return nil }
+        let holder = Array(words.dropFirst())
+        // Mixed: the year reads twice in a row, as "20212021", and so do the words after it.
+        guard year.count == 8, year.prefix(4) == year.suffix(4) else {
+            return (["©", year] + holder).joined(separator: " ")
+        }
+        return (["©", String(year.prefix(4))] + once(holder)).joined(separator: " ")
     }
 
-    /// The first half of a sequence that is the same thing twice; else all of it.
-    private static func once<Element: Equatable>(_ sequence: [Element]) -> [Element] {
-        let half = sequence.count / 2
-        guard half > 0, sequence.count.isMultiple(of: 2), sequence[..<half].elementsEqual(sequence[half...])
-        else { return sequence }
-        return Array(sequence[..<half])
+    /// The first half of words that are the same ones twice; else all of them.
+    private static func once(_ words: [String]) -> [String] {
+        let half = words.count / 2
+        guard words.count.isMultiple(of: 2), words[..<half] == words[half...] else { return words }
+        return Array(words[..<half])
     }
 }

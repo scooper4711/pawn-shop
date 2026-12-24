@@ -39,7 +39,8 @@ public extension SheetEntry {
         if let showsName { return showsName }
         switch pawn.art {
         case .custom(let art): return art.showsName
-        case .pdf, .card, .token, .picture: return true
+        case .pdf: return !pawn.needsName
+        case .card, .token, .picture: return true
         }
     }
 
