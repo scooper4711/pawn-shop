@@ -125,6 +125,10 @@ struct LibraryBrowser: View {
             Spacer()
             Stepper("Copies: \(copies)", value: $copies, in: 1...50)
                 .fixedSize()
+            Button { editing = selectedPawn } label: { Image(systemName: "pencil") }
+                .disabled(selectedPawn == nil)
+                .accessibilityLabel("Edit Pawn")
+                .help("Edit the selected pawn")
             Button("Add to Sheet", action: addSelection)
                 .keyboardShortcut(.return, modifiers: [])
                 .disabled(selection.isEmpty)
@@ -174,6 +178,11 @@ struct LibraryBrowser: View {
         } else {
             selection = [id]
         }
+    }
+
+    /// The one pawn selected; nil for none or several.
+    private var selectedPawn: Pawn? {
+        selection.count == 1 ? selection.first.flatMap(library.pawn(id:)) : nil
     }
 
     private func addSelection() {

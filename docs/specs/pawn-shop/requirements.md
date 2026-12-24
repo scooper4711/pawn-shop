@@ -387,6 +387,8 @@ each of the user's devices.
     it.
 - R12.6a A pawn on a sheet can have a name and size of its own there, and its own choice of printing the name
   (#131), set with Edit on This Sheet… in the sheet's list; the library's pawn and other sheets don't change.
+  Both are in a … button on the pawn's row and in its context menu (#163); in the library, a pencil button edits
+  the selected pawn.
   Add Another puts the pawn on the sheet a second time, to give it other ones; adding from the library adds to
   the pawn's entry without such changes. A pawn printed from a PDF prints its face scaled to the chosen size.
   A sheet with such a change saves as format 3, which older versions refuse ("Update Pawn

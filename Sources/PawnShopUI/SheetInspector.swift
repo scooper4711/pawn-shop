@@ -81,17 +81,29 @@ struct SheetEntryRow: View {
             Spacer()
             Stepper("\(entry.count)", value: $entry.count, in: 1...99)
                 .fixedSize()
+            if let pawn {
+                Menu { pawnMenu(pawn) } label: { Image(systemName: "ellipsis.circle") }
+                    .menuStyle(.borderlessButton)
+                    .menuIndicator(.hidden)
+                    .fixedSize()
+                    .accessibilityLabel("Options for \(entry.applied(to: pawn).name)")
+                    .help("Change how this sheet prints the pawn")
+            }
             Button(action: remove) { Image(systemName: "minus.circle") }
                 .buttonStyle(.borderless)
                 .help("Remove from the sheet")
         }
-        .contextMenu {
-            if let pawn = entry.pawnID.flatMap(library.pawn(id:)) {
-                Button("Edit on This Sheet…") { editing = pawn }
-                Button("Add Another", action: addAnother)
-            }
-        }
+        .contextMenu { if let pawn { pawnMenu(pawn) } }
         .sheet(item: $editing) { pawn in EditSheetPawnView(entry: $entry, pawn: pawn) }
+    }
+
+    /// The library's pawn; nil for an item card and for a pawn the library lacks.
+    private var pawn: Pawn? { entry.pawnID.flatMap(library.pawn(id:)) }
+
+    /// What the row's button and its context menu both offer.
+    @ViewBuilder private func pawnMenu(_ pawn: Pawn) -> some View {
+        Button("Edit on This Sheet…") { editing = pawn }
+        Button("Add Another", action: addAnother)
     }
 
     @ViewBuilder private var label: some View {
