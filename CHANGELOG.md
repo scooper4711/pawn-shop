@@ -12,7 +12,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Edit Pawn changes any pawn's name, keywords and size, the size of pawn-box pawns, tokens, cards and pictures included; for a custom pawn also its picture placement and printed name. It replaces Rename, Edit Keywords and Edit Custom Pawn
 - Edit on This Sheet gives a pawn a name and size of its own on one sheet, and chooses whether its name is printed, for pawns from pawn sheets too; Add Another puts the same pawn on a sheet twice. Both are in the … button beside the pawn in the sheet's list
 - A pencil button edits the pawn selected in the library
-- Edit on This Sheet gives a pawn a name and size of its own on one sheet, and chooses whether its name is printed, for pawns from pawn sheets too; Add Another puts the same pawn on a sheet twice
 - About on the iPad shows Pawn Shop's version and build, which you can copy into a message
 
 ### Changed
