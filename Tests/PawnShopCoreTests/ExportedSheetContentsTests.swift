@@ -17,7 +17,7 @@ import Testing
         library = try PawnLibrary(folder: temporaryFolder())
     }
 
-    @Test(arguments: [nil, true]) func aPDFPawnBringsNothingElseFromItsPage(printsName: Bool?) throws {
+    @Test(arguments: [nil, true, false]) func aPDFPawnBringsNothingElseFromItsPage(printsName: Bool?) throws {
         let url = library.folders.sourceFile(id: "made")
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try twoPawnPage().write(to: url)
@@ -28,7 +28,7 @@ import Testing
         #expect(contents.count(of: "blue") == 0)
         #expect(contents.images.count == 1)
         #expect(contents.forms == 0)
-        #expect(contents.fonts == (printsName == true ? 1 : 0))
+        #expect(contents.fonts == (printsName == false ? 0 : 1))
         #expect(contents.details.isDisjoint(with: ["Title", "Author", "Subject", "Keywords"]))
         #expect(!contents.holds(Self.line))
     }

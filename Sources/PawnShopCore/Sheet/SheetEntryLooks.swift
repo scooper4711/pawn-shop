@@ -21,6 +21,8 @@ public extension SheetEntry {
         var printed = pawn
         if let name { printed.name = name }
         if let size { printed.resize(to: size) }
+        // A name of the sheet's own is always asked for, so a face that can only print as it is gets a band for it.
+        if case .pdf = pawn.art, name != nil { printed.sheetPrintsName = true }
         if let showsName {
             if case .custom(var art) = pawn.art {
                 art.showsName = showsName
@@ -37,7 +39,7 @@ public extension SheetEntry {
         if let showsName { return showsName }
         switch pawn.art {
         case .custom(let art): return art.showsName
-        case .pdf: return false
+        case .pdf: return !pawn.needsName
         case .card, .token, .picture: return true
         }
     }

@@ -8,9 +8,11 @@ struct EditSheetPawnView: View {
     @Binding var entry: SheetEntry
     let pawn: Pawn
     @Environment(\.dismiss) private var dismiss
+    @Environment(LibraryModel.self) private var library
     @State private var name: String
     @State private var size: PawnSize
     @State private var showsName: Bool
+    @State private var canHideName = true
 
     init(entry: Binding<SheetEntry>, pawn: Pawn) {
         _entry = entry
@@ -24,7 +26,7 @@ struct EditSheetPawnView: View {
     var body: some View {
         Form {
             TextField("Name", text: $name)
-                // Art that isn't the user's own prints no name of its own, so a new name is printed (Maud on #132).
+                // A new name for art that isn't the user's own is printed (Maud on #132).
                 .onChange(of: name) {
                     if case .custom = pawn.art { return }
                     if name != pawn.name { showsName = true }
@@ -33,10 +35,17 @@ struct EditSheetPawnView: View {
                 ForEach(PawnSize.allCases, id: \.self) { Text($0.displayName).tag($0) }
             }
             Toggle("Print the name", isOn: $showsName)
+                .disabled(!canHideName)
+            if !canHideName {
+                Text("This pawn's name is part of its picture.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             Text("Only this sheet changes. The library keeps \(pawn.name), \(pawn.size.displayName).")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
+        .task { canHideName = await library.backgroundRenderer?.canHideName(of: pawn) ?? true }
         .padding()
         .frame(width: 340)
         .toolbar {

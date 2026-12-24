@@ -10,15 +10,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - A slider sizes a custom pawn's picture anywhere from the whole picture through filling the pawn to zooming in, and the picture can be dragged into place at any size
 - Edit Pawn changes any pawn's name, keywords and size, the size of pawn-box pawns, tokens, cards and pictures included; for a custom pawn also its picture placement and printed name. It replaces Rename, Edit Keywords and Edit Custom Pawn
-- Edit on This Sheet gives a pawn a name and size of its own on one sheet, and chooses whether its name is printed; Add Another puts the same pawn on a sheet twice
+- Edit on This Sheet gives a pawn a name and size of its own on one sheet, and chooses whether its name is printed, for pawns from pawn sheets too; Add Another puts the same pawn on a sheet twice
 - About on the iPad shows Pawn Shop's version and build, which you can copy into a message
 
 ### Changed
+- Pawns from pawn sheets print, and show in the library, as the figure alone on white, where and as large as on Paizo's pawn, with the name over its foot. Sheets you saved print this way too when you open them here; Pawn Shop 2.2.0 still prints them as before
 - The Mac disk image no longer checks GitHub for new versions: Pawn Shop comes from the App Store and TestFlight, which keep it up to date
 - Items opens showing every item, not only consumables, so a search finds weapons, armor and gear too
 - A new sheet starts on A4 or US Letter, whichever your region uses. On the Mac, the paper you last chose in Page Setup still comes first
 
 ### Fixed
+- A few pawns that printed with an empty face show their art
 - A pawn whose name is printed on two lines keeps its words apart when you import it, such as "Small Dragon" instead of "Smalldragon". Pawns already in your library keep their name; Edit Pawn changes it
 - On the iPad, About Pawn Shop in Settings shows what it should: Paizo's notices, credits, licenses and links. Before, the page was empty
 - An exported PDF holds only what its pages show, nothing else of the page or photo a pawn came from. The files are smaller too

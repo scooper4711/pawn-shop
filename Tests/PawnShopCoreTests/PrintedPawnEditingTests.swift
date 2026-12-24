@@ -38,6 +38,16 @@ import ArtExtractionTestSupport
         #expect(reopened.ownSize(ofPrintedPawn: id) == .medium)
     }
 
+    /// The name Pawn Shop prints on it (R5.6), so a name read wrongly from a label can be put right by hand.
+    @Test func aNameGivenByHandStaysBetweenLaunches() throws {
+        let library = try device("Mac")
+        let id = try goblinID(in: library)
+        try library.edit(id, PawnEdit(name: "Goblin Boss"))
+        #expect(library.pawn(id: id)?.name == "Goblin Boss")
+        let reopened = try PawnLibrary(folder: folder.appendingPathComponent("Mac"))
+        #expect(reopened.pawn(id: id)?.name == "Goblin Boss")
+    }
+
     /// What prints, not only what the library says (Maud's finding): the face cut from the PDF is scaled.
     @Test func aChosenSizeScalesTheFaceAndASheetsSizeGoesOnTop() throws {
         let library = try device("Mac")

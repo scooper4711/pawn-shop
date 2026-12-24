@@ -212,8 +212,9 @@ public struct Pawn: Codable, Identifiable, Hashable, Sendable {
     /// How much larger a sheet prints the pawn's PDF face than the PDF does, for a size of the sheet's own
     /// (`SheetEntry.applied(to:)`). Not saved with the pawn.
     public internal(set) var printScale: CGFloat = 1
-    /// Whether a sheet prints the name (`SheetEntry.applied(to:)`): on a PDF face, below its raw art; on a card,
-    /// token or saved picture, its usual band or none. Nil for the art's own way. Not saved with the pawn.
+    /// Whether a sheet prints the name (`SheetEntry.applied(to:)`) of art that isn't the user's own; nil prints it
+    /// too, except on a PDF face while the pawn needs a name. On a PDF face that has no figure, true adds a name to
+    /// the face as printed. Not saved with the pawn.
     public internal(set) var sheetPrintsName: Bool?
 
     public init(id: UUID = UUID(), name: String, size: PawnSize, art: PawnArt,

@@ -158,8 +158,8 @@ is a view over it, so the app above it changes little.
   right) and keeps whichever needs fewer pages, upright on a tie: on Letter, sideways fits 18 medium strips a
   page against 14 upright. A strip that fits only the other way is turned. Gargantuan custom pawns are
   288×360 so their 10" strip fits on Letter.
-- `PawnRenderer` (keeps opened PDFs and images) draws a face: the source PDF page clipped to the face rect
-  and turned upright, or a custom image covering the outline around
+- `PawnRenderer` (keeps opened PDFs and images) draws a face: a PDF face's figure (`PawnRenderer+PDFFaces`, R5.6),
+  or the source page clipped to the face rect and turned upright when it has none, or a custom image covering the outline around
   its focus point, mirrored for the back, with the name in a band at the foot, or a token's picture cut round
   as large as fits above the name band, on white (the front mirrored for the back when it has no back
   picture), or a card's creature (`PawnRenderer+Cards`) as large as fits above the name band, centered and
@@ -251,7 +251,7 @@ is a view over it, so the app above it changes little.
   the shared library: imports read each PDF off the main thread (`prepareImport`) and commit on the main
   thread, one at a time, with progress and a summary afterwards.
 - Renderers and the figure reader keep only their last few PDFs, pages, figures and pictures (`BoundedCache`:
-  8 PDFs, 24 pages, 24 figures, 100 MB of pictures), since an open PDF holds on to what it decoded: keeping
+  8 PDFs, 24 pages, 64 figures of at most 100 MB, 100 MB of pictures), since an open PDF holds on to what it decoded: keeping
   every one took about 1 GB after browsing. Reading a PDF again costs some 20 ms a pawn.
 - `BackgroundRenderer` renders thumbnails (kept in an `NSCache` of at most 150 MB, keyed by the pawn's id and a hash of its name,
   size and art, so a pawn given sharper art is drawn again) and preview pages on one background queue with its

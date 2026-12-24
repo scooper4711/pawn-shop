@@ -57,6 +57,13 @@ final class BackgroundRenderer: @unchecked Sendable {
         }
     }
 
+    /// Whether the name of a pawn can be left out of its print (`PawnRenderer.canHideName(of:)`).
+    func canHideName(of pawn: Pawn) async -> Bool {
+        await withCheckedContinuation { continuation in
+            queue.async { continuation.resume(returning: self.readyRenderer().canHideName(of: pawn)) }
+        }
+    }
+
     /// The front's art without its printed words, not kept, for work that looks at every pawn once.
     func artImage(of pawn: Pawn, height: Int) async -> CGImage? {
         await onQueue { $0.artImage(of: pawn, height: height) }
