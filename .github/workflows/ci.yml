@@ -108,6 +108,14 @@ jobs:
         if: ${{ !github.event.pull_request.head.repo.fork }}
         run: make ipad-uitests
 
+      # The run's summary names no tries. This is for reading only, so it never fails the job.
+      - name: Say on which try typing beat the sheet's save
+        if: ${{ !cancelled() && !github.event.pull_request.head.repo.fork }}
+        run: |
+          xcrun xcresulttool get test-results activities --path ios/build/UITests.xcresult \
+            --test-id "EditOnSheetUITests/testTypingOutlastsTheSheetSavingItself()" \
+            | grep -oE "Try [0-9]+: typed [0-9]+ s after the change" || echo "The result bundle names no try."
+
       - name: Keep the UI test results
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
