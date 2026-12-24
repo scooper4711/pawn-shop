@@ -34,7 +34,7 @@ import ArtExtractionTestSupport
     @Test func choosingTheLibrarysLooksAgainGoesBackToFormat1() throws {
         var entry = SheetEntry(pawnID: goblin.id, count: 1)
         entry.setLooks(name: "Goblin Boss", size: .large, showsName: true, over: goblin)
-        entry.setLooks(name: " Goblin ", size: .medium, showsName: false, over: goblin)
+        entry.setLooks(name: " Goblin ", size: .medium, showsName: true, over: goblin)
         #expect(!entry.hasOwnLooks && entry.looksKey == SheetEntry(pawnID: goblin.id, count: 1).looksKey)
         #expect(try format(of: PawnSheet(entries: [entry])) == 1)
     }
@@ -64,6 +64,23 @@ import ArtExtractionTestSupport
         #expect(entry.printsName(of: saved) && entry.applied(to: saved).sheetPrintsName == nil)
         entry.setLooks(name: "Ogre", size: .large, showsName: false, over: saved)
         #expect(entry.applied(to: saved).sheetPrintsName == false && entry.showsName == false)
+    }
+
+    @Test func aSheetCanHideTheNameOfAPawnFromAPDF() throws {
+        var entry = SheetEntry(pawnID: goblin.id, count: 1)
+        #expect(entry.printsName(of: goblin) && entry.applied(to: goblin).sheetPrintsName == nil)
+        entry.setLooks(name: "Goblin", size: .medium, showsName: false, over: goblin)
+        #expect(entry.applied(to: goblin).sheetPrintsName == false)
+        #expect(try format(of: PawnSheet(entries: [entry])) == 3)
+    }
+
+    /// A face without a figure prints its new name only when asked to, and the form's switch is on by default.
+    @Test func aPDFPawnRenamedOnTheSheetAsksForItsName() {
+        var entry = SheetEntry(pawnID: goblin.id, count: 1)
+        entry.setLooks(name: "Goblin Boss", size: .medium, showsName: true, over: goblin)
+        #expect(entry.showsName == nil && entry.applied(to: goblin).sheetPrintsName == true)
+        entry.setLooks(name: "Goblin Boss", size: .medium, showsName: false, over: goblin)
+        #expect(entry.applied(to: goblin).sheetPrintsName == false)
     }
 
     @Test func aFaceThatCantBeReadPrintsAsTodayWithoutACopyright() throws {

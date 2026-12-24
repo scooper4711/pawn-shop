@@ -8,7 +8,9 @@ import Foundation
 final class FigureReader {
     static let keptDocuments = 8
     static let keptPages = 24
-    static let keptFigures = 24
+    /// More than the pawns on a page, fronts and backs, up to `keptFigureBytes` of them.
+    static let keptFigures = 64
+    static let keptFigureBytes = 100 << 20
 
     /// A page's pictures with the PDF they were read from. A picture's stream is part of its PDF and gone once
     /// that closes, so a kept page keeps its PDF open, however few PDFs are kept open for reading new pages.
@@ -20,7 +22,9 @@ final class FigureReader {
     private let folders: LibraryFolders
     private let documents = BoundedCache<CGPDFDocument>(countLimit: keptDocuments)
     private let pages = BoundedCache<ReadPage>(countLimit: keptPages)
-    private let figures = BoundedCache<Figure>(countLimit: keptFigures)
+    private let figures = BoundedCache<Figure>(countLimit: keptFigures, totalCostLimit: keptFigureBytes) { figure in
+        Int(figure.pixelArea) * 4
+    }
 
     init(folders: LibraryFolders) {
         self.folders = folders
@@ -64,7 +68,7 @@ final class FigureReader {
 
     /// The picture drawn `imageIndex`th on the face's page, cut to the face; or with no index, the largest
     /// picture inside the face, trimmed.
-    private func figure(source: String, face: PawnFace, imageIndex: Int?) -> Figure? {
+    func figure(source: String, face: PawnFace, imageIndex: Int?) -> Figure? {
         let key = "\(source)/\(face.pageIndex)/\(imageIndex.map(String.init) ?? "\(face.rect)")"
         return figures.value(for: key) {
             guard let page = page(source: source, pageIndex: face.pageIndex) else { return nil }

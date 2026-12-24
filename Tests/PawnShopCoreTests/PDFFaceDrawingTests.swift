@@ -1,0 +1,142 @@
+import ArtExtraction
+import ArtExtractionTestSupport
+import CoreGraphics
+import CoreText
+import Foundation
+import Testing
+@testable import PawnShopCore
+
+/// A PDF pawn drawn from its figure, with its name and the face's own copyright line (#60, #131), on a made PDF: a
+/// figure and lines of text, as a pawn box prints them.
+@Suite struct PDFFaceDrawingTests {
+    let library: PawnLibrary
+    let face = PawnFace(pageIndex: 0, rect: CGRect(x: 0, y: 0, width: 200, height: 300), rotation: 0)
+
+    init() throws {
+        library = try PawnLibrary(folder: temporaryFolder())
+    }
+
+    @Test func takesTheCopyrightLineAndNotTheName() throws {
+        let pawn = try madePawn(lines: ["OGRE", "© 2013 Somebody, llC"])
+        #expect(PawnRenderer(library: library).copyrightLine(of: pawn, side: .front) == "© 2013 SOMEBODY, LLC")
+    }
+
+    @Test func takesTheLineFromItsCopyrightSignOn() throws {
+        let pawn = try madePawn(lines: ["38 © 2013 Somebody, llC"])
+        #expect(PawnRenderer(library: library).copyrightLine(of: pawn, side: .front) == "© 2013 SOMEBODY, LLC")
+    }
+
+    @Test func aFaceWithoutACopyrightLineGetsNone() throws {
+        let pawn = try madePawn(lines: ["OGRE"])
+        #expect(PawnRenderer(library: library).copyrightLine(of: pawn, side: .front) == nil)
+    }
+
+    /// Another pawn's line, or one of someone else's, along the foot of the page isn't this face's.
+    @Test func leavesALineThatRunsBelowTheFace() throws {
+        let pawn = try madePawn(lines: ["OGRE", "", "© 2013 Somebody Else"], faceFoot: 25)
+        #expect(PawnRenderer(library: library).copyrightLine(of: pawn, side: .front) == nil)
+    }
+
+    /// The made face's words are its only dark pixels below the art, so none there means none were drawn.
+    @Test func printsTheNameUnlessTheSheetHidesIt() throws {
+        var pawn = try madePawn(lines: ["OGRE"])
+        #expect(try darkPixels(of: pawn) > 0)
+        pawn.sheetPrintsName = false
+        #expect(try darkPixels(of: pawn) == 0)
+    }
+
+    @Test func keepsTheCopyrightLineWhenTheNameIsHidden() throws {
+        var pawn = try madePawn(lines: ["OGRE", "© 2013 Somebody"])
+        pawn.sheetPrintsName = false
+        #expect(try darkPixels(of: pawn) > 0)
+    }
+
+    @Test func aFaceWithoutAFigurePrintsAsItIs() throws {
+        var pawn = try madePawn(lines: ["OGRE"], hasArt: false)
+        let renderer = PawnRenderer(library: library)
+        #expect(!renderer.canHideName(of: pawn))
+        let printed = try darkPixels(of: pawn)
+        #expect(printed > 0)
+        pawn.sheetPrintsName = false
+        #expect(try darkPixels(of: pawn) == printed)
+        pawn.sheetPrintsName = true
+        #expect(try darkPixels(of: pawn) != printed, "The sheet's own name goes over the face")
+    }
+
+    @Test func aFigureOrOtherArtCanHideItsName() throws {
+        let renderer = PawnRenderer(library: library)
+        #expect(renderer.canHideName(of: try madePawn(lines: ["OGRE"])))
+        #expect(renderer.canHideName(of: Pawn(name: "Hero", size: .medium,
+                                              art: .custom(CustomArt(imageFile: "hero.png")))))
+    }
+
+    /// Paizo's art often reaches down behind its label: the name goes over it, and the art stays where it was.
+    @Test func theNameNeverMovesTheFigure() throws {
+        var pawn = try madePawn(lines: ["OGRE", "© 2013 Somebody"], artFoot: 0)
+        let named = try pixels(of: pawn)
+        pawn.sheetPrintsName = false
+        let nameless = try pixels(of: pawn)
+        let aboveTheFoot = nameless.count * 3 / 4
+        #expect(named[..<aboveTheFoot] == nameless[..<aboveTheFoot])
+        #expect(nameless[..<aboveTheFoot].contains { $0 < 200 }, "The art shows there")
+    }
+
+    @Test(arguments: [
+        ("© 2020 Paizo Inc.© 2020 Paizo Inc.", "© 2020 PAIZO INC."),
+        ("© © 20212021 Paizo Inc. Paizo Inc.", "© 2021 PAIZO INC."),
+        ("© 2020Paizo Inc.© 2020Paizo Inc.", "© 2020 PAIZO INC."),
+        ("38 © 2013 Paizo Publishing, llC", "© 2013 PAIZO PUBLISHING, LLC")
+    ]) func readsACopyrightLineThePDFDrawsTwiceOnce(found: String, line: String) {
+        #expect(CopyrightLine.reading(found) == line)
+    }
+
+    @Test func aLineWithoutACopyrightSignOrAfterItIsNone() {
+        #expect(CopyrightLine.reading("OGRE") == nil && CopyrightLine.reading("OGRE ©") == nil)
+    }
+
+    /// The nearly black pixels in the bottom quarter, below the made face's art.
+    private func darkPixels(of pawn: Pawn) throws -> Int {
+        let pixels = try pixels(of: pawn)
+        return stride(from: pixels.count * 3 / 4, to: pixels.count, by: 4).filter { pixels[$0] < 60 }.count
+    }
+
+    /// The pawn's front, 300 pixels tall, as red, green, blue and alpha from the top row down.
+    private func pixels(of pawn: Pawn) throws -> [UInt8] {
+        let image = try #require(PawnRenderer(library: library).thumbnail(of: pawn, height: 300))
+        var pixels = [UInt8](repeating: 0, count: image.width * image.height * 4)
+        let context = try #require(CGContext(data: &pixels, width: image.width, height: image.height,
+                                             bitsPerComponent: 8, bytesPerRow: image.width * 4,
+                                             space: CGColorSpaceCreateDeviceRGB(),
+                                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        return pixels
+    }
+
+    private func madePawn(lines: [String], hasArt: Bool = true, faceFoot: CGFloat = 0,
+                          artFoot: CGFloat = 80) throws -> Pawn {
+        let url = library.folders.sourceFile(id: "made")
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try madePDF(lines: lines, hasArt: hasArt, artFoot: artFoot).write(to: url)
+        let rect = CGRect(x: 0, y: faceFoot, width: face.rect.width, height: face.rect.height - faceFoot)
+        let cut = PawnFace(pageIndex: 0, rect: rect, rotation: 0)
+        return Pawn(name: "Goblin Boss", size: .medium, art: .pdf(sourceID: "made", front: cut, back: cut))
+    }
+
+    private func madePDF(lines: [String], hasArt: Bool, artFoot: CGFloat) -> Data {
+        let data = NSMutableData()
+        var box = face.rect
+        guard let consumer = CGDataConsumer(data: data),
+              let context = CGContext(consumer: consumer, mediaBox: &box, nil) else { return Data() }
+        context.beginPDFPage(nil)
+        if hasArt { context.draw(creatureArt(), in: CGRect(x: 20, y: artFoot, width: 160, height: 280 - artFoot)) }
+        let font = CTFontCreateWithName("Helvetica" as CFString, 12, nil)
+        for (index, text) in lines.enumerated() {
+            context.textPosition = CGPoint(x: 20, y: 50 - CGFloat(index) * 20)
+            CTLineDraw(CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [.font: font])),
+                       context)
+        }
+        context.endPDFPage()
+        context.closePDF()
+        return data as Data
+    }
+}

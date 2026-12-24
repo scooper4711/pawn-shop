@@ -15,12 +15,12 @@ extension PawnRenderer {
         drawName(of: pawn, side: side, in: rect, context: context)
     }
 
-    private func drawArt(of pawn: Pawn, side: PawnSide, in rect: CGRect, context: CGContext) {
+    func drawArt(of pawn: Pawn, side: PawnSide, in rect: CGRect, context: CGContext) {
         context.saveGState()
         context.clip(to: rect)
         switch pawn.art {
         case .pdf:
-            drawPDFFace(of: pawn, side: side, in: rect, context: context)
+            drawPDFArt(of: pawn, side: side, in: rect, context: context)
         case .custom(let art):
             context.setFillColor(gray: 1, alpha: 1)
             context.fill(rect)
@@ -36,13 +36,13 @@ extension PawnRenderer {
         context.restoreGState()
     }
 
-    /// The name reads the right way round on both faces. A PDF face has its own unless the sheet gives it one.
+    /// The name reads the right way round on both faces.
     private func drawName(of pawn: Pawn, side: PawnSide, in rect: CGRect, context: CGContext) {
         context.saveGState()
         context.clip(to: rect)
         switch pawn.art {
         case .pdf:
-            if pawn.sheetPrintsName == true { drawSheetName(of: pawn, side: side, in: rect, context: context) }
+            drawPDFFoot(of: pawn, side: side, in: rect, context: context)
         case .custom(let art):
             if art.showsName { drawNameBand(pawn.name, in: rect, context: context) }
         case .token, .card, .picture:

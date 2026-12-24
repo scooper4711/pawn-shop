@@ -222,6 +222,14 @@ is cut out and folded at the heads, giving a two-ply pawn.
   stay text.
 - R5.5 An exported or printed sheet holds only what its pages show: nothing else from a pawn's source page, no part
   of a picture outside the pawn, and none of a picture's own details.
+- R5.6 A pawn cut from a PDF is drawn as its figure alone on white, without the frame, background and words of its
+  printed face, with the name Pawn Shop prints below it (#60; Stephen, 2026-12-24).
+  - The figure is exactly where and as large as Paizo printed it, so a halfling stays smaller than a human. The name
+    goes over its foot, as Paizo's own label does, in letters with a white rim, and never moves it.
+  - The face's copyright line stays at the foot, with or without the name.
+  - Each face is drawn from its own figure: the back is the PDF's back, not the front mirrored.
+  - A face without a figure of its own prints as it is on the page. Its name can't be left out, and Edit on This
+    Sheet says so; a new name given there prints in a band over the face.
 
 ## R6 The app
 - R6.1 macOS 15 or later.
@@ -379,8 +387,8 @@ each of the user's devices.
 - R12.6a A pawn on a sheet can have a name and size of its own there, and its own choice of printing the name
   (#131), set with Edit on This Sheet… in the sheet's list; the library's pawn and other sheets don't change.
   Add Another puts the pawn on the sheet a second time, to give it other ones; adding from the library adds to
-  the pawn's entry without such changes. A pawn printed from a PDF prints its face scaled to the chosen size, and
-  can print a name band. A sheet with such a change saves as format 3, which older versions refuse ("Update Pawn
+  the pawn's entry without such changes. A pawn printed from a PDF prints its face scaled to the chosen size.
+  A sheet with such a change saves as format 3, which older versions refuse ("Update Pawn
   Shop") rather than print the library's pawn and drop the change on saving (Stephen, 2026-12-18); a sheet
   without one stays format 1, which every version opens.
 - R12.7 A saved sheet says which version of the PDF reader made the library its pawns come from. A sheet from a

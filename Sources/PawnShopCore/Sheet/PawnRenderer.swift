@@ -29,11 +29,12 @@ public final class PawnRenderer {
     }
     /// The same PDFs opened with PDFKit, which knows where their text is: for tagging and copyright lines.
     private let textDocuments = BoundedCache<PDFDocument>(countLimit: 4)
-    let sheetFigures = BoundedCache<Figure?>(countLimit: 64)  // Renamed PDF faces' raw figures (#131).
+    /// The copyright lines read from faces, since PDFKit takes a while to find one; nil inside for a face without.
+    let copyrightLines = BoundedCache<String?>(countLimit: 4096)
     static let keptPictureBytes = 100 << 20
     /// Set while a sheet is drawn into a PDF, which must hold only what shows; nil draws straight to the context.
     var flatArt: FlatArt?
-    /// The creatures of Battle Card pawns.
+    /// The figures of pawns from PDFs.
     private(set) lazy var figures = FigureReader(folders: folders)
     /// The files `make items` builds, which item cards are drawn with (`GeneratedResources`); nil draws them
     /// plainly.
@@ -103,8 +104,9 @@ public final class PawnRenderer {
         }
     }
 
-    /// The front face with its printed words painted out, so a model describing it sees only the art, `height`
-    /// pixels tall upright. Art printed on its side, as the words along it show, is turned to read level.
+    /// The front face without its printed words, so a model describing it sees only the art, `height` pixels tall
+    /// upright. Words that are part of the page are painted out. Art printed on its side, as the words along it
+    /// show, is turned to read level.
     public func artImage(of pawn: Pawn, height: Int) -> CGImage? {
         switch pawn.art {
         case .token, .card, .picture: return pictureAlone(of: pawn, height: height)
@@ -116,8 +118,10 @@ public final class PawnRenderer {
             artOnly.art = .custom(art)
         }
         let image = bitmap(of: artOnly, height: height) { context, rect in
-            self.drawFace(of: artOnly, side: .front, in: rect, context: context)
-            self.paintOutText(of: artOnly, in: rect, context: context)
+            self.drawArt(of: artOnly, side: .front, in: rect, context: context)
+            if self.figure(of: artOnly, side: .front) == nil {
+                self.paintOutText(of: artOnly, in: rect, context: context)
+            }
         }
         return image?.rotated(clockwiseQuarterTurns: levelingTurns(of: pawn))
     }
