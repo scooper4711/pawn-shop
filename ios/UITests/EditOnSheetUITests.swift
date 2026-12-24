@@ -26,20 +26,18 @@ final class EditOnSheetUITests: XCTestCase {
     @MainActor func testTypingOutlastsTheSheetSavingItself() {
         // The sheet's list shows beside the page only in a wide window.
         XCUIDevice.shared.orientation = .landscapeLeft
-        app.launch()
-        app.openSheet()
-        XCTAssertTrue(app.staticTexts["Test Goblin"].firstMatch.waitForExistence(timeout: 15), app.debugDescription)
         let field = app.textFields["Name"].firstMatch
-        var changed = changeSheet(toSay: "1 pawn on 1 page")
-        typeName(in: field)
-        // A busy Mac may take longer than the save does. The save must find the name typed, so try again after it.
-        for copies in 2...3 where Date().timeIntervalSince(changed) > Self.beforeTheSave {
-            app.buttons["Cancel"].firstMatch.tap()
+        var changed = changeSheetAndType(in: field)
+        // A busy Mac may take longer than the save does. The save must find the name typed, so try once more then.
+        if Date().timeIntervalSince(changed) > Self.beforeTheSave {
             Thread.sleep(until: changed.addingTimeInterval(Self.pastTheSave))
-            changed = changeSheet(toSay: "\(copies) pawns on 1 page")
-            typeName(in: field)
+            changed = changeSheetAndType(in: field)
         }
-        XCTAssertLessThan(Date().timeIntervalSince(changed), Self.beforeTheSave, "Typed too late, three times")
+        let taken = Date().timeIntervalSince(changed)
+        XCTAssertLessThan(taken, Self.beforeTheSave, """
+        Typed too late twice, the second time after \(Int(taken)) s. Above 60 s, look in the log for "App animations complete \
+        notification not received" (scooper4711/turnkeeper#235)
+        """)
         let typed = field.value as? String
         XCTAssertNotEqual(typed, "Test Goblin", "Nothing was typed")
         while Date().timeIntervalSince(changed) < Self.pastTheSave {
@@ -52,13 +50,30 @@ final class EditOnSheetUITests: XCTestCase {
                       "The sheet's list doesn't show the new name")
     }
 
-    /// Adds a copy of the pawn to the sheet, which saves itself some 15 seconds later, and sees it counted. The
-    /// library's pawn is the leftmost place the name stands; a double tap on the sheet's own row would add nothing.
-    @MainActor private func changeSheet(toSay count: String) -> Date {
+    /// Starts the app, adds a copy of the pawn to the sheet, which saves itself some 15 seconds later, and types in
+    /// Edit on This Sheet. Each try has a launch of its own: typing in a form opened for the second time in one
+    /// launch can make XCTest wait 60 seconds at every step after it (scooper4711/turnkeeper#235).
+    @MainActor private func changeSheetAndType(in field: XCUIElement) -> Date {
+        app.launch()
+        app.openSheet()
+        XCTAssertTrue(app.staticTexts["Test Goblin"].firstMatch.waitForExistence(timeout: 15), app.debugDescription)
+        let changed = addCopy()
+        typeName(in: field)
+        return changed
+    }
+
+    /// Double-taps the library's pawn, the leftmost place its name stands, and sees the sheet's count change. A
+    /// double tap on the sheet's own row would add nothing.
+    @MainActor private func addCopy() -> Date {
+        let summary = NSPredicate(format: "label MATCHES %@", "\\d+ pawns? on \\d+ pages?")
+        let count = app.staticTexts.matching(summary).firstMatch
+        let before = count.exists ? count.label : ""
         let names = app.staticTexts.matching(identifier: "Test Goblin").allElementsBoundByIndex
         names.min { $0.frame.minX < $1.frame.minX }?.doubleTap()
         let changed = Date()
-        XCTAssertTrue(app.staticTexts[count].waitForExistence(timeout: 5), "The sheet doesn't say \(count)")
+        let rose = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == true AND label != %@", before),
+                                             object: count)
+        XCTAssertEqual(XCTWaiter().wait(for: [rose], timeout: 5), .completed, "The sheet still says \"\(before)\"")
         return changed
     }
 
