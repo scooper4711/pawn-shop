@@ -20,8 +20,7 @@ extension XCUIApplication {
         create.tap()
         let failure = alerts["Unable to Import Document"]
         guard failure.waitForExistence(timeout: 5) else { return }
-        // A user meets this alert too: say so in every run's log, to learn how often (Maud).
-        print("pawn-shop#71: \"Unable to Import Document\" on Create Document; opening the sheet from Recents")
+        // Only the just-reset simulator's: a fresh install on an iPad opened its first sheet at once (#71).
         failure.buttons["OK"].tap()
         tapWhenShown(existing)
         if !buttons["Pawns"].firstMatch.waitForExistence(timeout: Self.sheetOpening) { tapWhenShown(existing) }

@@ -175,6 +175,8 @@ struct ItemFilterBar: View {
             Image(systemName: isFiltered ? "line.3.horizontal.decrease.circle.fill"
                                          : "line.3.horizontal.decrease.circle")
         }
+        .accessibilityLabel("Filter")
+        .accessibilityValue(isFiltered ? "On" : "Off")
         .help(pane == .spells ? "Filter by game, kind, rank and tradition" : "Filter by game, kind and level")
     }
 
