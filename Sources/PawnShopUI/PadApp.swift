@@ -104,7 +104,8 @@ struct PadSettingsView: View {
                 NavigationLink("Tagging") { TaggingSettingsView(tagging: .shared).navigationTitle("Tagging") }
                 NavigationLink("Item Cards") { ItemCardSettingsView().navigationTitle("Item Cards") }
                 NavigationLink("Sync") { SyncSettingsView().navigationTitle("Sync") }
-                NavigationLink("About Pawn Shop") { ScrollView { AboutView(info: .pawnShop) }.navigationTitle("About") }
+                // A form scrolls by itself; inside a scroll view it has no height and shows nothing (#165).
+                NavigationLink("About Pawn Shop") { AboutView(info: .pawnShop) }
                 Section {
                     Link("3D-Printable Pawn Bases", destination: HelpLinks.pawnBases)
                 } footer: {
