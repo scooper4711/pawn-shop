@@ -1,4 +1,5 @@
 import Foundation
+import TablesideShared
 import Testing
 @testable import PawnShopCore
 
@@ -37,23 +38,23 @@ import Testing
     }
 
     @Test func tagsOnlyOnceTurnedOn() {
-        let defaults = MemoryDefaults()
-        #expect(!OllamaTagger.isOn(in: defaults))
-        defaults.set(true, forKey: OllamaTagger.isOnKey)
-        #expect(OllamaTagger.isOn(in: defaults))
-        defaults.set(false, forKey: OllamaTagger.isOnKey)
-        #expect(!OllamaTagger.isOn(in: defaults))
+        let storage = InMemorySettingsStorage()
+        #expect(!OllamaTagger.isOn(in: storage))
+        storage.set(true, forKey: OllamaTagger.isOnKey)
+        #expect(OllamaTagger.isOn(in: storage))
+        storage.set(false, forKey: OllamaTagger.isOnKey)
+        #expect(!OllamaTagger.isOn(in: storage))
     }
 
     @Test func usesTheModelAndEndpointTheUserChose() {
-        let defaults = MemoryDefaults()
-        let standard = OllamaTagger.configured(by: defaults)
+        let storage = InMemorySettingsStorage()
+        let standard = OllamaTagger.configured(by: storage)
         #expect(standard.model == OllamaTagger.defaultModel && standard.endpoint == OllamaTagger.defaultEndpoint)
-        defaults.set("llava:7b", forKey: OllamaTagger.modelKey)
-        defaults.set("http://studio.local:11434", forKey: OllamaTagger.endpointKey)
-        let chosen = OllamaTagger.configured(by: defaults)
+        storage.set("llava:7b", forKey: OllamaTagger.modelKey)
+        storage.set("http://studio.local:11434", forKey: OllamaTagger.endpointKey)
+        let chosen = OllamaTagger.configured(by: storage)
         #expect(chosen.model == "llava:7b" && chosen.endpoint.host == "studio.local")
-        #expect(!chosen.matches(standard) && chosen.matches(.configured(by: defaults)))
+        #expect(!chosen.matches(standard) && chosen.matches(.configured(by: storage)))
     }
 
     @Test(arguments: ["", "  ", "studio", "ftp://studio.local", "http://"])

@@ -27,8 +27,8 @@ extension PaperSetup {
 public struct SheetPaperDefault {
     private let store: PageSetupStore
 
-    public init(defaults: UserDefaults = .standard) {
-        store = PageSetupStore(defaults: defaults)
+    public init(storage: any SettingsStorage = UserDefaultsStorage.standard) {
+        store = PageSetupStore(storage: storage)
     }
 
     /// Nil until a page setup has been confirmed; new sheets then start on the region's usual paper.
