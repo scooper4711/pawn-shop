@@ -45,19 +45,44 @@ final class LayoutUITests: XCTestCase {
         keepScreenshot("Items")
     }
 
-    /// Items opens with consumables only, so a search for a piece of equipment finds nothing at first.
-    func testASearchSaysWhatTheFiltersHide() {
+    /// Items opens with no filter, so a search for a piece of equipment finds it at once (#125).
+    func testASearchFindsEquipmentAtOnce() {
         showNewSheet(.landscapeLeft)
         app.buttons["Items"].firstMatch.tap()
         let search = app.textFields["Search names, traits and books"]
         XCTAssertTrue(search.waitForExistence(timeout: 10), app.debugDescription)
         search.tap()
         search.typeText("choker of elocution")
+        XCTAssertTrue(app.staticTexts["Choker of Elocution"].waitForExistence(timeout: 10), app.debugDescription)
+        keepScreenshot("Items search")
+        XCTAssertFalse(app.buttons["clearHiddenByFilters"].exists, app.debugDescription)
+    }
+
+    /// A filter says how many results it hides, and Clear Filters beside that brings them back (R8.1).
+    func testAFilterSaysWhatItHidesAndClears() {
+        showNewSheet(.landscapeLeft)
+        app.buttons["Items"].firstMatch.tap()
+        let search = app.textFields["Search names, traits and books"]
+        XCTAssertTrue(search.waitForExistence(timeout: 10), app.debugDescription)
+        search.tap()
+        search.typeText("choker of elocution")
+        let choker = app.staticTexts["Choker of Elocution"]
+        XCTAssertTrue(choker.waitForExistence(timeout: 10), app.debugDescription)
+        let filter = app.buttons["Filter"].firstMatch
+        XCTAssertEqual(filter.value as? String, "Off", app.debugDescription)
+        filter.tap()
+        let consumables = app.buttons["Consumables"].firstMatch
+        XCTAssertTrue(consumables.waitForExistence(timeout: 5), app.debugDescription)
+        consumables.tap()
         XCTAssertTrue(app.staticTexts["2 hidden by filters"].waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(choker.exists, app.debugDescription)
+        XCTAssertEqual(filter.value as? String, "On", app.debugDescription)
         keepScreenshot("Items hidden by filters")
         app.buttons["clearHiddenByFilters"].tap()
-        XCTAssertTrue(app.staticTexts["Choker of Elocution"].waitForExistence(timeout: 10), app.debugDescription)
-        XCTAssertFalse(app.buttons["clearHiddenByFilters"].exists, app.debugDescription)
+        XCTAssertTrue(choker.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.buttons["clearHiddenByFilters"].waitForNonExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(filter.value as? String, "Off", app.debugDescription)
+        keepScreenshot("Items filters cleared")
     }
 
     func testItemPreviewOpensFromTheContextMenu() {

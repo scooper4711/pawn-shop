@@ -36,8 +36,8 @@ import Testing
         #expect(progress.isComplete && progress.fraction == 1 && progress.summary == "No pawns to tag")
     }
 
-    @Test func tagsOnlyOnceTurnedOn() throws {
-        let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
+    @Test func tagsOnlyOnceTurnedOn() {
+        let defaults = MemoryDefaults()
         #expect(!OllamaTagger.isOn(in: defaults))
         defaults.set(true, forKey: OllamaTagger.isOnKey)
         #expect(OllamaTagger.isOn(in: defaults))
@@ -45,8 +45,8 @@ import Testing
         #expect(!OllamaTagger.isOn(in: defaults))
     }
 
-    @Test func usesTheModelAndEndpointTheUserChose() throws {
-        let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
+    @Test func usesTheModelAndEndpointTheUserChose() {
+        let defaults = MemoryDefaults()
         let standard = OllamaTagger.configured(by: defaults)
         #expect(standard.model == OllamaTagger.defaultModel && standard.endpoint == OllamaTagger.defaultEndpoint)
         defaults.set("llava:7b", forKey: OllamaTagger.modelKey)

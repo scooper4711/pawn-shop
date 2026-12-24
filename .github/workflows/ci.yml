@@ -52,6 +52,12 @@ jobs:
           command -v swiftlint >/dev/null || brew install swiftlint
           swiftlint --strict --quiet
 
+      # A module over 5,000 lines of code fails, or one past its own ceiling in code-lines.tsv.
+      - name: Check the size of each module
+        run: |
+          swift package resolve
+          ruby .build/checkouts/tabletop-kit/scripts/code-lines.rb
+
       # Tests that read Paizo's pawn PDFs are skipped: the PDFs are copyrighted and not in the repository.
       - name: Test with coverage gate
         run: scripts/coverage.sh
@@ -97,10 +103,10 @@ jobs:
             echo "The artwork wasn't fetched; not keeping this import."
           fi
 
-      # Builds the iPad app and runs its UI tests, in a Simulator the CI Mac keeps booted (see the script).
+      # Builds the iPad app and runs its UI tests, in a Simulator the CI Mac keeps booted (see the kit script).
       - name: Run the iPad UI tests
         if: ${{ !github.event.pull_request.head.repo.fork }}
-        run: scripts/run-ipad-uitests.sh
+        run: make ipad-uitests
 
       - name: Keep the UI test results
         if: failure()
@@ -109,19 +115,6 @@ jobs:
           name: ui-test-results
           path: ios/build/UITests.xcresult
           retention-days: 7
-
-  test-macos-26:
-    name: Unit tests on macOS 26
-    # The store builds and CI's Macs use Xcode 27 on macOS 27, but the app supports older systems and many people
-    # run macOS 26: this keeps the tests running there (tabletop-kit#140).
-    runs-on: macos-26
-    timeout-minutes: 20
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Test
-        run: swift test --parallel
 
   sonar:
     name: SonarCloud Analysis

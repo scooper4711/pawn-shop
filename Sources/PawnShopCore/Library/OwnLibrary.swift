@@ -46,7 +46,15 @@ struct PawnSettings: Codable, Equatable {
 /// pawns removed from Pawn Shop only, and the files imported, to recognize them without hashing them.
 struct OwnLibrary: Codable, Equatable {
     static let fileName = "pawn-shop.json"
+    /// The newest version this app opens. Raise it only for a change an older app would lose something by, as it
+    /// drops the fields it doesn't know when it saves: it then refuses the whole library (#147). Versions before 2.3
+    /// don't look at the number.
     static let currentVersion = 1
+
+    /// The file's version alone, read before the rest, which a newer app may have changed.
+    private struct Header: Decodable {
+        var version: Int?
+    }
 
     /// A file imported before, by its path, with its size then and its SHA-256.
     struct ImportedFile: Codable, Equatable {
@@ -87,12 +95,17 @@ struct OwnLibrary: Codable, Equatable {
             ?? [:]
     }
 
-    /// The library saved in `folder`, or an empty one.
+    /// The library saved in `folder`, or an empty one. One a newer version saved is refused, and left as it is.
     static func read(from folder: URL) throws -> OwnLibrary {
         let file = folder.appendingPathComponent(fileName)
         guard FileManager.default.fileExists(atPath: file.path) else { return OwnLibrary() }
         do {
-            return try JSONDecoder().decode(OwnLibrary.self, from: Data(contentsOf: file))
+            let data = try Data(contentsOf: file)
+            let version = try JSONDecoder().decode(Header.self, from: data).version ?? currentVersion
+            guard version <= currentVersion else { throw PawnLibraryError.newerLibrary }
+            return try JSONDecoder().decode(OwnLibrary.self, from: data)
+        } catch let error as PawnLibraryError {
+            throw error
         } catch {
             throw PawnLibraryError.unreadableFile("\(fileName): \(error.localizedDescription)")
         }

@@ -5,12 +5,7 @@ import Testing
 
 /// Finding Scrollkeeper's downloads: in the App Group, where Scrollkeeper keeps them, or the folder the user picked.
 @Suite struct ScrollkeeperFolderTests {
-    private let defaults: UserDefaults
-    private let suiteName = "ScrollkeeperFolderTests-\(UUID().uuidString)"
-
-    init() throws {
-        defaults = try #require(UserDefaults(suiteName: suiteName))
-    }
+    private let defaults = MemoryDefaults()
 
     @Test func readsScrollkeepersOwnFolderWhenItCan() throws {
         let folder = try Self.makeFolder()

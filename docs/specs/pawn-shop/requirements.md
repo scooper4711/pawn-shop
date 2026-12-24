@@ -142,6 +142,8 @@ is cut out and folded at the heads, giving a two-ply pawn.
   folder, with progress, so each pawn lists every product again; one it can't reach is read at the next Import
   from Scrollkeeper. Nothing the user sees changes otherwise. A move cut short says why and finishes at the next
   launch.
+- R2.17 A library a newer version of Pawn Shop saved, in a layout this version would lose something of, isn't
+  opened: the app says to update, and leaves the library as it is, so the newer version finds everything again.
 
 ## R3 Custom pawns
 - R3.1 Library ▸ Add Custom Pawn… makes a pawn from an image (chosen, dropped, or pasted, such as one copied
@@ -173,8 +175,9 @@ is cut out and folded at the heads, giving a two-ply pawn.
   Edit Pawn gives it, a face cut from a PDF scaled by the outlines' ratio, on every sheet it is added to from then
   on, on every device (R10.2). Its size as printed stays the default: choosing it again takes the setting away.
   The size is Pawn Shop's own, kept by the pawn's ID in its own library; versions before 2.3 ignore it, and save
-  it away when they save the library on the same device. When the art is re-keyed, the size stays behind for now
-  (#134).
+  it away when they save the library on the same device. When the art gets another ID (a pawn
+  box with a card's creature is imported, or a newer reader reads its PDF again), the size goes along; when both
+  IDs have a size, the one chosen later stays (#134).
 - R3.6a Edit Pawn… (the pawn's context menu and its large preview) changes a custom pawn after adding it,
   without making it again: its name and size, which are its creature's in every app, and how its image sits:
   scaling, placement and whether the name is printed. The image itself stays: another picture is another pawn.
@@ -240,7 +243,7 @@ is cut out and folded at the heads, giving a two-ply pawn.
 Players forget the consumables they are given at the table; a printed card for each is a reminder to use it.
 - R8.1 The library pane has a Pawns | Items switch. Items lists every Pathfinder and Starfinder item from the
   pf2e system's equipment packs (consumables, weapons, armor, shields, ammunition, gear, treasure), searchable
-  by name, trait and category, and filtered by game, kind (consumables by default) and level. When filters hide
+  by name, trait and category, and filtered by game, kind and level, and starts with no filter, so a search finds every item (Stephen, 2026-12-22, #125). When filters hide
   items the search would find, the pane says how many, with a button that clears the filters.
 - R8.2 An item is added to a sheet with a number of copies, as a pawn is; one sheet holds pawns and item cards
   together, and they are packed together (R4.5).

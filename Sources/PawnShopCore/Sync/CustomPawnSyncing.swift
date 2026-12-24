@@ -76,6 +76,7 @@ extension PawnLibrary {
         }
         if changed { try saveOwn() }
         try saveLedger()
+        if changed, try carrySettingsOfRekeyedArt() { rebuild() }
         return changed
     }
 
