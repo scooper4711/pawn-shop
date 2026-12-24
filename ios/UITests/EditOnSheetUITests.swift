@@ -50,14 +50,13 @@ final class EditOnSheetUITests: XCTestCase {
                       "The sheet's list doesn't show the new name")
     }
 
-    /// From the menu of the pawn's row in the sheet's list, the rightmost place its name stands.
+    /// From the … button on the pawn's row in the sheet's list (#163).
     @MainActor private func openEditOnThisSheet() {
-        let names = app.staticTexts.matching(identifier: "Test Goblin")
-        XCTAssertTrue(names.element(boundBy: 1).waitForExistence(timeout: 5), "The sheet's list lacks the pawn")
-        let row = names.allElementsBoundByIndex.max { $0.frame.minX < $1.frame.minX }
-        row?.press(forDuration: 1.2)
+        let options = app.buttons["Options for Test Goblin"].firstMatch
+        XCTAssertTrue(options.waitForExistence(timeout: 5), "The sheet's list lacks the pawn, or its row the button")
+        options.tap()
         let edit = app.buttons["Edit on This Sheet…"].firstMatch
-        XCTAssertTrue(edit.waitForExistence(timeout: 5), "The row's menu has no Edit on This Sheet…")
+        XCTAssertTrue(edit.waitForExistence(timeout: 5), "The button's menu has no Edit on This Sheet…")
         edit.tap()
     }
 }
