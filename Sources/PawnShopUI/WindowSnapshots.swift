@@ -31,7 +31,7 @@ enum WindowSnapshots {
             ("items", AnyView(ItemBrowser(sheet: .constant(sheet), preview: .constant(nil)))),
             ("item-settings", AnyView(ItemCardSettingsView())),
             ("inspector", AnyView(SheetInspector(sheet: .constant(sheet), selectedEntry: .constant(nil),
-                                                 pageCount: 1))),
+                                                 pageCount: 1) { _ in })),
             ("review", AnyView(ReviewNamesView().frame(width: 520, height: 560))),
             ("tagging", AnyView(TaggingSettingsView(tagging: .shared))),
             ("custom", AnyView(CustomPawnPreview(image: sampleArt, name: "Nodocite Experimenter", size: .medium,
