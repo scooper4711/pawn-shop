@@ -51,9 +51,9 @@ import Testing
         pawn.needsName = true
         #expect(try darkPixels(of: pawn) == 0)
         var entry = SheetEntry(pawnID: pawn.id, count: 1)
-        #expect(!entry.printsName(of: pawn))
-        entry.setLooks(name: "Ember", size: .medium, showsName: true, over: pawn)
-        #expect(try darkPixels(of: entry.applied(to: pawn)) > 0)
+        #expect(!entry.printsName(of: pawn, on: SheetSettings()))
+        entry.setLooks(SheetPawnLooks(name: "Ember", size: .medium, showsName: true), over: pawn, on: SheetSettings())
+        #expect(try darkPixels(of: entry.applied(to: pawn, on: SheetSettings())) > 0)
     }
 
     @Test func keepsTheCopyrightLineWhenTheNameIsHidden() throws {

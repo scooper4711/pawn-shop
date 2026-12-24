@@ -2,6 +2,19 @@ import ArtExtraction
 import CoreGraphics
 import Foundation
 
+/// What the sheet's form chose for a pawn: its name, its size and whether the name prints.
+public struct SheetPawnLooks: Equatable, Sendable {
+    public var name: String
+    public var size: PawnSize
+    public var showsName: Bool
+
+    public init(name: String, size: PawnSize, showsName: Bool) {
+        self.name = name
+        self.size = size
+        self.showsName = showsName
+    }
+}
+
 /// A pawn's name, size and printed name of its own on one sheet (#131), over the library's. The same pawn can be
 /// on a sheet twice, as "Goblin" and as a Large "Goblin Boss".
 public extension SheetEntry {
@@ -16,14 +29,14 @@ public extension SheetEntry {
         "\(name ?? "")|\(size?.rawValue ?? "")|\(showsName.map { "\($0)" } ?? "")"
     }
 
-    /// The pawn as this sheet prints it.
-    func applied(to pawn: Pawn) -> Pawn {
+    /// The pawn as a sheet with `settings` prints it.
+    func applied(to pawn: Pawn, on settings: SheetSettings) -> Pawn {
         var printed = pawn
         if let name { printed.name = name }
         if let size { printed.resize(to: size) }
         // A name of the sheet's own is always asked for, so a face that can only print as it is gets a band for it.
         if case .pdf = pawn.art, name != nil { printed.sheetPrintsName = true }
-        if let showsName {
+        if let showsName = showsName ?? (settings.printsNames ? nil : false) {
             if case .custom(var art) = pawn.art {
                 art.showsName = showsName
                 printed.art = .custom(art)
@@ -34,9 +47,11 @@ public extension SheetEntry {
         return printed
     }
 
-    /// True when the pawn prints its name on this sheet: the entry's choice, else the pawn's own.
-    func printsName(of pawn: Pawn) -> Bool {
+    /// True when the pawn prints its name on a sheet with `settings`: the entry's choice, else none where the sheet
+    /// leaves names out, else the pawn's own.
+    func printsName(of pawn: Pawn, on settings: SheetSettings) -> Bool {
         if let showsName { return showsName }
+        guard settings.printsNames else { return false }
         switch pawn.art {
         case .custom(let art): return art.showsName
         case .pdf: return !pawn.needsName
@@ -44,16 +59,15 @@ public extension SheetEntry {
         }
     }
 
-    /// Gives the entry what the sheet's form chose, keeping only what differs from the library's pawn, so
-    /// choosing the library's values again makes it a plain entry (format 1) again.
-    mutating func setLooks(name newName: String, size newSize: PawnSize, showsName newShowsName: Bool,
-                           over pawn: Pawn) {
-        let trimmed = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+    /// Gives the entry what the sheet's form chose, keeping only what differs from the library's pawn on
+    /// a sheet with `settings`, so choosing those values again makes it a plain entry again.
+    mutating func setLooks(_ looks: SheetPawnLooks, over pawn: Pawn, on settings: SheetSettings) {
+        let trimmed = looks.name.trimmingCharacters(in: .whitespacesAndNewlines)
         name = trimmed.isEmpty || trimmed == pawn.name ? nil : trimmed
-        size = newSize == pawn.size ? nil : newSize
+        size = looks.size == pawn.size ? nil : looks.size
         var plain = self
         plain.showsName = nil
-        showsName = newShowsName == plain.printsName(of: pawn) ? nil : newShowsName
+        showsName = looks.showsName == plain.printsName(of: pawn, on: settings) ? nil : looks.showsName
     }
 }
 

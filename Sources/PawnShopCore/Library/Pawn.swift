@@ -210,12 +210,12 @@ public struct Pawn: Codable, Identifiable, Hashable, Sendable {
     /// (R3.5a): its name is the creature's, so it isn't renamed here. Not saved with the pawn either.
     public internal(set) var isCreatureArt = false
     /// How much larger a sheet prints the pawn's PDF face than the PDF does, for a size of the sheet's own
-    /// (`SheetEntry.applied(to:)`). Not saved with the pawn.
+    /// (`SheetEntry.applied(to:on:)`). Not saved with the pawn.
     public internal(set) var printScale: CGFloat = 1
     /// How large the figure of a pawn cut from a PDF shows (`FigureSize`), from Pawn Shop's settings. Not saved with
     /// the pawn.
     public internal(set) var figureScale = FigureSize.asPrinted
-    /// Whether a sheet prints the name (`SheetEntry.applied(to:)`) of art that isn't the user's own; nil prints it
+    /// Whether a sheet prints the name (`SheetEntry.applied(to:on:)`) of art that isn't the user's own; nil prints it
     /// too, except on a PDF face while the pawn needs a name. On a PDF face that has no figure, true adds a name to
     /// the face as printed. Not saved with the pawn.
     public internal(set) var sheetPrintsName: Bool?

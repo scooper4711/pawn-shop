@@ -17,7 +17,7 @@ struct SheetInspector: View {
             List(selection: $selectedEntry) {
                 Section {
                     ForEach($sheet.entries) { $entry in
-                        SheetEntryRow(entry: $entry, remove: { sheet.remove(entry.id) },
+                        SheetEntryRow(entry: $entry, settings: sheet.settings, remove: { sheet.remove(entry.id) },
                                       addAnother: { sheet.duplicate(entry.id) }, editPawn: editPawn)
                             .tag(entry.id)
                     }
@@ -28,7 +28,7 @@ struct SheetInspector: View {
                 }
             }
             Divider()
-            CutSettingsForm(settings: $sheet.settings)
+            CutSettingsForm(settings: $sheet.settings, ownNameChoices: sheet.ownNameChoiceCount)
             HStack {
                 Text(paperDescription).font(.caption).foregroundStyle(.secondary)
                 Spacer()
@@ -71,6 +71,7 @@ struct SheetInspector: View {
 /// A pawn or item card on the sheet, with its copies.
 struct SheetEntryRow: View {
     @Binding var entry: SheetEntry
+    let settings: SheetSettings
     let remove: () -> Void
     /// Puts a second entry of the pawn below this one, to give it a name or size of its own (#131).
     let addAnother: () -> Void
@@ -88,7 +89,7 @@ struct SheetEntryRow: View {
                     .menuStyle(.borderlessButton)
                     .menuIndicator(.hidden)
                     .fixedSize()
-                    .accessibilityLabel("Options for \(entry.applied(to: pawn).name)")
+                    .accessibilityLabel("Options for \(entry.applied(to: pawn, on: settings).name)")
                     .help("Change how this sheet prints the pawn")
             }
             Button(action: remove) { Image(systemName: "minus.circle") }
@@ -110,7 +111,7 @@ struct SheetEntryRow: View {
     @ViewBuilder private var label: some View {
         switch entry.content {
         case .pawn(let pawnID):
-            let pawn = library.pawn(id: pawnID).map(entry.applied(to:))
+            let pawn = library.pawn(id: pawnID).map { entry.applied(to: $0, on: settings) }
             if let pawn {
                 PawnThumbnail(pawn: pawn).frame(width: 28, height: 40)
             }
@@ -138,9 +139,11 @@ struct SheetEntryRow: View {
     }
 }
 
-/// Cut style, fold line and room for a base.
+/// Cut style, fold line, room for a base, and whether names print.
 struct CutSettingsForm: View {
     @Binding var settings: SheetSettings
+    /// How many of the sheet's pawns choose for themselves whether their name prints.
+    let ownNameChoices: Int
 
     var body: some View {
         Form {
@@ -160,6 +163,15 @@ struct CutSettingsForm: View {
             if settings.leavesRoomForBase {
                 Stepper(String(format: "Room: %.1f mm", settings.baseRoom.millimeters),
                         value: baseRoomMillimeters, in: 0.5...20, step: 0.5)
+            }
+            Toggle("Print names", isOn: $settings.printsNames)
+                .accessibilityIdentifier("Print names")
+                .help("Off leaves the pawns' names out, except where Edit on This Sheet prints one.")
+            if ownNameChoices > 0 {
+                Text(ownNameChoices == 1 ? "1 pawn has a choice of its own, in Edit on This Sheet."
+                     : "\(ownNameChoices) pawns have a choice of their own, in Edit on This Sheet.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
         .padding(8)

@@ -53,6 +53,9 @@ public struct SheetSettings: Codable, Hashable, Sendable {
     public var leavesRoomForBase = false
     /// How much room, in points; kept while `leavesRoomForBase` is off.
     public var baseRoom = SheetSettings.defaultBaseRoom
+    /// Whether the sheet's pawns print their names (#172). Off leaves them out, except where a pawn has its own choice
+    /// (`SheetEntry.showsName`); on leaves it to each pawn.
+    public var printsNames = true
 
     public init(cutStyle: CutStyle = .sharedLines, showsFoldLine: Bool = true, paper: PaperSetup = .letter) {
         self.cutStyle = cutStyle
@@ -63,9 +66,11 @@ public struct SheetSettings: Codable, Hashable, Sendable {
     /// The blank room below each face's foot: `baseRoom` when room is left for a base, else none.
     public var footRoom: CGFloat { leavesRoomForBase ? max(0, baseRoom) : 0 }
 
-    private enum CodingKeys: String, CodingKey { case cutStyle, showsFoldLine, paper, leavesRoomForBase, baseRoom }
+    private enum CodingKeys: String, CodingKey {
+        case cutStyle, showsFoldLine, paper, leavesRoomForBase, baseRoom, printsNames
+    }
 
-    /// Sheets saved before room for a base existed leave none.
+    /// Sheets saved before room for a base existed leave none, and those from before `printsNames` print names.
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         cutStyle = try container.decode(CutStyle.self, forKey: .cutStyle)
@@ -73,6 +78,18 @@ public struct SheetSettings: Codable, Hashable, Sendable {
         paper = try container.decode(PaperSetup.self, forKey: .paper)
         leavesRoomForBase = try container.decodeIfPresent(Bool.self, forKey: .leavesRoomForBase) ?? false
         baseRoom = try container.decodeIfPresent(CGFloat.self, forKey: .baseRoom) ?? Self.defaultBaseRoom
+        printsNames = try container.decodeIfPresent(Bool.self, forKey: .printsNames) ?? true
+    }
+
+    /// Names left out are the only choice written for `printsNames`, so any other sheet is saved as before it existed.
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(cutStyle, forKey: .cutStyle)
+        try container.encode(showsFoldLine, forKey: .showsFoldLine)
+        try container.encode(paper, forKey: .paper)
+        try container.encode(leavesRoomForBase, forKey: .leavesRoomForBase)
+        try container.encode(baseRoom, forKey: .baseRoom)
+        if !printsNames { try container.encode(printsNames, forKey: .printsNames) }
     }
 }
 
@@ -178,6 +195,9 @@ public struct PawnSheet: Codable, Hashable, Sendable {
     }
 
     public var copyCount: Int { entries.reduce(0) { $0 + $1.count } }
+
+    /// How many entries choose for themselves whether their pawn's name prints, whatever `settings.printsNames` says.
+    public var ownNameChoiceCount: Int { entries.count { $0.showsName != nil } }
 
     /// Adds copies of a pawn, to its existing entry when it has one.
     public mutating func add(_ pawnID: UUID, copies: Int = 1) {

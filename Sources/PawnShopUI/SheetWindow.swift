@@ -53,7 +53,7 @@ struct SheetWindow: View {
         // The print panel opens on the sheet's window once the options sheet is gone: started from the closing
         // options sheet, it never showed and the job printed at once with the printer's defaults.
         .sheet(item: $outputRequest, onDismiss: performPendingOutput) { kind in
-            OutputOptionsView(kind: kind, settings: document.sheet.settings) { settings in
+            OutputOptionsView(kind: kind, sheet: document.sheet) { settings in
                 var sheet = document.sheet
                 sheet.settings = settings
                 pendingOutput = PendingOutput(kind: kind, sheet: sheet)

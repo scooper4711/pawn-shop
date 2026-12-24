@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A slider sizes a custom pawn's picture anywhere from the whole picture through filling the pawn to zooming in, and the picture can be dragged into place at any size
 - Edit Pawn changes any pawn's name, keywords and size, the size of pawn-box pawns, tokens, cards and pictures included; for a custom pawn also its picture placement and printed name. It replaces Rename, Edit Keywords and Edit Custom Pawn
 - Edit on This Sheet gives a pawn a name and size of its own on one sheet, and chooses whether its name is printed, for pawns from pawn sheets too; Add Another puts the same pawn on a sheet twice. Both are in the … button beside the pawn in the sheet's list
+- Print names, with a sheet's other options and before printing, leaves out the names of the whole sheet's pawns; a pawn with a choice of its own in Edit on This Sheet keeps it. Older versions of Pawn Shop can't open a sheet saved with the names off
 - A pencil button edits the pawn selected in the library
 - A slider in Edit Pawn makes the figure on a pawn from a pawn sheet smaller or larger than Paizo printed it, and shows the pawn as it will print
 - About on the iPad shows Pawn Shop's version and build, which you can copy into a message

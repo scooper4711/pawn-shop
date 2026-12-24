@@ -18,14 +18,16 @@ public enum SheetFileError: Error, Equatable, LocalizedError {
 
 /// What a `.pawnsheet` file holds: its format, the sheet, and the small pictures of its pages (R12).
 public struct SheetFile: Encodable, Equatable, Sendable {
-    /// The newest format this app opens (R12.6): 3, in which a pawn may have a name, size or printed name of its
-    /// own on the sheet. Raise it only for a change an older app would get wrong: one that only adds keys, which
-    /// older apps ignore, keeps the number.
-    public static let currentFormatVersion = 3
+    /// The newest format this app opens (R12.6): 4, in which a sheet may leave out its pawns' names. Raise it
+    /// only for a change an older app would get wrong: one that only adds keys, which older apps ignore, keeps
+    /// the number.
+    public static let currentFormatVersion = 4
     /// The format a sheet saves as: 1, which every version opens, because a sheet it saves holds its settings;
-    /// 3 when a pawn has its own name, size or printed name on it, which older versions would drop on saving.
+    /// 3 when a pawn has its own name, size or printed name on it, and 4 when the sheet leaves names out, which
+    /// older versions would drop on saving.
     public var savedFormatVersion: Int {
-        sheet.entries.contains(where: \.hasOwnLooks) ? 3 : 1
+        guard sheet.settings.printsNames else { return 4 }
+        return sheet.entries.contains(where: \.hasOwnLooks) ? 3 : 1
     }
     /// What the sheet's list says when the file comes from a newer reader and some of its pawns aren't found.
     public static let newerReaderNotice =

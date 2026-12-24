@@ -56,14 +56,22 @@ struct PendingOutput {
 /// Asks how to cut and fold before exporting or printing; the sheet's own settings are the starting point.
 struct OutputOptionsView: View {
     let kind: OutputKind
-    @State var settings: SheetSettings
+    let sheet: PawnSheet
     let perform: (SheetSettings) -> Void
+    @State private var settings: SheetSettings
     @Environment(\.dismiss) private var dismiss
+
+    init(kind: OutputKind, sheet: PawnSheet, perform: @escaping (SheetSettings) -> Void) {
+        self.kind = kind
+        self.sheet = sheet
+        self.perform = perform
+        _settings = State(initialValue: sheet.settings)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(kind == .export ? "Export as PDF" : "Print").font(.headline)
-            CutSettingsForm(settings: $settings)
+            CutSettingsForm(settings: $settings, ownNameChoices: sheet.ownNameChoiceCount)
             Text("Pages print at 100% scale; set the printer to Actual Size if it asks.")
                 .font(.caption)
                 .foregroundStyle(.secondary)

@@ -18,11 +18,7 @@ import Testing
     }
 
     @Test(arguments: [nil, true, false]) func aPDFPawnBringsNothingElseFromItsPage(printsName: Bool?) throws {
-        let url = library.folders.sourceFile(id: "made")
-        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try twoPawnPage().write(to: url)
-        let face = PawnFace(pageIndex: 0, rect: CGRect(x: 0, y: 100, width: 72, height: 120), rotation: 0)
-        let pawn = Pawn(name: "Goblin", size: .medium, art: .pdf(sourceID: "made", front: face, back: face))
+        let pawn = try goblin()
         let contents = exported(pawn, printsName: printsName)
         #expect(contents.count(of: "red") > 0)
         #expect(contents.count(of: "blue") == 0)
@@ -31,6 +27,15 @@ import Testing
         #expect(contents.fonts == (printsName == false ? 0 : 1))
         #expect(contents.details.isDisjoint(with: ["Title", "Author", "Subject", "Keywords"]))
         #expect(!contents.holds(Self.line))
+    }
+
+    @Test func aSheetWithoutNamesHoldsNoFont() throws {
+        let pawn = try goblin()
+        var settings = SheetSettings()
+        settings.printsNames = false
+        let printed = SheetEntry(pawnID: pawn.id, count: 1).applied(to: pawn, on: settings)
+        let contents = exported(.pawn(.found(printed)), copies: 1)
+        #expect(contents.count(of: "red") > 0 && contents.fonts == 0)
     }
 
     /// Red above and blue below, zoomed in on the red.
@@ -75,6 +80,15 @@ import Testing
     }
 
     // MARK: Helpers
+
+    /// The pawn with red art on the made page.
+    private func goblin() throws -> Pawn {
+        let url = library.folders.sourceFile(id: "made")
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try twoPawnPage().write(to: url)
+        let face = PawnFace(pageIndex: 0, rect: CGRect(x: 0, y: 100, width: 72, height: 120), rotation: 0)
+        return Pawn(name: "Goblin", size: .medium, art: .pdf(sourceID: "made", front: face, back: face))
+    }
 
     private func exported(_ pawn: Pawn, copies: Int = 1, printsName: Bool? = nil) -> PDFContents {
         var printed = pawn

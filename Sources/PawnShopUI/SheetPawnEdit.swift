@@ -16,7 +16,7 @@ extension View {
     /// made anew each time the document saved itself, which lost what had been typed (#168).
     func editsPawn(_ edit: Binding<SheetPawnEdit?>, on sheet: Binding<PawnSheet>) -> some View {
         self.sheet(item: edit) { edit in
-            EditSheetPawnView(entry: sheet.entry(of: edit), pawn: edit.pawn)
+            EditSheetPawnView(entry: sheet.entry(of: edit), pawn: edit.pawn, settings: sheet.wrappedValue.settings)
         }
     }
 }
