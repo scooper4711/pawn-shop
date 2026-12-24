@@ -13,7 +13,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Edit on This Sheet gives a pawn a name and size of its own on one sheet, and chooses whether its name is printed, for pawns from pawn sheets too; Add Another puts the same pawn on a sheet twice. Both are in the … button beside the pawn in the sheet's list
 - A pencil button edits the pawn selected in the library
 - Edit on This Sheet gives a pawn a name and size of its own on one sheet, and chooses whether its name is printed, for pawns from pawn sheets too; Add Another puts the same pawn on a sheet twice
-- Edit on This Sheet gives a pawn a name and size of its own on one sheet, and chooses whether its name is printed; Add Another puts the same pawn on a sheet twice
 - About on the iPad shows Pawn Shop's version and build, which you can copy into a message
 
 ### Changed
