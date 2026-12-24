@@ -39,16 +39,23 @@ public struct SheetExporter {
         SheetLayout.arrange(layoutItems(), settings: sheet.settings)
     }
 
-    /// A PDF of the sheet at 100% scale, one page per layout page, on the sheet's paper.
+    /// A PDF of the sheet at 100% scale, one page per layout page, on the sheet's paper. It holds only what the
+    /// pages show (`FlatArt`), since it is passed on to other people.
     public func pdfData() -> Data {
+        pdfData(showing: contents(of:))
+    }
+
+    func pdfData(showing contents: ([PlacedStrip]) -> [PlacedContent]) -> Data {
         let data = NSMutableData()
         var mediaBox = CGRect(origin: .zero, size: sheet.settings.paper.paperSize)
         guard let consumer = CGDataConsumer(data: data as CFMutableData),
               let context = CGContext(consumer: consumer, mediaBox: &mediaBox, nil)
         else { return Data() }
+        renderer.flatArt = FlatArt()
+        defer { renderer.flatArt = nil }
         for page in layout().pages {
             context.beginPDFPage(nil)
-            drawPage(page, in: context)
+            draw(contents(page), at: page, in: context)
             context.endPDFPage()
         }
         context.closePDF()
@@ -57,7 +64,11 @@ public struct SheetExporter {
 
     /// Draws one layout page's strips and cards into `context`, in page coordinates.
     public func drawPage(_ page: [PlacedStrip], in context: CGContext) {
-        for (placed, content) in zip(page, contents(of: page)) {
+        draw(contents(of: page), at: page, in: context)
+    }
+
+    private func draw(_ contents: [PlacedContent], at page: [PlacedStrip], in context: CGContext) {
+        for (placed, content) in zip(page, contents) {
             renderer.draw(content, in: placed, settings: sheet.settings, context: context)
         }
     }

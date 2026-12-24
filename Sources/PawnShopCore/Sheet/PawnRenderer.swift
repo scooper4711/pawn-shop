@@ -31,6 +31,8 @@ public final class PawnRenderer {
     private let textDocuments = BoundedCache<PDFDocument>(countLimit: 4)
     let sheetFigures = BoundedCache<Figure?>(countLimit: 64)  // Renamed PDF faces' raw figures (#131).
     static let keptPictureBytes = 100 << 20
+    /// Set while a sheet is drawn into a PDF, which must hold only what shows; nil draws straight to the context.
+    var flatArt: FlatArt?
     /// The creatures of Battle Card pawns.
     private(set) lazy var figures = FigureReader(folders: folders)
     /// The files `make items` builds, which item cards are drawn with (`GeneratedResources`); nil draws them
@@ -68,34 +70,6 @@ public final class PawnRenderer {
         case .pdf(_, let front, _): front.uprightSize.applying(CGAffineTransform(scaleX: pawn.printScale,
                                                                                    y: pawn.printScale))
         case .custom, .token, .card, .picture: pawn.size.outlineSize
-        }
-    }
-
-    /// Draws one face of a pawn upright, filling `rect`.
-    public func drawFace(of pawn: Pawn, side: PawnSide, in rect: CGRect, context: CGContext) {
-        context.saveGState()
-        context.clip(to: rect)
-        switch pawn.art {
-        case .pdf:
-            drawPDFFace(of: pawn, side: side, in: rect, context: context)
-        case .custom(let art):
-            context.setFillColor(gray: 1, alpha: 1)
-            context.fill(rect)
-            drawCustomImage(art, in: Self.artArea(for: art, named: pawn.name, in: rect), mirrored: side == .back,
-                            context: context)
-            // The name reads the right way round on both faces.
-            if art.showsName { drawNameBand(pawn.name, in: rect, context: context) }
-        case .token:
-            drawToken(of: pawn, side: side, in: rect, context: context)
-        case .card:
-            drawCard(of: pawn, side: side, in: rect, context: context)
-        case .picture:
-            drawPicture(of: pawn, side: side, in: rect, context: context)
-        }
-        context.restoreGState()
-        // Drawn in the face's own space: a PDF face leaves its page's transform behind.
-        if case .pdf = pawn.art, pawn.sheetPrintsName == true {
-            drawSheetName(of: pawn, side: side, in: rect, context: context)
         }
     }
 
@@ -196,19 +170,6 @@ public final class PawnRenderer {
         }
         context.concatenate(face.transform(into: rect))
         context.drawPDFPage(page)
-    }
-
-    private func drawCustomImage(_ art: CustomArt, in rect: CGRect, mirrored: Bool, context: CGContext) {
-        context.saveGState()
-        if mirrored {
-            context.translateBy(x: rect.midX * 2, y: 0)
-            context.scaleBy(x: -1, y: 1)
-        }
-        if let image = image(folders.custom.appendingPathComponent(art.imageFile)) {
-            context.interpolationQuality = .high
-            context.draw(image, in: art.framing.rect(for: CGSize(width: image.width, height: image.height), in: rect))
-        }
-        context.restoreGState()
     }
 
     /// Where custom art may go: above a printed name when fitting the whole picture, the whole face when filling,
