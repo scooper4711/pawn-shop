@@ -1,6 +1,7 @@
 import ArtExtraction
 import CoreGraphics
 import Foundation
+import ImageIO
 
 /// Everything a PDF file holds, found by walking its objects from the catalog, whether its pages show it or not.
 final class PDFContents {
@@ -30,6 +31,16 @@ final class PDFContents {
             return sum + rows.reduce(0) { found, row in
                 found + (0..<120).filter { canvas.color(atX: $0, y: row) == color }.count
             }
+        }
+    }
+
+    /// Whether a picture in the file says where it was taken.
+    var hasPictureWithLocation: Bool {
+        streams.contains { data in
+            guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+                  let details = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
+            else { return false }
+            return details[kCGImagePropertyGPSDictionary] != nil
         }
     }
 

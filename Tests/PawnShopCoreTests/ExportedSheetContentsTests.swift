@@ -42,6 +42,7 @@ import Testing
         #expect(contents.count(of: "red") > 0)
         #expect(contents.count(of: "blue") == 0)
         #expect(!contents.holds(Self.line), "The photo's own details stay behind")
+        #expect(!contents.hasPictureWithLocation)
     }
 
     /// A blue square with a red disc in it: the corners outside the token are cut off.
@@ -70,6 +71,7 @@ import Testing
         let contents = exported(.card(card), copies: 1)
         #expect(contents.count(of: "red") > 0)
         #expect(!contents.holds(Self.line))
+        #expect(!contents.hasPictureWithLocation)
     }
 
     // MARK: Helpers
@@ -142,7 +144,9 @@ import Testing
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         let destination = try #require(CGImageDestinationCreateWithURL(url as CFURL, "public.jpeg" as CFString, 1, nil))
         let details = [kCGImagePropertyExifDictionary: [kCGImagePropertyExifUserComment: Self.line],
-                       kCGImagePropertyTIFFDictionary: [kCGImagePropertyTIFFArtist: Self.line]] as CFDictionary
+                       kCGImagePropertyTIFFDictionary: [kCGImagePropertyTIFFArtist: Self.line],
+                       kCGImagePropertyGPSDictionary: [kCGImagePropertyGPSLatitude: 12.5,
+                                                       kCGImagePropertyGPSLatitudeRef: "N"]] as CFDictionary
         CGImageDestinationAddImage(destination, image, details)
         #expect(CGImageDestinationFinalize(destination))
     }
