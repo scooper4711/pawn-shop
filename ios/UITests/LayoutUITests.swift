@@ -32,6 +32,18 @@ final class LayoutUITests: XCTestCase {
         keepScreenshot("Library menu")
     }
 
+    /// The page showed only its title while its form sat in a scroll view (#165).
+    func testAboutShowsTheVersionAndPaizosNotice() {
+        showNewSheet(.landscapeLeft)
+        app.buttons["Library"].firstMatch.tap()
+        app.buttons["Settings…"].firstMatch.tap()
+        app.buttons["About Pawn Shop"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["aboutVersion"].waitForExistence(timeout: 5), app.debugDescription)
+        let notice = NSPredicate(format: "label CONTAINS %@", "trademarks and copyrights of Paizo Inc.")
+        XCTAssertTrue(app.staticTexts.matching(notice).firstMatch.exists, app.debugDescription)
+        keepScreenshot("About")
+    }
+
     func testItemsCanBeAddedToTheSheet() {
         showNewSheet(.landscapeLeft)
         app.buttons["Items"].firstMatch.tap()
