@@ -35,8 +35,8 @@ final class EditOnSheetUITests: XCTestCase {
         }
         let taken = Date().timeIntervalSince(changed)
         XCTAssertLessThan(taken, Self.beforeTheSave, """
-        Typed too late twice, the second time after \(Int(taken)) s. Above 60 s, look in the log for "App animations complete \
-        notification not received" (scooper4711/turnkeeper#235)
+        Typed too late twice, the second time after \(Int(taken)) s. Above 60 s, look in the log for "App animations \
+        complete notification not received" (scooper4711/turnkeeper#235)
         """)
         let typed = field.value as? String
         XCTAssertNotEqual(typed, "Test Goblin", "Nothing was typed")
