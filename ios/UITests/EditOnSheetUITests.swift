@@ -3,6 +3,7 @@ import XCTest
 /// Edit on This Sheet, in a library made for the test with one custom pawn.
 final class EditOnSheetUITests: XCTestCase {
     /// The document saves itself some 15 seconds after a change.
+    private static let beforeTheSave: TimeInterval = 12
     private static let pastTheSave: TimeInterval = 25
     private var app: XCUIApplication!
     private var libraryFolder: URL!
@@ -17,6 +18,7 @@ final class EditOnSheetUITests: XCTestCase {
     }
 
     override func tearDownWithError() throws {
+        XCUIDevice.shared.orientation = .portrait
         try? FileManager.default.removeItem(at: libraryFolder)
     }
 
@@ -26,19 +28,20 @@ final class EditOnSheetUITests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         app.launch()
         app.openSheet()
-        let tile = app.staticTexts["Test Goblin"].firstMatch
-        XCTAssertTrue(tile.waitForExistence(timeout: 15), app.debugDescription)
-        tile.doubleTap()
-        let changed = Date()
-        openEditOnThisSheet()
-
+        XCTAssertTrue(app.staticTexts["Test Goblin"].firstMatch.waitForExistence(timeout: 15), app.debugDescription)
         let field = app.textFields["Name"].firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 5), app.debugDescription)
-        field.tap()
-        field.typeText("X")
+        var changed = changeSheet(toSay: "1 pawn on 1 page")
+        typeName(in: field)
+        // A busy Mac may take longer than the save does. The save must find the name typed, so try again after it.
+        for copies in 2...3 where Date().timeIntervalSince(changed) > Self.beforeTheSave {
+            app.buttons["Cancel"].firstMatch.tap()
+            Thread.sleep(until: changed.addingTimeInterval(Self.pastTheSave))
+            changed = changeSheet(toSay: "\(copies) pawns on 1 page")
+            typeName(in: field)
+        }
+        XCTAssertLessThan(Date().timeIntervalSince(changed), Self.beforeTheSave, "Typed too late, three times")
         let typed = field.value as? String
         XCTAssertNotEqual(typed, "Test Goblin", "Nothing was typed")
-        XCTAssertLessThan(Date().timeIntervalSince(changed), 12, "Typed too late to be there when the sheet saves")
         while Date().timeIntervalSince(changed) < Self.pastTheSave {
             XCTAssertEqual(field.value as? String, typed, "The form forgot what was typed")
             Thread.sleep(forTimeInterval: 0.5)
@@ -49,14 +52,26 @@ final class EditOnSheetUITests: XCTestCase {
                       "The sheet's list doesn't show the new name")
     }
 
-    /// From the menu of the pawn's row in the sheet's list, the rightmost place its name stands.
-    @MainActor private func openEditOnThisSheet() {
-        let names = app.staticTexts.matching(identifier: "Test Goblin")
-        XCTAssertTrue(names.element(boundBy: 1).waitForExistence(timeout: 5), "The sheet's list lacks the pawn")
-        let row = names.allElementsBoundByIndex.max { $0.frame.minX < $1.frame.minX }
-        row?.press(forDuration: 1.2)
+    /// Adds a copy of the pawn to the sheet, which saves itself some 15 seconds later, and sees it counted. The
+    /// library's pawn is the leftmost place the name stands; a double tap on the sheet's own row would add nothing.
+    @MainActor private func changeSheet(toSay count: String) -> Date {
+        let names = app.staticTexts.matching(identifier: "Test Goblin").allElementsBoundByIndex
+        names.min { $0.frame.minX < $1.frame.minX }?.doubleTap()
+        let changed = Date()
+        XCTAssertTrue(app.staticTexts[count].waitForExistence(timeout: 5), "The sheet doesn't say \(count)")
+        return changed
+    }
+
+    /// Opens Edit on This Sheet from the … button on the pawn's row in the sheet's list (#163), and types.
+    @MainActor private func typeName(in field: XCUIElement) {
+        let options = app.buttons["Options for Test Goblin"].firstMatch
+        XCTAssertTrue(options.waitForExistence(timeout: 5), "The sheet's list lacks the pawn, or its row the button")
+        options.tap()
         let edit = app.buttons["Edit on This Sheet…"].firstMatch
-        XCTAssertTrue(edit.waitForExistence(timeout: 5), "The row's menu has no Edit on This Sheet…")
+        XCTAssertTrue(edit.waitForExistence(timeout: 5), "The button's menu has no Edit on This Sheet…")
         edit.tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 5), app.debugDescription)
+        field.tap()
+        field.typeText("X")
     }
 }
