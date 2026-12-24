@@ -22,7 +22,7 @@ struct PawnSheetDocument: FileDocument {
     /// never saved.
     var isFromNewerReader = false
 
-    /// A new sheet. On the Mac it starts on the paper last confirmed in Page Setup.
+    /// A new sheet.
     init(sheet: PawnSheet = PawnSheet(), requestedTitle: String? = nil) {
         self.sheet = Self.onStartingPaper(sheet)
         self.requestedTitle = requestedTitle
@@ -40,13 +40,18 @@ struct PawnSheetDocument: FileDocument {
         previewKeeper = SheetPreviewKeeper(previews: file.previews)
     }
 
-    /// The sheet on the paper a new sheet starts on: on the Mac, the one last confirmed in Page Setup.
     private static func onStartingPaper(_ sheet: PawnSheet) -> PawnSheet {
         var sheet = sheet
-        #if os(macOS)
-        if let paper = SheetPaperDefault().startingPaper { sheet.settings.paper = paper }
-        #endif
+        sheet.settings.paper = startingPaper
         return sheet
+    }
+
+    /// The paper a new sheet starts on: on the Mac the one last confirmed in Page Setup, else the region's usual one.
+    private static var startingPaper: PaperSetup {
+        #if os(macOS)
+        if let paper = SheetPaperDefault().startingPaper { return paper }
+        #endif
+        return .usual(inRegion: Locale.current.region?.identifier)
     }
 
     func fileWrapper(configuration _: WriteConfiguration) throws -> FileWrapper {

@@ -261,8 +261,9 @@ is a view over it, so the app above it changes little.
   and Print… (⌘P), routed to the frontmost window through a focused scene value (`SheetActions`).
 - `SheetOutput`: Page Setup starts from the sheet's kept page setup (`PaperSetup.printInfo()`), and stores the
   chosen paper size, imageable area and page setup in the sheet, and in `SheetPaperDefault` (tabletop-kit's
-  `PageSetupStore`), which `PawnSheetDocument` reads for a new sheet's paper. Choosing a named paper on the iPad
-  drops the kept page setup. Export and Print
+  `PageSetupStore`), which `PawnSheetDocument` reads for a new sheet's paper. Without one, and on the iPad, a new
+  sheet's paper is `PaperSetup.usual(inRegion:)` (tabletop-kit's `StandardPaper.regionalDefault`, as in Mapsmith on
+  the iPad). Choosing a named paper on the iPad drops the kept page setup. Export and Print
   first show `OutputOptionsView` (cut style, gap, fold line, starting from the sheet's settings, applied to
   that run only), then write the exporter's PDF or print it with zero margins, no scaling and no
   auto-rotation. The inspector shows the paper size with a Page Setup button.
