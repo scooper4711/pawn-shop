@@ -168,11 +168,7 @@ final class BackgroundRenderer: @unchecked Sendable {
     /// and whether the pictures it is drawn from are on the device yet, R10.4), not with tags.
     private func key(_ pawn: Pawn, _ side: PawnSide, _ height: Int) -> NSString {
         var looks = Hasher()
-        looks.combine(pawn.name)
-        looks.combine(pawn.size)
-        looks.combine(pawn.art)
-        looks.combine(pawn.sheetPrintsName)
-        looks.combine(pawn.figureScale)
+        looks.combine(pawn.looks)
         looks.combine(pawn.pictureFiles.allSatisfy { name in
             FileManager.default.fileExists(atPath: folders.pictures.appendingPathComponent(name).path)
         })
@@ -188,4 +184,18 @@ private final class RenderRequest: @unchecked Sendable {
     var isCancelled: Bool { lock.withLock { cancelled } }
 
     func cancel() { lock.withLock { cancelled = true } }
+}
+
+extension Pawn {
+    /// Changes with what the pawn's faces show, and not with its tags.
+    var looks: Int {
+        var looks = Hasher()
+        looks.combine(name)
+        looks.combine(size)
+        looks.combine(art)
+        looks.combine(needsName)
+        looks.combine(sheetPrintsName)
+        looks.combine(figureScale)
+        return looks.finalize()
+    }
 }

@@ -38,25 +38,20 @@ struct EditPawnView: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 20) {
+        PawnFormLayout(fieldsWidth: 300) {
             if hasOwnImage {
                 CustomPawnPreview(image: image, name: name, size: size.pawnSize, art: $art)
-                    .frame(width: 200, height: 300)
             } else if largestFigure != nil {
                 PawnThumbnail(pawn: pawn.showingFigure(at: figureScale), pixelHeight: 600)
-                    .frame(width: 200, height: 300)
             }
-            Form {
-                nameField
-                if pawn.isCustomCreature { creatureSizeFields }
-                if ownSize != nil { printedSizeField }
-                if let largestFigure { FigureSizeSlider(scale: $figureScale, largest: largestFigure) }
-                keywordsField
-                if hasOwnImage { placementFields }
-            }
-            .frame(width: 300)
+        } fields: {
+            nameField
+            if pawn.isCustomCreature { creatureSizeFields }
+            if ownSize != nil { printedSizeField }
+            if let largestFigure { FigureSizeSlider(scale: $figureScale, largest: largestFigure) }
+            keywordsField
+            if hasOwnImage { placementFields }
         }
-        .padding()
         .onAppear(perform: start)
         .task {
             guard library.ownSize(ofPrintedPawn: pawn.id) != nil else { return }

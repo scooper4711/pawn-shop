@@ -20,33 +20,29 @@ struct AddCustomPawnView: View {
     @State private var isChoosingImage = false
 
     var body: some View {
-        HStack(alignment: .top, spacing: 20) {
+        PawnFormLayout(fieldsWidth: 260) {
             CustomPawnPreview(image: image, name: name, size: size.pawnSize, art: $art)
-                .frame(width: 200, height: 300)
                 .dropDestination(for: URL.self) { urls, _ in load(urls.first) }
-            Form {
-                HStack {
-                    Button("Choose Image…") { isChoosingImage = true }
-                    Button("Paste Image", action: paste)
-                        .disabled(!ImagePasteboard.hasImage)
-                }
-                #if os(iOS)
-                // In a form row on iOS, a tap fires every button in the row unless each takes only its own taps.
-                .buttonStyle(.borderless)
-                #endif
-                TextField("Name", text: $name)
-                Picker("Size", selection: $size) {
-                    ForEach(CreatureSize.allCases, id: \.self) { Text($0.trait).tag($0) }
-                }
-                PictureSizeSlider(art: $art)
-                Toggle("Print the name", isOn: $art.showsName)
-                Text("Drop or paste (⌘V) an image, then drag the art in the preview to place it.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+        } fields: {
+            HStack {
+                Button("Choose Image…") { isChoosingImage = true }
+                Button("Paste Image", action: paste)
+                    .disabled(!ImagePasteboard.hasImage)
             }
-            .frame(width: 260)
+            #if os(iOS)
+            // In a form row on iOS, a tap fires every button in the row unless each takes only its own taps.
+            .buttonStyle(.borderless)
+            #endif
+            TextField("Name", text: $name)
+            Picker("Size", selection: $size) {
+                ForEach(CreatureSize.allCases, id: \.self) { Text($0.trait).tag($0) }
+            }
+            PictureSizeSlider(art: $art)
+            Toggle("Print the name", isOn: $art.showsName)
+            Text("Drop or paste (⌘V) an image, then drag the art in the preview to place it.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
-        .padding()
         #if os(macOS)
         .onPasteCommand(of: [.image, .fileURL]) { _ in paste() }
         #endif
