@@ -21,11 +21,15 @@ struct EditPawnView: View {
     /// A PDF pawn's size, and the one it has as printed; nil for any other pawn.
     @State private var printedSize: PawnSize?
     @State private var ownSize: PawnSize?
+    /// How large a PDF pawn shows its figure (R2.5c), and the most its outline holds; nil without one to resize.
+    @State private var figureScale: Double
+    @State private var largestFigure: Double?
 
     /// The art starts here, not in `start()`, so the preview and the size slider show the pawn's own from the first
     /// frame.
     init(pawn: Pawn) {
         self.pawn = pawn
+        _figureScale = State(initialValue: pawn.figureScale)
         if case .custom(let current) = pawn.art {
             _art = State(initialValue: current)
         } else {
@@ -38,11 +42,15 @@ struct EditPawnView: View {
             if hasOwnImage {
                 CustomPawnPreview(image: image, name: name, size: size.pawnSize, art: $art)
                     .frame(width: 200, height: 300)
+            } else if largestFigure != nil {
+                PawnThumbnail(pawn: pawn.showingFigure(at: figureScale), pixelHeight: 600)
+                    .frame(width: 200, height: 300)
             }
             Form {
                 nameField
                 if pawn.isCustomCreature { creatureSizeFields }
                 if ownSize != nil { printedSizeField }
+                if let largestFigure { FigureSizeSlider(scale: $figureScale, largest: largestFigure) }
                 keywordsField
                 if hasOwnImage { placementFields }
             }
@@ -50,6 +58,10 @@ struct EditPawnView: View {
         }
         .padding()
         .onAppear(perform: start)
+        .task {
+            guard library.ownSize(ofPrintedPawn: pawn.id) != nil else { return }
+            largestFigure = await library.backgroundRenderer?.largestFigureScale(of: pawn)
+        }
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             ToolbarItem(placement: .confirmationAction) { Button("Save", action: save) }
@@ -123,6 +135,7 @@ struct EditPawnView: View {
         if name != pawn.name { edit.name = name }
         if pawn.isCustomCreature, size != startingSize { edit.size = size }
         if printedSize != pawn.size { edit.printedSize = printedSize }
+        if figureScale != pawn.figureScale { edit.figureScale = figureScale }
         let tags = PawnTags.parsed(keywords)
         if tags != pawn.tags { edit.tags = tags }
         if hasOwnImage { edit.art = art }

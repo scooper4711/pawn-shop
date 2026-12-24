@@ -24,6 +24,8 @@ struct CustomPawnPayload: Codable, Equatable {
     var size: PawnSize?
     /// A custom pawn's picture size on the slider (`PawnSettings.scale`); absent while it was never used.
     var scale: Double?
+    /// How large a pawn cut from a PDF shows its figure (`PawnSettings.figureScale`); absent for as printed.
+    var figureScale: Double?
     /// The user's last change, in seconds since the reference date; 0 for a pawn made before changes were timed.
     var modified: Double
 
@@ -39,6 +41,7 @@ struct CustomPawnPayload: Codable, Equatable {
         tagsCorrected = settings.tagsCorrected
         size = settings.size
         scale = settings.scale
+        figureScale = settings.figureScale
         self.modified = modified
     }
 
@@ -58,8 +61,8 @@ struct CustomPawnPayload: Codable, Equatable {
     /// The settings the payload describes.
     var settings: PawnSettings {
         PawnSettings(focus: CGPoint(x: focusX, y: focusY), showsName: showsName, scaling: scaling, tags: tags,
-                           tagModel: tagModel, tagsCorrected: tagsCorrected, size: size,
-                     scale: scale)
+                     tagModel: tagModel, tagsCorrected: tagsCorrected, size: size, scale: scale,
+                     figureScale: figureScale)
     }
 
     /// The SHA-256 of a payload's bytes, in hexadecimal.

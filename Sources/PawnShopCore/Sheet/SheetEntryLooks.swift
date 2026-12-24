@@ -58,6 +58,12 @@ public extension SheetEntry {
 }
 
 extension Pawn {
+    /// Takes the pawn's and its figure's size chosen in Edit Pawn (R2.5b, R2.5c).
+    mutating func takeSizes(from settings: PawnSettings) {
+        if let size = settings.size { resize(to: size) }
+        if let scale = settings.figureScale { figureScale = FigureSize.limited(scale) }
+    }
+
     /// Prints the pawn at `size`: in the library (R2.5b) or on one sheet over that (R12.6a). A face cut from a
     /// PDF is drawn at its outline on the page, so it is scaled by the new outline over the one it prints at now;
     /// other art is drawn at its size's outline.

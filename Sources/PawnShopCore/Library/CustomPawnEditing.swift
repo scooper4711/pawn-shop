@@ -11,16 +11,19 @@ public struct PawnEdit: Equatable, Sendable {
     public var size: CreatureSize?
     /// The size a pawn read from a PDF prints at (R2.5b); its own size takes a chosen one away.
     public var printedSize: PawnSize?
+    /// How large a pawn cut from a PDF shows its figure (R2.5c, `FigureSize`); as printed takes the setting away.
+    public var figureScale: Double?
     /// The user's keywords, which tagging then keeps.
     public var tags: [String]?
     /// How the user's image sits on the pawn; ignored for art chosen from the library.
     public var art: CustomArt?
 
-    public init(name: String? = nil, size: CreatureSize? = nil, printedSize: PawnSize? = nil, tags: [String]? = nil,
-                art: CustomArt? = nil) {
+    public init(name: String? = nil, size: CreatureSize? = nil, printedSize: PawnSize? = nil,
+                figureScale: Double? = nil, tags: [String]? = nil, art: CustomArt? = nil) {
         self.name = name
         self.size = size
         self.printedSize = printedSize
+        self.figureScale = figureScale
         self.tags = tags
         self.art = art
     }
@@ -55,7 +58,7 @@ public extension PawnLibrary {
     /// PDF pawn's size is Pawn Shop's own. A blank name is ignored.
     func edit(_ id: UUID, _ edit: PawnEdit) throws {
         guard var pawn = pawn(id: id) else { return }
-        var sizeChanged = false
+        var settingsChanged = false
         if keepsOwnSettings(id) {
             if let size = edit.size, creatures[id] != nil, size != creatures[id]?.size {
                 try shared.setCustomCreatureSize(size, id: id)
@@ -66,25 +69,28 @@ public extension PawnLibrary {
                                              scale: art.scale))
             }
         } else if let entry = entries[id] {
-            sizeChanged = edit.printedSize.map { keepPrintedSize($0, of: entry.id, printed: entry.size) } ?? false
+            settingsChanged = keepSizes(edit, of: entry.id, printed: entry.size)
         } else {
             return
         }
-        // The size is saved first, so a failing note can't leave it changed in memory only.
-        if sizeChanged { try saveOwn() }
+        // The sizes are saved first, so a failing note can't leave them changed in memory only.
+        if settingsChanged { try saveOwn() }
         pawn.take(name: edit.name, tags: edit.tags)
         try update(pawn)
     }
 }
 
 extension PawnLibrary {
-    /// Keeps the size a PDF pawn prints at, without saving, and notes the change for syncing (R10.2). Its own size
-    /// takes the setting away, and settings with nothing left go. True when anything changed.
-    func keepPrintedSize(_ size: PawnSize, of id: UUID, printed: PawnSize) -> Bool {
+    /// Keeps the sizes of a PDF pawn and its figure, without saving, and notes the change for syncing (R10.2). The
+    /// size as printed takes a setting away, and settings with nothing left go. True when anything changed.
+    func keepSizes(_ edit: PawnEdit, of id: UUID, printed: PawnSize) -> Bool {
         let key = id.uuidString
         let current = own.pawnSettings[key] ?? PawnSettings()
         var settings = current
-        settings.size = size == printed ? nil : size
+        if let size = edit.printedSize { settings.size = size == printed ? nil : size }
+        if let scale = edit.figureScale.map(FigureSize.limited) {
+            settings.figureScale = scale == FigureSize.asPrinted ? nil : scale
+        }
         guard settings != current else { return false }
         let isEmpty = settings == PawnSettings()
         own.pawnSettings[key] = isEmpty ? nil : settings

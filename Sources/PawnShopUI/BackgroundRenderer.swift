@@ -59,8 +59,17 @@ final class BackgroundRenderer: @unchecked Sendable {
 
     /// Whether the name of a pawn can be left out of its print (`PawnRenderer.canHideName(of:)`).
     func canHideName(of pawn: Pawn) async -> Bool {
+        await answer { $0.canHideName(of: pawn) }
+    }
+
+    /// How large the pawn's figure can get (`PawnRenderer.largestFigureScale(of:)`); nil when it can't be resized.
+    func largestFigureScale(of pawn: Pawn) async -> Double? {
+        await answer { $0.largestFigureScale(of: pawn) }
+    }
+
+    private func answer<Answer: Sendable>(_ question: @escaping @Sendable (PawnRenderer) -> Answer) async -> Answer {
         await withCheckedContinuation { continuation in
-            queue.async { continuation.resume(returning: self.readyRenderer().canHideName(of: pawn)) }
+            queue.async { continuation.resume(returning: question(self.readyRenderer())) }
         }
     }
 
@@ -163,6 +172,7 @@ final class BackgroundRenderer: @unchecked Sendable {
         looks.combine(pawn.size)
         looks.combine(pawn.art)
         looks.combine(pawn.sheetPrintsName)
+        looks.combine(pawn.figureScale)
         looks.combine(pawn.pictureFiles.allSatisfy { name in
             FileManager.default.fileExists(atPath: folders.pictures.appendingPathComponent(name).path)
         })
