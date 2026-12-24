@@ -159,15 +159,21 @@ is a view over it, so the app above it changes little.
   page against 14 upright. A strip that fits only the other way is turned. Gargantuan custom pawns are
   288×360 so their 10" strip fits on Letter.
 - `PawnRenderer` (keeps opened PDFs and images) draws a face: the source PDF page clipped to the face rect
-  and turned upright (vector text and full-resolution art kept), or a custom image covering the outline around
+  and turned upright, or a custom image covering the outline around
   its focus point, mirrored for the back, with the name in a band at the foot, or a token's picture cut round
   as large as fits above the name band, on white (the front mirrored for the back when it has no back
   picture), or a card's creature (`PawnRenderer+Cards`) as large as fits above the name band, centered and
-  standing on it, drawn from its image in the kept PDF through the page's transform and clipped to its bounds,
-  so a printed sheet embeds the full-resolution picture. `NameLayout` fits the name: one line at full size
+  standing on it, drawn from its image in the kept PDF through the page's transform and clipped to its bounds.
+  `NameLayout` fits the name: one line at full size
   (60% of a 13% band) if it fits 92% of the width, else two lines at that size (the band grows), and only then
   smaller type, down to 3 pt. It draws strips with a hairline
   gray cut outline and a dashed fold line, a gray placeholder for a missing pawn, and face thumbnails.
+- `FlatArt` keeps what doesn't show out of the PDF (R5.5). A PDF keeps what a clip hides, so while
+  `SheetExporter.pdfData()` runs, the renderer draws each face's art into an sRGB bitmap of the face's own size at
+  600 pixels per inch and puts that in as a JPEG; names are drawn over it as text. An item's art, faint behind its
+  card's text, is 300 pixels per inch and keeps its transparency. Each picture is made once per PDF, and its
+  bitmap is let go before the next. Cutting the hidden parts out of the page's own drawing would keep vectors, but
+  anything it missed would stay in the file.
 - `PawnLibrary.labeled(_:)` points each pawn entry the library finds at the pawn's own ID, not an alias, and
   labels it; `SheetWindow` applies it whenever the entries change, and when the sheet opens, writing only when
   something changed so an up-to-date sheet isn't marked as edited. A missing pawn's placeholder and inspector row

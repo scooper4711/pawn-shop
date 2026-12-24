@@ -67,7 +67,11 @@ extension PawnRenderer {
         painter.count = pages.count
         painter.artOpacity = itemArtOpacity
         painter.paint { area in
-            drawItemArt(card.artwork, in: area, context: context)
+            guard let artwork = card.artwork else { return }
+            guard let flatArt = self.flatArt else { return self.drawItemArt(artwork, in: area, context: context) }
+            flatArt.drawItemArt(artwork, in: area, context: context) { bitmap in
+                self.drawItemArt(artwork, in: area, context: bitmap)
+            }
         }
         context.restoreGState()
     }
@@ -84,10 +88,10 @@ extension PawnRenderer {
     }
 
     /// The item's picture as large as fits `area`, centered; nothing when it has none or its deck is gone.
-    func drawItemArt(_ artwork: ItemArtwork?, in area: CGRect, context: CGContext) {
-        switch artwork?.picture {
+    func drawItemArt(_ artwork: ItemArtwork, in area: CGRect, context: CGContext) {
+        switch artwork.picture {
         case .figure(let face, _):
-            guard let artwork, let figure = figures.figure(of: artwork) else { return }
+            guard let figure = figures.figure(of: artwork) else { return }
             let placed = Self.artRect(for: face.uprightSize, in: area, focus: CGPoint(x: 0.5, y: 0.5), scaling: .fit)
             figure.draw(in: placed, rotation: face.rotation, context: context)
         case .drawn(let file):
@@ -95,8 +99,6 @@ extension PawnRenderer {
             context.interpolationQuality = .high
             context.draw(image, in: Self.artRect(for: CGSize(width: image.width, height: image.height), in: area,
                                                  focus: CGPoint(x: 0.5, y: 0.5), scaling: .fit))
-        case nil:
-            break
         }
     }
 

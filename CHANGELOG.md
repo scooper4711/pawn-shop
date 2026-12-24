@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A new sheet starts on A4 or US Letter, whichever your region uses. On the Mac, the paper you last chose in Page Setup still comes first
 
 ### Fixed
+- An exported PDF holds only what its pages show, nothing else of the page or photo a pawn came from. The files are smaller too
 - Items and Spells say how many results the filters hide, with a button to clear the filters
 - VoiceOver names the filter button, and says whether a filter is on
 - A custom image from another device arrives even when the app was closed just as its change came in. Before, it never came
