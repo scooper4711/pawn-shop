@@ -218,7 +218,10 @@ is cut out and folded at the heads, giving a two-ply pawn.
 - R5.1 File ▸ Export PDF… writes the pages at 100% scale.
 - R5.2 File ▸ Print… prints the same pages without scaling.
 - R5.3 Export and Print can override the sheet's cut style for that run.
-- R5.4 Pawns from PDFs keep their vector labels and full-resolution art.
+- R5.4 Pawns print with their art and the words printed on it at 600 pixels per inch; the names Pawn Shop prints
+  stay text.
+- R5.5 An exported or printed sheet holds only what its pages show: nothing else from a pawn's source page, no part
+  of a picture outside the pawn, and none of a picture's own details.
 
 ## R6 The app
 - R6.1 macOS 15 or later.

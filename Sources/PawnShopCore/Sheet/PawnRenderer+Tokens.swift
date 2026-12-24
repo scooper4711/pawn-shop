@@ -10,7 +10,6 @@ extension PawnRenderer {
         context.fill(rect)
         drawTokenPicture(art, side: side, in: Self.tokenCircle(in: Self.areaAboveName(pawn.name, in: rect)),
                          context: context)
-        if pawn.sheetPrintsName ?? true { drawNameBand(pawn.name, in: rect, context: context) }
     }
 
     /// The token's picture cut round in `square`; the back is the front mirrored when the token has no back
