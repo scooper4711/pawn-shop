@@ -28,7 +28,8 @@ library and prints the same sheets as the Mac app.
 
 ## R3 Printing
 - R3.1 The iPad has no Page Setup. The inspector's Paper menu lists US Letter, US Legal, A4, A3 and Tabloid,
-  each with a ¼ in margin; the sheet keeps its paper as on the Mac.
+  each with a ¼ in margin; the sheet keeps its paper as on the Mac. A new sheet starts on US Letter or A4, by the
+  device's region (#155).
 - R3.2 Print shows the system print panel and prints every page at 100%: pages are never scaled to the printer's
   printable area, and the printer is asked for the sheet's paper.
 - R3.3 Export saves the sheet as a PDF through the system file browser.

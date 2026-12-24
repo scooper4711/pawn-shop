@@ -31,7 +31,7 @@ public struct SheetPaperDefault {
         store = PageSetupStore(defaults: defaults)
     }
 
-    /// Nil until a page setup has been confirmed; new sheets then start on US Letter.
+    /// Nil until a page setup has been confirmed; new sheets then start on the region's usual paper.
     public var startingPaper: PaperSetup? {
         store.savedSetup.flatMap(PaperSetup.init(pageSetup:))
     }
