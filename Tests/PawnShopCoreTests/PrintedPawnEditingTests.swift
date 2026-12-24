@@ -121,4 +121,71 @@ import ArtExtractionTestSupport
                                                              systemFields: Data("fields 2".utf8)))]))
         #expect(pad.pawn(id: id)?.size == .medium)
     }
+
+    // MARK: The figure's size (R2.5c)
+
+    @Test func aFigureSizeStaysBetweenLaunchesAndLeavesThePawnsSizeAlone() throws {
+        let library = try device("Mac")
+        let id = try goblinID(in: library)
+        try library.edit(id, PawnEdit(figureScale: 0.7))
+        try library.edit(id, PawnEdit(printedSize: .large))
+        let pawn = try #require(try PawnLibrary(folder: folder.appendingPathComponent("Mac")).pawn(id: id))
+        #expect(pawn.figureScale == 0.7 && pawn.size == .large)
+        try library.edit(id, PawnEdit(printedSize: .medium))
+        try library.edit(id, PawnEdit(figureScale: FigureSize.asPrinted))
+        #expect(library.pawn(id: id)?.figureScale == FigureSize.asPrinted)
+        #expect(library.own.pawnSettings[id.uuidString] == nil)
+    }
+
+    @Test(arguments: [(0.2, 0.5), (0.504, 0.5), (0.996, 1.0), (1.304, 1.3), (30, 4), (.nan, 1.0), (.infinity, 1.0)])
+    func aFigureSizeStaysWithinWhatIsKept(scale: Double, limited: Double) {
+        #expect(FigureSize.limited(scale) == limited)
+    }
+
+    @Test func aFigureSizeReachesTheOtherDevice() throws {
+        let mac = try device("Mac"), pad = try device("Pad")
+        let id = try goblinID(in: mac)
+        try mac.edit(id, PawnEdit(figureScale: 0.6))
+        let outgoing = try #require(mac.outgoingCustomPawn(id))
+        #expect(try pad.applyRemote([.saved(RemoteCustomPawn(id: id, payload: outgoing.payload,
+                                                             systemFields: Data("fields 1".utf8)))]))
+        #expect(pad.pawn(id: id)?.figureScale == 0.6)
+        #expect(pad.customPawnCandidates().isEmpty, "nothing to send back")
+    }
+
+    /// A pawn whose figure is as printed is saved and sent as before, so its record isn't sent again.
+    @Test func withoutAFigureSizeNothingIsWritten() throws {
+        var settings = PawnSettings()
+        settings.size = .large
+        let payload = CustomPawnPayload(id: UUID(), settings: settings, modified: 0)
+        for data in [try JSONEncoder().encode(settings), try payload.encoded()] {
+            #expect(String(bytes: data, encoding: .utf8)?.contains("figureScale") == false)
+        }
+        #expect(CustomPawnPayload(data: try payload.encoded())?.settings.figureScale == nil)
+    }
+
+    /// The library file as 2.2.0 writes it, without the fields 2.3 added.
+    @Test func aLibraryFrom220OpensAndSavesAgain() throws {
+        let library = try device("Mac")
+        let id = try goblinID(in: library)
+        let file = folder.appendingPathComponent("Mac").appendingPathComponent(OwnLibrary.fileName)
+        var json = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+        json["pawnSettings"] = [id.uuidString: ["focus": [0.5, 0.5], "showsName": true, "scaling": "fill",
+                                                "tags": [String](), "tagModel": "", "tagsCorrected": false]]
+        try JSONSerialization.data(withJSONObject: json).write(to: file)
+        let reopened = try PawnLibrary(folder: folder.appendingPathComponent("Mac"))
+        #expect(reopened.pawn(id: id)?.figureScale == FigureSize.asPrinted)
+        try reopened.edit(id, PawnEdit(figureScale: 0.8))
+        #expect(try PawnLibrary(folder: folder.appendingPathComponent("Mac")).pawn(id: id)?.figureScale == 0.8)
+    }
+
+    /// The size of a creature's own picture says nothing about a figure from a PDF.
+    @Test func aCustomPicturesSizeIsNotTheFigures() {
+        var settings = PawnSettings()
+        settings.scale = 0.6
+        let face = PawnFace(pageIndex: 0, rect: CGRect(x: 0, y: 0, width: 81, height: 138), rotation: 0)
+        var pawn = Pawn(name: "Hero", size: .medium, art: .pdf(sourceID: "box", front: face, back: face))
+        pawn.takeSizes(from: settings)
+        #expect(pawn.figureScale == FigureSize.asPrinted)
+    }
 }

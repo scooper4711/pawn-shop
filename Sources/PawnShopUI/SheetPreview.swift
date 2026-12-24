@@ -102,7 +102,9 @@ struct PageView: View {
     private var renderKey: String {
         // An entry's own name and printed name move no strip, so they are in the key beside its content (#131).
         let contents = Dictionary(uniqueKeysWithValues: sheet.entries.map { entry in
-            (entry.id, "\(entry.content)\(entry.looksKey)")
+            // The library's pawn can get another name, figure or picture while the sheet is open.
+            let looks = entry.pawnID.flatMap(library.pawn(id:)).map { "\($0.looks)" } ?? ""
+            return (entry.id, "\(entry.content)\(entry.looksKey)\(looks)")
         })
         let strips = page.map { "\(contents[$0.entryID].map { "\($0)" } ?? "-")#\($0.card)@\($0.rect)\($0.sideways)" }
         return strips.joined(separator: ";") + "|\(sheet.settings)|\(library.pawns.count)|\(library.itemArt.count)"

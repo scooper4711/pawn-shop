@@ -18,6 +18,9 @@ struct PawnSettings: Codable, Equatable {
     var size: PawnSize?
     /// A custom pawn's picture size on the slider (`CustomArt.scale`); nil while the slider was never used.
     var scale: Double?
+    /// How large a pawn cut from a PDF shows its figure (`FigureSize`); nil for as large as printed. Apart from
+    /// `scale`, so a creature whose own picture is replaced by art from a PDF doesn't take that picture's size over.
+    var figureScale: Double?
 
     /// The settings with what `pawn` says: its tags, and its art's placement when it is drawn from the user's
     /// image. Art chosen from the library has no placement, so the one here stays.

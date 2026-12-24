@@ -175,9 +175,19 @@ is cut out and folded at the heads, giving a two-ply pawn.
   Edit Pawn gives it, a face cut from a PDF scaled by the outlines' ratio, on every sheet it is added to from then
   on, on every device (R10.2). Its size as printed stays the default: choosing it again takes the setting away.
   The size is Pawn Shop's own, kept by the pawn's ID in its own library; versions before 2.3 ignore it, and save
-  it away when they save the library on the same device. When the art gets another ID (a pawn
+  it away when they save the library on the same device, which then takes it away on the user's other devices too. When the art gets another ID (a pawn
   box with a card's creature is imported, or a newer reader reads its PDF again), the size goes along; when both
   IDs have a size, the one chosen later stays (#134).
+- R2.5c Edit Pawn also sizes the figure of a pawn cut from a PDF, with a slider: as large as Paizo printed it in
+  the middle, half of that at the left, and at the right as large as it gets before it reaches the pawn's edge.
+  A figure Paizo printed to the edge can only get smaller, and its size as printed is then at the right. The
+  figure keeps its feet where they are, under the name, and the pawn's outline, name and copyright line don't
+  change. The size is kept, synced and carried along as the pawn's size is (R2.5b), under a field of its own; as
+  printed takes it away. The limits are applied when it is drawn, so a number outside them does no harm, and
+  each face ends at its own edge. It has no effect on a face without a figure of its own, and none where the
+  pawn is drawn from its saved picture because the device lacks the PDF. A sheet doesn't hold it: someone else
+  who opens the sheet sees the figure as their own library has it, while the sheet's saved pictures show it as
+  it was saved.
 - R3.6a Edit Pawn… (the pawn's context menu and its large preview) changes a custom pawn after adding it,
   without making it again: its name and size, which are its creature's in every app, and how its image sits:
   scaling, placement and whether the name is printed. The image itself stays: another picture is another pawn.

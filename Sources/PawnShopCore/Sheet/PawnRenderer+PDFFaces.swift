@@ -4,8 +4,9 @@ import Foundation
 import PDFKit
 
 /// Drawing pawns cut from a PDF (R5.6): the face's figure alone, on white, exactly where and as large as Paizo printed
-/// it, with the app's own name over its foot, as Paizo's label is, when the pawn prints one. Paizo's copyright line
-/// stays when the face had one (Stephen, 2026-12-18). A face without a figure of its own is drawn as printed.
+/// it, or at the size the user chose (R2.5c). The app's own name goes over its foot, as Paizo's label does, when
+/// the pawn prints one. Paizo's copyright line stays when the face had one (Stephen, 2026-12-18). A face without a
+/// figure of its own is drawn as printed.
 extension PawnRenderer {
     /// How tall the copyright line at the foot is, as a fraction of the face.
     static let copyrightFraction: CGFloat = 0.035
@@ -14,6 +15,19 @@ extension PawnRenderer {
     public func canHideName(of pawn: Pawn) -> Bool {
         guard case .pdf = pawn.art else { return true }
         return figure(of: pawn, side: .front) != nil || figure(of: pawn, side: .back) != nil
+    }
+
+    /// The size at which the figure of a pawn cut from a PDF reaches the pawn's edge (R2.5c), on the face where that is
+    /// later, or the largest size that is kept if that is less. Nil when it has no figure to resize; other art is drawn
+    /// as large as it fits.
+    public func largestFigureScale(of pawn: Pawn) -> Double? {
+        guard case .pdf(_, let front, let back) = pawn.art else { return nil }
+        return [(PawnSide.front, front), (.back, back)].compactMap { side, face in
+            figure(of: pawn, side: side).map { figure in
+                let outline = CGRect(origin: .zero, size: face.uprightSize)
+                return figure.bounds.applying(face.transform(into: outline)).largestScale(within: outline)
+            }
+        }.max().map { min($0, FigureSize.largestKept) }
     }
 
     /// The figure on one face of a pawn from a PDF; nil when the face has none or its PDF is missing.
@@ -32,7 +46,14 @@ extension PawnRenderer {
         }
         context.setFillColor(gray: 1, alpha: 1)
         context.fill(rect)
-        context.concatenate(face.transform(into: rect))
+        let place = face.transform(into: rect)
+        // At another size the figure keeps its feet where they are, and stays on the pawn.
+        let printed = figure.bounds.applying(place)
+        let scale = CGFloat(min(pawn.figureScale, printed.largestScale(within: rect)))
+        context.translateBy(x: printed.midX, y: printed.minY)
+        context.scaleBy(x: scale, y: scale)
+        context.translateBy(x: -printed.midX, y: -printed.minY)
+        context.concatenate(place)
         figure.draw(in: figure.bounds, context: context)
     }
 
@@ -96,5 +117,16 @@ extension PawnRenderer {
         else { return nil }
         // From the © on: PDFKit joins what shares a baseline, such as a name or badge printed beside it.
         return lines.compactMap(\.string).lazy.compactMap(CopyrightLine.reading).first
+    }
+}
+
+private extension CGRect {
+    /// How much larger the rectangle can get before it leaves `outline`, growing up and to both sides from the middle
+    /// of its foot; 1 when it reaches the edge already.
+    func largestScale(within outline: CGRect) -> Double {
+        guard width > 0, height > 0 else { return FigureSize.asPrinted }
+        let sideways = 2 * min(midX - outline.minX, outline.maxX - midX) / width
+        let upward = (outline.maxY - minY) / height
+        return max(FigureSize.asPrinted, Double(min(sideways, upward)))
     }
 }

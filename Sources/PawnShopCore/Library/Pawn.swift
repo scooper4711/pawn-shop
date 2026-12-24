@@ -212,6 +212,9 @@ public struct Pawn: Codable, Identifiable, Hashable, Sendable {
     /// How much larger a sheet prints the pawn's PDF face than the PDF does, for a size of the sheet's own
     /// (`SheetEntry.applied(to:)`). Not saved with the pawn.
     public internal(set) var printScale: CGFloat = 1
+    /// How large the figure of a pawn cut from a PDF shows (`FigureSize`), from Pawn Shop's settings. Not saved with
+    /// the pawn.
+    public internal(set) var figureScale = FigureSize.asPrinted
     /// Whether a sheet prints the name (`SheetEntry.applied(to:)`) of art that isn't the user's own; nil prints it
     /// too, except on a PDF face while the pawn needs a name. On a PDF face that has no figure, true adds a name to
     /// the face as printed. Not saved with the pawn.
@@ -260,6 +263,13 @@ public struct Pawn: Codable, Identifiable, Hashable, Sendable {
 }
 
 extension Pawn {
+    /// The pawn with its figure at another size, to preview it.
+    public func showingFigure(at scale: Double) -> Pawn {
+        var pawn = self
+        pawn.figureScale = FigureSize.limited(scale)
+        return pawn
+    }
+
     /// The files in the library's pictures folder the pawn is drawn from: a token's pictures, or the art's saved
     /// picture. None for a pawn drawn from a PDF or from the user's own image.
     public var pictureFiles: [String] {

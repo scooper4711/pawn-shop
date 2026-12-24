@@ -114,8 +114,65 @@ import Testing
         #expect(try shareThatDiffers(from: pawn) < 0.01)
     }
 
+    /// Measured against the same pawn as printed (R2.5c). The made art leaves room to grow.
+    @Test(arguments: [1.0, 0.5, 0.1, 1.15, 9.0])
+    func aFigureOfAnotherSizeKeepsItsFeetInPlaceAndStaysOnThePawn(scale: Double) throws {
+        let pawn = try madePawn(lines: [])
+        let largest = try #require(PawnRenderer(library: library).largestFigureScale(of: pawn))
+        #expect(largest > 1.15)
+        let share = min(max(scale, FigureSize.smallest), largest)
+        let printed = try figureRows(of: pawn), sized = try figureRows(of: pawn.showingFigure(at: scale))
+        #expect(printed.count > 100, "The figure shows")
+        #expect(abs(sized.upperBound - printed.upperBound) <= 2, "Its feet stay: \(sized), printed \(printed)")
+        #expect(abs(Double(sized.count) - Double(printed.count) * share) <= 4, "\(sized), printed \(printed)")
+    }
+
+    @Test func aFigureThatReachesTheEdgeCanOnlyGetSmaller() throws {
+        let pawn = try madePawn(lines: [], art: CGRect(x: -100, y: -110, width: 400, height: 520))
+        #expect(PawnRenderer(library: library).largestFigureScale(of: pawn) == FigureSize.asPrinted)
+        #expect(try pixels(of: pawn.showingFigure(at: 2), printsName: false) == pixels(of: pawn, printsName: false))
+    }
+
+    /// It could grow more than four times, but no more than that is kept, so the slider has to end there.
+    @Test func theSliderOfASmallFigureEndsAtTheLargestSizeThatIsKept() throws {
+        let pawn = try madePawn(lines: [], art: CGRect(x: 80, y: 20, width: 40, height: 40))
+        let largest = try #require(PawnRenderer(library: library).largestFigureScale(of: pawn))
+        #expect(largest == FigureSize.largestKept)
+        let atTheRight = FigureSize.scale(at: 1, largest: largest)
+        #expect(FigureSize.position(of: atTheRight, largest: largest) == 1)
+    }
+
+    @Test func onlyAFigureCutFromAPDFCanBeResized() throws {
+        let hero = Pawn(name: "Hero", size: .medium, art: .custom(CustomArt(imageFile: "hero.png")))
+        #expect(PawnRenderer(library: library).largestFigureScale(of: hero) == nil)
+        let faceAlone = try madePawn(lines: ["OGRE"], hasArt: false)
+        #expect(PawnRenderer(library: library).largestFigureScale(of: faceAlone) == nil)
+    }
+
+    @Test(arguments: [1.0, 1.6])
+    func theSliderHasTheSizeAsPrintedInTheMiddleWhenThereIsRoom(largest: Double) {
+        #expect(FigureSize.position(of: 1, largest: largest) == (largest > 1 ? 0.5 : 1))
+        #expect(FigureSize.position(of: 0.5, largest: largest) == 0)
+        #expect(FigureSize.position(of: 4, largest: largest) == 1)
+        for scale in stride(from: 0.5, through: largest, by: 0.05).map(FigureSize.limited) {
+            let position = FigureSize.position(of: scale, largest: largest)
+            #expect(FigureSize.scale(at: position, largest: largest) == scale)
+        }
+    }
+
     @Test func aLineWithoutACopyrightSignOrAfterItIsNone() {
         #expect(CopyrightLine.reading("OGRE") == nil && CopyrightLine.reading("OGRE ©") == nil)
+    }
+
+    /// The rows that show the figure, counted from the top, on a pawn whose name is hidden.
+    private func figureRows(of pawn: Pawn) throws -> Range<Int> {
+        let pixels = try pixels(of: pawn, printsName: false)
+        let rowBytes = pixels.count / 300
+        let rows = (0..<300).filter { row in
+            stride(from: row * rowBytes, to: (row + 1) * rowBytes, by: 4)
+                .contains { min(pixels[$0], pixels[$0 + 1], pixels[$0 + 2]) < 200 }
+        }
+        return try #require(rows.first)..<(try #require(rows.last) + 1)
     }
 
     /// The nearly black pixels in the bottom quarter, below the made face's art.

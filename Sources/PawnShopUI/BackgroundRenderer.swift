@@ -59,8 +59,17 @@ final class BackgroundRenderer: @unchecked Sendable {
 
     /// Whether the name of a pawn can be left out of its print (`PawnRenderer.canHideName(of:)`).
     func canHideName(of pawn: Pawn) async -> Bool {
+        await answer { $0.canHideName(of: pawn) }
+    }
+
+    /// How large the pawn's figure can get (`PawnRenderer.largestFigureScale(of:)`); nil when it can't be resized.
+    func largestFigureScale(of pawn: Pawn) async -> Double? {
+        await answer { $0.largestFigureScale(of: pawn) }
+    }
+
+    private func answer<Answer: Sendable>(_ question: @escaping @Sendable (PawnRenderer) -> Answer) async -> Answer {
         await withCheckedContinuation { continuation in
-            queue.async { continuation.resume(returning: self.readyRenderer().canHideName(of: pawn)) }
+            queue.async { continuation.resume(returning: question(self.readyRenderer())) }
         }
     }
 
@@ -159,10 +168,7 @@ final class BackgroundRenderer: @unchecked Sendable {
     /// and whether the pictures it is drawn from are on the device yet, R10.4), not with tags.
     private func key(_ pawn: Pawn, _ side: PawnSide, _ height: Int) -> NSString {
         var looks = Hasher()
-        looks.combine(pawn.name)
-        looks.combine(pawn.size)
-        looks.combine(pawn.art)
-        looks.combine(pawn.sheetPrintsName)
+        looks.combine(pawn.looks)
         looks.combine(pawn.pictureFiles.allSatisfy { name in
             FileManager.default.fileExists(atPath: folders.pictures.appendingPathComponent(name).path)
         })
@@ -178,4 +184,18 @@ private final class RenderRequest: @unchecked Sendable {
     var isCancelled: Bool { lock.withLock { cancelled } }
 
     func cancel() { lock.withLock { cancelled = true } }
+}
+
+extension Pawn {
+    /// Changes with what the pawn's faces show, and not with its tags.
+    var looks: Int {
+        var looks = Hasher()
+        looks.combine(name)
+        looks.combine(size)
+        looks.combine(art)
+        looks.combine(needsName)
+        looks.combine(sheetPrintsName)
+        looks.combine(figureScale)
+        return looks.finalize()
+    }
 }
