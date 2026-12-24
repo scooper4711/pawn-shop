@@ -114,7 +114,7 @@ struct SheetEntryRow: View {
                 PawnThumbnail(pawn: pawn).frame(width: 28, height: 40)
             }
             VStack(alignment: .leading) {
-                Text(pawn?.name ?? entry.missingDescription).lineLimit(1)
+                Text(pawn?.name ?? entry.missingDescription).lineLimit(2)
                 Text(pawn?.size.displayName ?? "").font(.caption).foregroundStyle(.secondary)
             }
         case .item(let itemID):
@@ -123,7 +123,7 @@ struct SheetEntryRow: View {
                 ItemCardThumbnail(card: library.card(for: item)).frame(width: 28, height: 40)
             }
             VStack(alignment: .leading) {
-                Text(item?.name ?? "Missing item").lineLimit(1)
+                Text(item?.name ?? "Missing item").lineLimit(2)
                 Text(item.map(caption) ?? "").font(.caption).foregroundStyle(.secondary)
             }
         }
