@@ -35,6 +35,10 @@ final class FormUITests: XCTestCase {
         XCTAssertTrue(model.waitForExistence(timeout: 5), app.debugDescription)
         model.tap()
         model.typeText(typed)
+        // `typeText` can return before its keys arrive.
+        let hasArrived = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value CONTAINS %@", typed), object: model)
+        XCTAssertEqual(XCTWaiter().wait(for: [hasArrived], timeout: 10), .completed, app.debugDescription)
         app.navigationBars["Tagging"].buttons.firstMatch.tap()
         app.buttons["Tagging"].firstMatch.tap()
         XCTAssertTrue(model.waitForExistence(timeout: 5), app.debugDescription)
