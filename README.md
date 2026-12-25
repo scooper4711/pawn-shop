@@ -109,19 +109,12 @@ macOS 15 or later, or iPadOS (or iOS) 18 or later. You need the pawn PDFs themse
 download them from your account, or let [Scrollkeeper](https://github.com/scooper4711/scrollkeeper), a
 library manager for your Paizo purchases, download them.
 
-## Installing a release
+## Installing
 
-Download the disk image from the [releases page](https://github.com/scooper4711/pawn-shop/releases), open
-it and drag Pawn Shop to Applications.
+Get Pawn Shop from the [App Store](https://apps.apple.com/app/id6832745700), for the Mac, the iPad and the iPhone.
+Updates come from there too.
 
-Releases are signed with the Developer ID and notarized by Apple, so macOS opens them like any other app. Older
-releases aren't, and macOS blocks them the first time:
-
-1. Open Pawn Shop once. macOS says it cannot be opened; click Done.
-2. Open System Settings › Privacy & Security and scroll down to the message about Pawn Shop.
-3. Click Open Anyway and confirm.
-
-After that it opens normally.
+The disk images on the [releases page](https://github.com/scooper4711/pawn-shop/releases) end with version 2.1.0.
 
 ## Using Pawn Shop
 
@@ -195,8 +188,8 @@ imported before and adds the pawns found anew, keeping your names and tags.
 
 The [pawn-bases](pawn-bases) folder holds 3D-printable bases sized for the pawns, from medium to
 gargantuan, ready to print as STL files labeled 1–4 or blank, with a slot test piece to find the slot width
-that grips your paper. The app links to it: Help › 3D-Printable Pawn Bases on the Mac, Settings on iPad. The
-disk image holds a copy. To make your own, open `pawn_base.scad` in [OpenSCAD](https://openscad.org) and set the
+that grips your paper. The app links to it: Help › 3D-Printable Pawn Bases on the Mac, Settings on iPad. To
+make your own, open `pawn_base.scad` in [OpenSCAD](https://openscad.org) and set the
 size, the label and how far the slot curves in its Customizer. See the folder's
 [README](pawn-bases/README.md). The slot is 6 mm deep, which a sheet's Leave room for a base setting matches
 by default, so the whole name stays in view.
