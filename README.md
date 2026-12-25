@@ -325,7 +325,8 @@ Pawn Shop is released under the [MIT license](LICENSE). It uses no third-party l
 author's own [Tabletop Kit](https://github.com/scooper4711/tabletop-kit).
 
 The item text on the cards comes from the [pf2e system for Foundry VTT](https://github.com/foundryvtt/pf2e)
-and is used under the ORC License and the Open Game License 1.0a, whose notices ship with the app
+and is used under the ORC License and the Open Game License 1.0a, whose notices ship with the app and
+name every source book
 (`Contents/Resources/Generated/Items/Licenses`). The cards' parchment, frames and panels are Rexard game dev
 assets, licensed for use in the app. The action icons are Paizo's Pathfinder-Icons font, used under the
 [Paizo Compatibility License](https://paizo.com/licenses/compatibility); it ships inside the app unaltered and is

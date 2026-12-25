@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On the iPhone, and in a narrow window on the iPad, a sheet with pawns or items on it opens on its Sheet tab. An empty one still opens on Browse
 
 ### Fixed
+- The ORC and OGL license notices in About name every source book the item and spell cards come from
 - On the iPhone, the Library button stays when a sheet saves itself. Before, it went away about 15 seconds after a change, until you opened the sheet again; it's now beside Print
 - An open sheet's page shows a pawn's new name or picture right after Edit Pawn; printing already did
 - On the iPhone, Add Custom Pawn and Edit Pawn fit the screen

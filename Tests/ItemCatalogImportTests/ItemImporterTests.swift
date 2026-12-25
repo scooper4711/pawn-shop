@@ -3,6 +3,7 @@ import Foundation
 import Testing
 @testable import ItemCatalogImport
 import PawnShopCore
+import SourceAttribution
 
 @Suite struct ItemImporterTests {
     let repository: FixtureRepository
@@ -35,8 +36,22 @@ import PawnShopCore
         #expect(catalog.items[4].id == "starfinder/LaserPistol" && catalog.items[4].game == .starfinder)
         let licenses = output.appendingPathComponent("Items/Licenses")
         #expect(try FileManager.default.contentsOfDirectory(atPath: licenses.path).sorted()
-                == ["ORC License.md", "Open Game License.md", LicenseText.preparedFileName])
-        #expect(LicenseText.prepared(in: licenses)?.map(\.title) == ["Open Game License", "ORC License"])
+                == ["ORC License.md", LicenseText.preparedFileName])
+        #expect(LicenseText.prepared(in: licenses)?.map(\.title) == ["ORC License"])
+        let notice = try String(contentsOf: licenses.appendingPathComponent("ORC License.md"), encoding: .utf8)
+        #expect(notice.contains("Pathfinder GM Core ©") && notice.contains("Pathfinder Player Core ©"))
+    }
+
+    @Test func aBookNobodyKnowsStopsTheImportAndKeepsTheEarlierFiles() throws {
+        let importer = ItemImporter(repository: repository.root, outputDirectory: output)
+        try importer.run()
+        let before = try Data(contentsOf: output.appendingPathComponent("Items/items.json"))
+        try repository.addItem(Documents.item("Rope", type: "equipment", system: [
+            "publication": ["title": "A Book Nobody Wrote"]
+        ]))
+        let error = #expect(throws: AttributionError.self) { try importer.run() }
+        #expect(error?.description.contains("A Book Nobody Wrote: not in the catalog") == true)
+        #expect(try Data(contentsOf: output.appendingPathComponent("Items/items.json")) == before)
     }
 
     @Test func importingTwiceGivesTheSameBytes() throws {
