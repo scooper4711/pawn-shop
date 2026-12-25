@@ -8,8 +8,11 @@ public struct SpellReader {
     private var text: RulesTextConverter
     private let labels: ConfigLabels
 
-    public init(localizer: Localizer, labels: ConfigLabels) {
-        text = RulesTextConverter(localizer: localizer)
+    /// The books of the entries that descriptions embed (#183), once for each description.
+    private(set) var embeddedBooks: [String] = []
+
+    public init(text: RulesTextConverter, labels: ConfigLabels) {
+        self.text = text
         self.labels = labels
     }
 
@@ -27,6 +30,7 @@ public struct SpellReader {
         spell.traditions = system[path: "traits.traditions"].strings
         spell.description = text.plainDescription(of: system, values: .level(spell.level))
         spell.stats = SpellStatRows(system: system).rows
+        embeddedBooks += text.takeEmbeddedBooks()
         spell.source = system[path: "publication.title"].string
         return spell
     }

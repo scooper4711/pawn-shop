@@ -24,6 +24,17 @@ import Testing
         #expect(error?.description.contains("1 items name no source book: 2") == true)
     }
 
+    @Test func theBookOfAnEmbeddedEntryIsNamedToo() throws {
+        let catalog = try SourceCatalog(entries: [Self.book("Book A", .orc), Self.book("Book B", .orc)])
+        let files = try SourceNotices(catalog: catalog).files(for: [Self.item("1", "Book A")], embedding: ["Book B"])
+        #expect(files.first?.text.contains("Book A ©") == true)
+        #expect(files.first?.text.contains("Book B ©") == true)
+        let error = #expect(throws: SourceNoticesError.self) {
+            try SourceNotices(catalog: catalog).files(for: [Self.item("1", "Book A")], embedding: [""])
+        }
+        #expect(error?.description.contains("embeds an entry that names no source book") == true)
+    }
+
     private static func book(_ title: String, _ license: SourceLicense) -> CatalogEntry {
         var entry = CatalogEntry(title: title)
         entry.license = license

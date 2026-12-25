@@ -15,6 +15,8 @@ public struct ItemImportReport: Sendable {
     public var kinds: [ItemKind: Int] = [:]
     /// Enricher names that could not be converted, with how many descriptions used each.
     public var unparsedEnrichers: [String: Int] = [:]
+    /// Embedded entries whose text no card shows, with the reason and how often.
+    public var leftOutEmbeds: [String: Int] = [:]
 
     public var markdown: String {
         var lines = ["# Item import", "",
@@ -23,6 +25,10 @@ public struct ItemImportReport: Sendable {
         if !unparsedEnrichers.isEmpty {
             lines += ["", "## Enrichers left as written", ""]
             lines += unparsedEnrichers.sorted { $0.key < $1.key }.map { "- \($0.key): \($0.value)" }
+        }
+        if !leftOutEmbeds.isEmpty {
+            lines += ["", "## Embedded entries left out", ""]
+            lines += leftOutEmbeds.sorted { $0.key < $1.key }.map { "- \($0.key): \($0.value)" }
         }
         return lines.joined(separator: "\n") + "\n"
     }
@@ -47,17 +53,21 @@ public struct ItemImporter {
     public func run() throws -> ItemImportReport {
         let localizer = try Localizer(languageDirectory: repository.appendingPathComponent("static/lang"))
         let labels = ConfigLabels(repository: repository, localizer: localizer)
-        var reader = ItemReader(localizer: localizer, labels: labels)
-        var spellReader = SpellReader(localizer: localizer, labels: labels)
+        let text = try RulesTextConverter(localizer: localizer, embedsFrom: repository)
+        var reader = ItemReader(text: text, labels: labels)
+        var spellReader = SpellReader(text: text, labels: labels)
         let items = try readItems(with: &reader)
         let spells = try readSpells(with: &spellReader)
         var report = ItemImportReport(itemCount: items.count, spellCount: spells.count)
         report.kinds = Dictionary(grouping: items + spells, by: \.kind).mapValues(\.count)
         let unparsed = reader.unparsedEnrichers + spellReader.unparsedEnrichers
         report.unparsedEnrichers = Dictionary(unparsed.map { ($0, 1) }, uniquingKeysWith: +)
+        report.leftOutEmbeds = text.leftOutEmbeds
         let renames = RenameReader.renames(in: repository)
         report.renameCount = renames.count
-        try write(items + spells, renames: renames, report: report)
+        let notices = try SourceNotices(catalog: .bundled())
+            .files(for: items + spells, embedding: reader.embeddedBooks + spellReader.embeddedBooks)
+        try write(items + spells, renames: renames, notices: notices, report: report)
         return report
     }
 
@@ -90,8 +100,8 @@ public struct ItemImporter {
         file.pathComponents.contains { Self.skippedFolders.contains($0) }
     }
 
-    private func write(_ items: [CatalogItem], renames: [String: String], report: ItemImportReport) throws {
-        let notices = try SourceNotices(catalog: .bundled()).files(for: items)
+    private func write(_ items: [CatalogItem], renames: [String: String], notices: [NoticeFile],
+                       report: ItemImportReport) throws {
         let folder = outputDirectory.appendingPathComponent("Items", isDirectory: true)
         let licenses = folder.appendingPathComponent("Licenses", isDirectory: true)
         try? FileManager.default.removeItem(at: folder)

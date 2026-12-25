@@ -187,6 +187,7 @@ is a view over it, so the app above it changes little.
   card pieces (`CardArtPieces.manifest`) to `Generated/CardArt`, the action icon font is copied to
   `Generated/Fonts`, and the `ItemImport` executable writes
   `Generated/Items/items.json`, an import report and the ORC and OGL licenses (`Items/Licenses`).
+  A description that embeds another entry (`@Embed`) prints that entry's text, and its book is credited too (#183).
   `SourceNotices` has Tabletop Kit's `SourceAttribution` write these from the books the items really came from. The
   import stops, before it touches the earlier files, when a book isn't in the kit's catalog, when an item names no
   book, or when a credit is longer than the kit allows: a pf2e release with a new book needs a kit release first.

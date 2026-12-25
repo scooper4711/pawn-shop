@@ -42,6 +42,23 @@ import SourceAttribution
         #expect(notice.contains("Pathfinder GM Core ©") && notice.contains("Pathfinder Player Core ©"))
     }
 
+    @Test func aCardPrintsTheEntryItEmbedsAndTheNoticeNamesItsBook() throws {
+        let link = "Compendium.pf2e.equipment-srd.Item"
+        func text(_ html: String, book: String) -> [String: Any] {
+            ["description": ["value": html], "publication": ["title": book]]
+        }
+        try repository.addItem(Documents.item("Vestment", type: "equipment", system: text(
+            "<p>@Embed[\(link).Robe inline]</p><p>@Embed[\(link).Gone inline]</p>", book: "Pathfinder GM Core")))
+        try repository.addItem(Documents.item("Robe", type: "effect", system: text(
+            "<p>A fine robe.</p>", book: "Pathfinder Monster Core")))
+        let report = try ItemImporter(repository: repository.root, outputDirectory: output).run()
+        let catalog = ItemCatalog(contentsOf: output.appendingPathComponent("Items/items.json"))
+        #expect(catalog.item(id: "pathfinder/Vestment")?.description == "A fine robe.")
+        #expect(report.markdown.contains("## Embedded entries left out\n\n- \(link).Gone (not found): 1"))
+        let notice = output.appendingPathComponent("Items/Licenses/ORC License.md")
+        #expect(try String(contentsOf: notice, encoding: .utf8).contains("Pathfinder Monster Core ©"))
+    }
+
     @Test func aBookNobodyKnowsStopsTheImportAndKeepsTheEarlierFiles() throws {
         let importer = ItemImporter(repository: repository.root, outputDirectory: output)
         try importer.run()
