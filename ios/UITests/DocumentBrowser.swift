@@ -25,7 +25,7 @@ extension XCUIApplication {
         // Only the just-reset simulator's: a fresh install on an iPad opened its first sheet at once (#71).
         failure.buttons["OK"].tap()
         tapWhenShown(existing)
-        if !buttons["Pawns"].firstMatch.waitForExistence(timeout: Self.sheetOpening) { tapWhenShown(existing) }
+        if !buttons["Print"].firstMatch.waitForExistence(timeout: Self.sheetOpening) { tapWhenShown(existing) }
     }
 
     /// Taps a Recents cell once the browser draws it: "No Recents" is gone and the cell can be hit.

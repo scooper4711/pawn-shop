@@ -36,6 +36,26 @@ final class CompactLayoutUITests: XCTestCase {
         keepScreenshot("Sheet")
     }
 
+    /// Somebody who opens a saved sheet wants to see what is on it (#186). While a sheet is open, saving it leaves the
+    /// tab alone.
+    func testASavedSheetOpensOnItsSheetTab() {
+        let card = "Ablative Armor Plating (Lesser)"
+        app.buttons["Items"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts[card].waitForExistence(timeout: 10), app.debugDescription)
+        app.staticTexts[card].doubleTap()
+        Thread.sleep(forTimeInterval: 25)
+        XCTAssertTrue(app.tabBars.buttons["Browse"].isSelected, "Saving the sheet left the library")
+
+        app.terminate()
+        app.launch()
+        app.openSheetFromBrowser()
+        let sheetTab = app.tabBars.buttons["Sheet"]
+        XCTAssertTrue(sheetTab.waitForExistence(timeout: XCUIApplication.sheetOpening), app.debugDescription)
+        XCTAssertTrue(sheetTab.isSelected, "The saved sheet opened on another tab")
+        XCTAssertTrue(app.staticTexts[card].waitForExistence(timeout: 5), app.debugDescription)
+        keepScreenshot("A saved sheet, opened again")
+    }
+
     /// The button was dropped when the document saved itself, some 15 seconds after a change (#173).
     func testTheLibraryMenuOutlastsTheSheetSavingItself() {
         let card = "Ablative Armor Plating (Lesser)"
