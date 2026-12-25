@@ -46,11 +46,11 @@ final class CompactLayoutUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 25)
         XCTAssertTrue(app.tabBars.buttons["Browse"].isSelected, "Saving the sheet left the library")
 
-        app.terminate()
-        app.launch()
-        app.openSheetFromBrowser()
+        app.openSheetAgain()
         let sheetTab = app.tabBars.buttons["Sheet"]
         XCTAssertTrue(sheetTab.waitForExistence(timeout: XCUIApplication.sheetOpening), app.debugDescription)
+        // Print is off on an empty sheet, so this is the saved one.
+        XCTAssertTrue(app.buttons["Print"].firstMatch.isEnabled, "Another sheet opened, not the saved one")
         XCTAssertTrue(sheetTab.isSelected, "The saved sheet opened on another tab")
         XCTAssertTrue(app.staticTexts[card].waitForExistence(timeout: 5), app.debugDescription)
         keepScreenshot("A saved sheet, opened again")
