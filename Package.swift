@@ -48,7 +48,8 @@ let package = Package(
         .executableTarget(name: "PawnShop", dependencies: ["PawnShopUI"]),
         .target(name: "ItemCatalogImport", dependencies: [
             "PawnShopCore", .product(name: "CreatureImport", package: "tabletop-kit"),
-            .product(name: "Bestiary", package: "tabletop-kit"), .product(name: "AppNotices", package: "tabletop-kit")
+            .product(name: "Bestiary", package: "tabletop-kit"), .product(name: "AppNotices", package: "tabletop-kit"),
+            .product(name: "SourceAttribution", package: "tabletop-kit")
         ]),
         .executableTarget(name: "ItemImport", dependencies: ["ItemCatalogImport"]),
         .testTarget(name: "PawnShopCoreTests", dependencies: [
@@ -58,7 +59,8 @@ let package = Package(
             .product(name: "TablesideSync", package: "tabletop-kit")
         ]),
         .testTarget(name: "ItemCatalogImportTests", dependencies: [
-            "ItemCatalogImport", .product(name: "AppNotices", package: "tabletop-kit")
+            "ItemCatalogImport", .product(name: "AppNotices", package: "tabletop-kit"),
+            .product(name: "SourceAttribution", package: "tabletop-kit")
         ]),
         .testTarget(name: "SheetPreviewFileTests", dependencies: ["SheetPreviewFile"])
     ]
