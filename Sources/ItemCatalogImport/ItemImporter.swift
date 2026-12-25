@@ -3,6 +3,7 @@ import Bestiary
 import CreatureImport
 import Foundation
 import PawnShopCore
+import SourceAttribution
 
 /// What the item import found.
 public struct ItemImportReport: Sendable {
@@ -28,13 +29,11 @@ public struct ItemImportReport: Sendable {
 }
 
 /// Imports every Pathfinder and Starfinder item and spell from the pf2e system repository into
-/// `<output>/Items/items.json`, with an import report and the licenses the item text is used under.
+/// `<output>/Items/items.json`, with an import report and the licenses the item text is used under, which name every
+/// source book it came from. An import that fails leaves the earlier one's files alone.
 public struct ItemImporter {
     /// Folders of the equipment packs whose items no player is handed.
     static let skippedFolders: Set<String> = ["virtual-items", "bestiary-items"]
-    /// The licenses of the game text: each file in the repository's `static/licenses`, and the name the About
-    /// panel titles it by.
-    static let licenses = ["ORCLicense.md": "ORC License.md", "OpenGameLicense.md": "Open Game License.md"]
 
     public var repository: URL
     public var outputDirectory: URL
@@ -92,6 +91,7 @@ public struct ItemImporter {
     }
 
     private func write(_ items: [CatalogItem], renames: [String: String], report: ItemImportReport) throws {
+        let notices = try SourceNotices(catalog: .bundled()).files(for: items)
         let folder = outputDirectory.appendingPathComponent("Items", isDirectory: true)
         let licenses = folder.appendingPathComponent("Licenses", isDirectory: true)
         try? FileManager.default.removeItem(at: folder)
@@ -102,9 +102,8 @@ public struct ItemImporter {
         try encoder.encode(renames).write(to: folder.appendingPathComponent(ItemCatalog.renamesFile), options: .atomic)
         try report.markdown.write(to: folder.appendingPathComponent("import-report.md"), atomically: true,
                                   encoding: .utf8)
-        for (license, title) in Self.licenses.sorted(by: { $0.key < $1.key }) {
-            let source = repository.appendingPathComponent("static/licenses/\(license)")
-            try FileManager.default.copyItem(at: source, to: licenses.appendingPathComponent(title))
+        for notice in notices {
+            try Data(notice.text.utf8).write(to: licenses.appendingPathComponent(notice.name), options: .atomic)
         }
         // The About screen reads the licenses' plain texts from here, parsing no Markdown at run time.
         try LicenseText.prepare(folder: licenses)

@@ -304,7 +304,7 @@ Players forget the consumables they are given at the table; a printed card for e
 - R8.6 The item list, the Rexard art and the action icon font are built from local copies of the pf2e
   repository and the Rexard packs into `Generated/`, which is not committed, and bundled into the app; without
   it the Items list says how to build it. The item text is used under the ORC and OGL licenses, whose notices
-  ship with it.
+  ship with it and name every source book the text came from.
 - R8.7 Settings › Item Cards has "Print card backgrounds", on by default. Off, item and spell cards print on
   white with a gray frame and a plain title bar, without the Rexard parchment, panel, ribbon and frame, to save
   ink; the art behind the text (R8.5) is unaffected.

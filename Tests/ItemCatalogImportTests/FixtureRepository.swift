@@ -1,7 +1,7 @@
 import Foundation
 
 /// A pf2e system repository cut down to what the item import reads: both games' manifests, a few equipment
-/// documents, the language file, the config maps and the licenses.
+/// documents, the language file and the config maps.
 struct FixtureRepository {
     let root: URL
 
@@ -14,8 +14,6 @@ struct FixtureRepository {
                   to: "src/scripts/config/traits.ts")
         try write(#"const USAGES = { "held-in-one-hand": "PF2E.TraitHeldOneHand", worncloak:"#
                   + "\n" + #"    "PF2E.TraitWornCloak" };"#, to: "src/scripts/config/usage.ts")
-        try write("ORC", to: "static/licenses/ORCLicense.md")
-        try write("OGL", to: "static/licenses/OpenGameLicense.md")
     }
 
     /// Writes an item document into a game's equipment pack, under `folder` when given.
