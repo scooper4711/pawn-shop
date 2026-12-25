@@ -391,8 +391,7 @@ each of the user's devices.
   The app checks the format before reading the rest. A sheet in a newer format than the app knows doesn't open:
   the app says it was made by a newer Pawn Shop and to update. Keys added later are ignored and don't change the
   format's number, which rises only for a change an older app would get wrong.
-  - Format 2 lets a sheet leave its settings out, as a sheet another app made does (R13.7); the app opens formats
-    1 and 2.
+  - Format 2 lets a sheet leave its settings out, as a sheet another app made does (R13.7).
   - The app saves format 1, since a sheet it saves holds its settings: apps that only know format 1 keep opening
     it.
 - R12.6a A pawn on a sheet can have a name and size of its own there, and its own choice of printing the name
@@ -405,6 +404,17 @@ each of the user's devices.
   A sheet with such a change saves as format 3, which older versions refuse ("Update Pawn
   Shop") rather than print the library's pawn and drop the change on saving (Stephen, 2026-12-18); a sheet
   without one stays format 1, which every version opens.
+- R12.6b A sheet has one switch, Print names, for all its pawns (#172), beside the fold line and the room for a base,
+  and in the options before printing and exporting, where it counts for that print only. It is on for a new sheet and
+  for every sheet saved before.
+  - Off, no pawn prints its name, a name of the sheet's own included, except a pawn whose own switch is on in Edit on
+    This Sheet. On, each pawn goes its own way: one that needs a name, or a custom pawn set to none, still prints none.
+  - A pawn's own choice wins both ways, and the options say how many pawns have one. Choosing what the sheet does
+    takes the choice away. A pawn added later follows the switch.
+  - It can't leave out a name that is part of the picture: a face without a figure of its own prints as Paizo made
+    it, with Paizo's name even where the sheet's list has another.
+  - A sheet with the switch off saves as format 4, which older versions refuse rather than print the names and drop
+    the choice on saving. With it on, the file is the same as before the switch existed.
 - R12.7 A saved sheet says which version of the PDF reader made the library its pawns come from. A sheet from a
   newer reader than the app's may name pawns the app doesn't find; where it lacks one, the sheet's list says the
   sheet was made with a newer Pawn Shop and to update.

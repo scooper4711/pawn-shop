@@ -423,7 +423,7 @@ only says which container is its folder and makes sure the folder exists.
   JPEG per page (`SheetPreviews`, in the `SheetPreviewFile` target, which depends on nothing else so the extensions
   stay small). Older versions ignore the key; pictures that can't be read never stop a sheet opening.
 - **The format's number (R12.6).** `SheetFile` writes `formatVersion` beside the sheet's keys, and reads it first
-  with a small decoder of its own (`SheetFileHeader`): a number above `currentFormatVersion` (2) throws
+  with a small decoder of its own (`SheetFileHeader`): a number above `currentFormatVersion` (4) throws
   `SheetFileError.newerFormat` before the entries are looked at, and the document group shows its message. The
   number lives in the file, not in `PawnSheet`, so it is no part of the sheet's value, its undo steps or what is
   dragged. It was added before the app reached the App Store, because an app that is already installed can't be

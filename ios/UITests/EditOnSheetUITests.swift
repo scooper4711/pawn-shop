@@ -28,10 +28,12 @@ final class EditOnSheetUITests: XCTestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
         let field = app.textFields["Name"].firstMatch
         var changed = changeSheetAndType(in: field)
+        noteTry(1, changed: changed)
         // A busy Mac may take longer than the save does. The save must find the name typed, so try once more then.
         if Date().timeIntervalSince(changed) > Self.beforeTheSave {
             Thread.sleep(until: changed.addingTimeInterval(Self.pastTheSave))
             changed = changeSheetAndType(in: field)
+            noteTry(2, changed: changed)
         }
         let taken = Date().timeIntervalSince(changed)
         XCTAssertLessThan(taken, Self.beforeTheSave, """
@@ -48,6 +50,13 @@ final class EditOnSheetUITests: XCTestCase {
         app.buttons["Save"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts[typed ?? ""].firstMatch.waitForExistence(timeout: 5),
                       "The sheet's list doesn't show the new name")
+    }
+
+    /// Leaves the try and its time in the result bundle, where CI reads them for the log: a pass doesn't say otherwise
+    /// which try it was.
+    @MainActor private func noteTry(_ number: Int, changed: Date) {
+        let seconds = Int(Date().timeIntervalSince(changed))
+        XCTContext.runActivity(named: "Try \(number): typed \(seconds) s after the change") { _ in }
     }
 
     /// Starts the app, adds a copy of the pawn to the sheet, which saves itself some 15 seconds later, and types in

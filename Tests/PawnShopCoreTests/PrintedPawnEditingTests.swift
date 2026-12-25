@@ -60,7 +60,8 @@ import ArtExtractionTestSupport
         #expect(abs(renderer.uprightSize(of: large).height - printed * ratio(.large)) < 0.01)
         var entry = SheetEntry(pawnID: id, count: 1)
         entry.size = .huge
-        #expect(abs(renderer.uprightSize(of: entry.applied(to: large)).height - printed * ratio(.huge)) < 0.01)
+        let onSheet = entry.applied(to: large, on: SheetSettings())
+        #expect(abs(renderer.uprightSize(of: onSheet).height - printed * ratio(.huge)) < 0.01)
         try library.edit(id, PawnEdit(printedSize: .medium))
         #expect(abs(renderer.uprightSize(of: try #require(library.pawn(id: id))).height - printed) < 0.01)
     }
