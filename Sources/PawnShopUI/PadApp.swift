@@ -16,7 +16,8 @@ public struct PawnShopApp: App {
 
     public var body: some Scene {
         DocumentGroup(newDocument: PawnSheetDocument()) { file in
-            SheetWindow(document: file.$document, fileURL: file.fileURL)
+            SheetWindow(document: file.$document, fileURL: file.fileURL,
+                        compactTab: .first(for: file.document.sheet))
                 .environment(library)
         }
         .commands {
@@ -40,6 +41,11 @@ public struct PawnShopApp: App {
 /// The tabs a narrow screen shows in place of the columns.
 enum CompactTab {
     case browse, pages, sheet
+
+    /// The tab a sheet opens on (#186): what is on it, or the library when it is empty.
+    static func first(for sheet: PawnSheet) -> CompactTab {
+        sheet.entries.isEmpty ? .browse : .sheet
+    }
 }
 
 /// The Library menu, as a toolbar button: the iPad shows no menu bar without a keyboard.

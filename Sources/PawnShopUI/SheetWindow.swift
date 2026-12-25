@@ -25,7 +25,8 @@ struct SheetWindow: View {
     @AppStorage("libraryPane") private var pane = LibraryPane.pawns
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var widthClass
-    @State private var compactTab = CompactTab.browse
+    /// The tab shown in a narrow window; the app says which one the sheet opens on.
+    @State var compactTab = CompactTab.browse
     #endif
 
     var body: some View {
