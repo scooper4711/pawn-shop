@@ -281,8 +281,8 @@ is a view over it, so the app above it changes little.
   `ReviewNamesView`: the first pawn still needing a name, front and back large, its size and products, and a
   name field. Save and Next (Return) renames it, which saves and clears `needsName`; Skip passes it over for
   this review only. Closing the review loses nothing; reopening starts with the pawns still unnamed.
-- Library ▸ Add Custom Pawn… (⌥⌘N) opens `AddCustomPawnView`: choose, drop or paste (⌘V or Paste Image; image data or a copied
-  file) an image, name, size and whether
+- Library ▸ Add Custom Pawn… (⌥⌘N) opens `AddCustomPawnView`: choose, drop or paste (⌘V or Paste Image, on the iPad
+  and iPhone the system's `PasteButton`; image data or a copied file) an image, name, size and whether
   the name prints, and the picture size (`PictureSizeSlider`, R3.2); the preview uses `PawnRenderer.artArea`,
   `CustomArt.framing` (`ArtFraming`, geometry only, to move to tabletop-kit#27 with a second app),
   `nameLayout` and `nameBandHeight`, so it matches the printed front, and dragging moves the art within its room. `PawnLibrary.addCustomPawn(_:)` adds the creature with its image as

@@ -18,21 +18,28 @@ struct AddCustomPawnView: View {
     /// Placement, scaling and name choices; the image file is set when the pawn is saved.
     @State private var art = CustomArt(imageFile: "")
     @State private var isChoosingImage = false
+    /// Why Paste Image showed no image, until one is shown.
+    @State private var pasteProblem: String?
 
     var body: some View {
         PawnFormLayout(fieldsWidth: 260) {
             CustomPawnPreview(image: image, name: name, size: size.pawnSize, art: $art)
                 .dropDestination(for: URL.self) { urls, _ in load(urls.first) }
         } fields: {
-            HStack {
+            SideBySideOrStacked {
                 Button("Choose Image…") { isChoosingImage = true }
-                Button("Paste Image", action: paste)
-                    .disabled(!ImagePasteboard.hasImage)
+                pasteButton
             }
             #if os(iOS)
             // In a form row on iOS, a tap fires every button in the row unless each takes only its own taps.
             .buttonStyle(.borderless)
             #endif
+            if let pasteProblem {
+                Text(pasteProblem)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+                    .accessibilityIdentifier("pasteProblem")
+            }
             TextField("Name", text: $name)
             Picker("Size", selection: $size) {
                 ForEach(CreatureSize.allCases, id: \.self) { Text($0.trait).tag($0) }
@@ -58,11 +65,38 @@ struct AddCustomPawnView: View {
         .sheetToolbar(title: "Add Custom Pawn")
     }
 
+    #if os(macOS)
+    private var pasteButton: some View {
+        Button("Paste Image", action: paste).disabled(!ImagePasteboard.hasImage)
+    }
+
     /// Takes the image on the clipboard: image data (as Pluck copies it) or a copied image file.
     private func paste() {
         if let url = ImagePasteboard.fileURL, load(url) { return }
-        guard let pasted = ImagePasteboard.image else { return }
+        show(ImagePasteboard.image)
+    }
+    #else
+    /// The system's button: iOS gives it the image without asking, and may withhold it from any other (#180).
+    private var pasteButton: some View {
+        PasteButton(supportedContentTypes: [.image]) { providers in
+            Task {
+                let pasted = await ImagePasteboard.image(from: providers)
+                show(pasted?.image)
+                if name.isEmpty, let fileName = pasted?.fileName { name = fileName }
+            }
+        }
+        .labelStyle(.titleAndIcon)
+    }
+    #endif
+
+    /// Shows a pasted image, or says that there was none to use.
+    private func show(_ pasted: CGImage?) {
+        guard let pasted else {
+            pasteProblem = "Pasting failed: the clipboard's image couldn't be read. Choose Image… takes a saved one."
+            return
+        }
         image = pasted
+        pasteProblem = nil
         art.focus = CGPoint(x: 0.5, y: 0.5)
     }
 
@@ -74,6 +108,7 @@ struct AddCustomPawnView: View {
         defer { if isAccessing { url.stopAccessingSecurityScopedResource() } }
         guard let loaded = try? PawnLibrary.image(at: url) else { return false }
         image = loaded
+        pasteProblem = nil
         art.focus = CGPoint(x: 0.5, y: 0.5)
         if name.isEmpty { name = url.deletingPathExtension().lastPathComponent }
         return true
