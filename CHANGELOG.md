@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A pencil button edits the pawn selected in the library
 - A slider in Edit Pawn makes the figure on a pawn from a pawn sheet smaller or larger than Paizo printed it, and shows the pawn as it will print
 - About on the iPad shows Pawn Shop's version and build, which you can copy into a message
+- Before printing or exporting, Pawn Shop says which pawns it can't draw, such as one whose picture isn't on this device. Before, they came out blank or gray without a word
 
 ### Changed
 - Pawns from pawn sheets print, and show in the library, as the figure alone on white, where and as large as on Paizo's pawn, with the name over its foot. Sheets you saved print this way too when you open them here; Pawn Shop 2.2.0 still prints them as before
