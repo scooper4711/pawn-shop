@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A new sheet starts on A4 or US Letter, whichever your region uses. On the Mac, the paper you last chose in Page Setup still comes first
 
 ### Fixed
+- On the iPhone, the Library button stays when a sheet saves itself. Before, it went away about 15 seconds after a change, until you opened the sheet again; it's now beside Print
 - An open sheet's page shows a pawn's new name or picture right after Edit Pawn; printing already did
 - On the iPhone, Add Custom Pawn and Edit Pawn fit the screen
 - A few pawns that printed with an empty face show their art
