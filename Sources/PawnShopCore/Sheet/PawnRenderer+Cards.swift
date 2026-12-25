@@ -35,7 +35,7 @@ extension PawnRenderer {
     /// its page prints it sideways.
     func drawCardFigure(_ art: CardArt, in area: CGRect, mirrored: Bool, context: CGContext) {
         guard let figure = figures.figure(of: art) else {
-            drawPlaceholder(in: area, context: context)
+            drawMissingArt(in: area, context: context)
             return
         }
         let placed = Self.artRect(for: art.face.uprightSize, in: area, focus: CGPoint(x: 0.5, y: 0), scaling: .fit)

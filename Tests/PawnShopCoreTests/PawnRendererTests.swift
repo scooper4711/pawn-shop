@@ -175,7 +175,7 @@ struct Canvas {
         sheet.add(UUID())
         let exporter = SheetExporter(sheet: sheet, library: library, renderer: PawnRenderer(library: library))
         #expect(exporter.layoutItems().last?.stripSize == LayoutItem.stripSize(forPawn: PawnSize.medium.outlineSize))
-        let pdf = document(exporter.pdfData())
+        let pdf = document(exporter.pdf().data)
         #expect(pdf.numberOfPages == exporter.layout().pages.count)
         #expect(pdf.page(at: 1)?.getBoxRect(.mediaBox).size == PaperSetup.letter.paperSize)
     }

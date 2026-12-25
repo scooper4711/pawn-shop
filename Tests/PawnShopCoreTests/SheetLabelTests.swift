@@ -64,7 +64,7 @@ import Testing
             return label
         }
         #expect(labels == ["Ogre, from Monster Box", "Missing pawn"])
-        let text = try #require(PDFDocument(data: exporter.pdfData())?.string)
+        let text = try #require(PDFDocument(data: exporter.pdf().data)?.string)
         #expect(text.contains("Ogre, from Monster Box"))
     }
 }
