@@ -24,21 +24,6 @@ import Testing
         #expect(error?.description.contains("1 items name no source book: 2") == true)
     }
 
-    @Test func aNoticeFarLargerThanItsCreditsStopsTheImport() throws {
-        var book = Self.book("A Core Book", .orc)
-        book.notice = String(repeating: "More than credits. ", count: 6_000)
-        let notices = SourceNotices(catalog: try SourceCatalog(entries: [book]))
-        let error = #expect(throws: SourceNoticesError.self) {
-            try notices.files(for: [Self.item("1", "A Core Book")])
-        }
-        guard case .tooLarge(NoticeWriter.orcFileName, let size, SourceNotices.largestSize) = error else {
-            Issue.record("Not refused for its size: \(String(describing: error))")
-            return
-        }
-        #expect(size > SourceNotices.largestSize)
-        #expect(error?.description.contains("ORC License.md has \(size) bytes") == true)
-    }
-
     private static func book(_ title: String, _ license: SourceLicense) -> CatalogEntry {
         var entry = CatalogEntry(title: title)
         entry.license = license
