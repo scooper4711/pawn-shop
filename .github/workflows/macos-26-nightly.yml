@@ -26,4 +26,7 @@ jobs:
   nightly:
     uses: scooper4711/tabletop-kit/.github/workflows/macos-26-nightly.yml@edeb062efeba2dcf604a8f596e1483b59a07f7a2 # main, 2026-12-25
     with:
+      # One test at a time: on this Mac's four cores, four tests saving pictures at once leave Apple's HEIC encoder no
+      # thread, and none of them ever ends (tabletop-kit#293). Pull request CI runs them side by side.
+      test-command: swift test --no-parallel
       apple-silicon: ${{ inputs.apple-silicon || false }}
