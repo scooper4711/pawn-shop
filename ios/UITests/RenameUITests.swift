@@ -49,8 +49,12 @@ extension XCUIApplication {
     /// Opens a sheet from the document browser, on its pawns.
     func openSheet() {
         openSheetFromBrowser()
+        XCTAssertTrue(buttons["Print"].firstMatch.waitForExistence(timeout: Self.sheetOpening), debugDescription)
+        // On an iPhone, a sheet an earlier test put something on opens on its Sheet tab (#186).
+        let browse = tabBars.buttons["Browse"]
+        if browse.exists { browse.tap() }
         let pawns = buttons["Pawns"].firstMatch
-        XCTAssertTrue(pawns.waitForExistence(timeout: Self.sheetOpening), debugDescription)
+        XCTAssertTrue(pawns.waitForExistence(timeout: 5), debugDescription)
         // A sheet made by an earlier test may open on its items.
         pawns.tap()
     }

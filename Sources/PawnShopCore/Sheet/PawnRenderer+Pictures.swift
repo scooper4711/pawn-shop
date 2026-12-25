@@ -18,7 +18,7 @@ extension PawnRenderer {
     /// while the device doesn't have its file.
     func drawSavedPicture(_ art: PictureArt, in area: CGRect, mirrored: Bool, context: CGContext) {
         guard !art.picture.isEmpty, let image = image(folders.pictures.appendingPathComponent(art.picture)) else {
-            drawPlaceholder(in: area, label: Self.missingPicture, context: context)
+            drawMissingArt(in: area, label: Self.missingPicture, context: context)
             return
         }
         let size = CGSize(width: image.width, height: image.height)

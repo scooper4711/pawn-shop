@@ -15,12 +15,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A pencil button edits the pawn selected in the library
 - A slider in Edit Pawn makes the figure on a pawn from a pawn sheet smaller or larger than Paizo printed it, and shows the pawn as it will print
 - About on the iPad shows Pawn Shop's version and build, which you can copy into a message
+- Before printing or exporting, Pawn Shop says which pawns it can't draw, such as one whose picture isn't on this device. Before, they came out blank or gray without a word
 
 ### Changed
 - Pawns from pawn sheets print, and show in the library, as the figure alone on white, where and as large as on Paizo's pawn, with the name over its foot. Sheets you saved print this way too when you open them here; Pawn Shop 2.2.0 still prints them as before
 - The Mac disk image no longer checks GitHub for new versions: Pawn Shop comes from the App Store and TestFlight, which keep it up to date
 - Items opens showing every item, not only consumables, so a search finds weapons, armor and gear too
 - A new sheet starts on A4 or US Letter, whichever your region uses. On the Mac, the paper you last chose in Page Setup still comes first
+- On the iPhone, and in a narrow window on the iPad, a sheet with pawns or items on it opens on its Sheet tab. An empty one still opens on Browse
 
 ### Fixed
 - The ORC and OGL license notices in About name every source book the item and spell cards come from
