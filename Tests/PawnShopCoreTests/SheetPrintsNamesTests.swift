@@ -18,12 +18,12 @@ import Testing
         off = settings
     }
 
-    /// A sheet as 2.2.0 saves one: one pawn, twice, on US Letter.
+    /// What 2.2.0's own code wrote for one pawn, twice, on US Letter, on fewer lines (2026-12-25).
     private static let from220 = """
         {"entries": [{"count": 2, "id": "6B0C5A0E-3B0E-4C39-9A53-0D0F6C1F7A01",
                       "pawnID": "6B0C5A0E-3B0E-4C39-9A53-0D0F6C1F7A02"}],
-         "formatVersion": 1, "readerVersion": 8,
-         "settings": {"baseRoom": 17.25, "cutStyle": {"sharedLines": {}}, "leavesRoomForBase": false,
+         "formatVersion": 1, "readerVersion": 6,
+         "settings": {"baseRoom": 17.007874015748033, "cutStyle": {"sharedLines": {}}, "leavesRoomForBase": false,
                       "paper": {"imageableRect": [[18, 18], [576, 756]], "paperSize": [612, 792]},
                       "showsFoldLine": true}}
         """
