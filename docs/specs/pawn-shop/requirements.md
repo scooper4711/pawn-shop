@@ -244,6 +244,9 @@ is cut out and folded at the heads, giving a two-ply pawn.
 - R5.7 When some pawns can't be drawn, because the library lacks them, their picture or PDF isn't on the device or memory is
   short, Export and Print say which before they go on, and the user can go on or cancel: a blank pawn is otherwise
   noticed only after cutting. The first three are named, the rest counted. When every pawn can be drawn, nothing is asked.
+- R5.8 The app keeps working while the PDF for an export or a print is made. When that takes more than half a second,
+  a banner says which page it is at and can cancel it; closing the sheet cancels it too. A canceled PDF leaves
+  nothing behind. A sheet makes one PDF at a time.
 
 ## R6 The app
 - R6.1 macOS 15 or later.

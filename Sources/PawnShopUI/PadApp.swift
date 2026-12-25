@@ -60,7 +60,7 @@ struct LibraryMenu: View {
                 .disabled(library.pawnsNeedingNames.isEmpty)
             Button("Add Custom Pawn…", systemImage: "plus.square") { actions.addCustomPawn() }
             Button("Export PDF…", systemImage: "square.and.arrow.up") { actions.output(.export) }
-                .disabled(!actions.hasPawns)
+                .disabled(!actions.canOutput)
             Divider()
             Button("Settings…", systemImage: "gear", action: showSettings)
         } label: {

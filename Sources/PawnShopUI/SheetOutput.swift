@@ -16,7 +16,8 @@ struct SheetActions {
     let output: (OutputKind) -> Void
     let addCustomPawn: () -> Void
     let reviewNames: () -> Void
-    let hasPawns: Bool
+    /// Whether the sheet can be exported or printed: it has pawns, and no other PDF of it is being made.
+    let canOutput: Bool
 }
 
 extension FocusedValues {
@@ -103,10 +104,10 @@ struct SheetFileCommands: Commands {
                 .disabled(actions == nil)
             Button("Export PDF…") { actions?.output(.export) }
                 .keyboardShortcut("e")
-                .disabled(actions?.hasPawns != true)
+                .disabled(actions?.canOutput != true)
             Button("Print…") { actions?.output(.print) }
                 .keyboardShortcut("p")
-                .disabled(actions?.hasPawns != true)
+                .disabled(actions?.canOutput != true)
         }
     }
 }

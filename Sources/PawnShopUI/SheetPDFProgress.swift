@@ -1,0 +1,47 @@
+import SwiftUI
+
+/// A sheet being made into a PDF for its window, with the page it is at. Each PDF has one of its own, so a page
+/// reported late can't bring back the banner of a PDF that is done.
+@MainActor @Observable
+final class SheetPDFProgress {
+    let pageCount: Int
+    var page = 1
+    /// True once the PDF takes long enough to say so; most are done before anyone could read it.
+    private(set) var isShown = false
+
+    static let patience = Duration.milliseconds(500)
+
+    init(pageCount: Int) {
+        self.pageCount = pageCount
+    }
+
+    func showWhenSlow() async {
+        guard (try? await Task.sleep(for: Self.patience)) != nil else { return }
+        isShown = true
+    }
+}
+
+/// Says which page of the PDF is being made, and cancels it.
+struct SheetPDFBanner: View {
+    let progress: SheetPDFProgress
+    let cancel: () -> Void
+
+    var body: some View {
+        Group {
+            if progress.isShown {
+                HStack(spacing: 12) {
+                    ProgressView().controlSize(.small)
+                    Text("Making the PDF, page \(progress.page) of \(progress.pageCount)")
+                        .monospacedDigit()
+                        .accessibilityIdentifier("sheetPDFPage")
+                    Button("Cancel", action: cancel)
+                        .accessibilityIdentifier("sheetPDFCancel")
+                }
+                .padding(12)
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
+                .padding()
+            }
+        }
+        .task(id: ObjectIdentifier(progress)) { await progress.showWhenSlow() }
+    }
+}
