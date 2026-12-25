@@ -1,12 +1,18 @@
-# The unit tests on macOS 26 with Xcode 26.6, once a night on main, through the kit's shared workflow
-# (tabletop-kit#228). Pull request CI runs on our own Macs; before an upload, the test job must have passed on the very
-# commit being uploaded: run this by hand on it when the nightly tested another (team-docs/releasing-apps.md).
+# The unit tests on macOS 26 with Xcode 26.6, on GitHub's Intel Mac, once a night on main, through the kit's shared
+# workflow (tabletop-kit#228). Pull request CI runs on our own Macs; before an upload, the test job must have passed on
+# the very commit being uploaded: run this by hand on it when the nightly tested another
+# (team-docs/releasing-apps.md).
 name: Unit tests on macOS 26
 
 on:
   schedule:
     - cron: '31 5 * * *'
   workflow_dispatch:
+    inputs:
+      apple-silicon:
+        description: Use an Apple silicon Mac, which GitHub is often short of, and not an Intel one
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -18,4 +24,9 @@ concurrency:
 
 jobs:
   nightly:
-    uses: scooper4711/tabletop-kit/.github/workflows/macos-26-nightly.yml@742bc8ca607ec7eb22f9aa423b98ae1c234272a3 # main, 2026-12-22
+    uses: scooper4711/tabletop-kit/.github/workflows/macos-26-nightly.yml@edeb062efeba2dcf604a8f596e1483b59a07f7a2 # main, 2026-12-25
+    with:
+      # One test at a time: on this Mac's four cores, four tests saving pictures at once leave Apple's HEIC encoder no
+      # thread, and none of them ever ends (tabletop-kit#293). Pull request CI runs them side by side.
+      test-command: swift test --no-parallel
+      apple-silicon: ${{ inputs.apple-silicon || false }}
