@@ -60,6 +60,7 @@ let package = Package(
         .testTarget(name: "ItemCatalogImportTests", dependencies: [
             "ItemCatalogImport", .product(name: "AppNotices", package: "tabletop-kit")
         ]),
-        .testTarget(name: "SheetPreviewFileTests", dependencies: ["SheetPreviewFile"])
+        .testTarget(name: "SheetPreviewFileTests", dependencies: ["SheetPreviewFile"]),
+        .testTarget(name: "PawnShopViewTests", dependencies: ["PawnShopUI"])
     ]
 )

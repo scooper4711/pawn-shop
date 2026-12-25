@@ -27,7 +27,7 @@ struct SheetPDFBanner: View {
     let cancel: () -> Void
 
     var body: some View {
-        // A stack, not a Group: a Group without content is no view, so its task would never run.
+        // A stack, not a Group: laid over a view, a Group without content is no view, so its task would never run.
         VStack {
             if progress.isShown {
                 HStack(spacing: 12) {
