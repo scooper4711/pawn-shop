@@ -57,6 +57,21 @@ final class LayoutUITests: XCTestCase {
         keepScreenshot("Items")
     }
 
+    /// On the iPhone the button was dropped when the document saved itself, some 15 seconds after a change (#173). The
+    /// columns keep it on the bar's leading side, so this sees that it stays there.
+    func testTheLibraryMenuOutlastsTheSheetSavingItself() {
+        showNewSheet(.landscapeLeft)
+        app.buttons["Items"].firstMatch.tap()
+        let card = app.staticTexts["Ablative Armor Plating (Lesser)"]
+        XCTAssertTrue(card.waitForExistence(timeout: 10), app.debugDescription)
+        card.doubleTap()
+        XCTAssertTrue(app.staticTexts["Empty Sheet"].waitForNonExistence(timeout: 10), app.debugDescription)
+        Thread.sleep(forTimeInterval: 25)
+        keepScreenshot("After the save")
+        app.buttons["Library"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Settings…"].waitForExistence(timeout: 5), "No Settings… in the Library menu")
+    }
+
     /// Items opens with no filter, so a search for a piece of equipment finds it at once (#125).
     func testASearchFindsEquipmentAtOnce() {
         showNewSheet(.landscapeLeft)
