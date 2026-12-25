@@ -18,6 +18,8 @@ do {
     let report = try ItemImporter(repository: URL(fileURLWithPath: repository),
                                   outputDirectory: URL(fileURLWithPath: output)).run()
     print("Imported \(report.itemCount) items.")
+    let leftOut = report.leftOutEmbeds.values.reduce(0, +)
+    if leftOut > 0 { print("\(leftOut) embedded entries were left out: see import-report.md.") }
 } catch {
     FileHandle.standardError.write(Data("Importing the items failed: \(error)\n".utf8))
     exit(1)
