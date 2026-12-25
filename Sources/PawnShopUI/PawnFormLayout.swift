@@ -32,6 +32,7 @@ struct SideBySideOrStacked<Buttons: View>: View {
         ViewThatFits(in: .horizontal) {
             HStack { buttons }
             VStack(alignment: .leading, spacing: 12) { buttons }
+                .multilineTextAlignment(.leading)
         }
     }
 }
