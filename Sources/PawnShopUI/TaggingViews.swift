@@ -76,26 +76,28 @@ struct TaggingSettingsView: View {
 }
 
 /// A text field that hands on what was typed only on Return or when the field is left, so a half-typed model
-/// name or address is never used.
+/// name or address is never used. Not when the user leaves the app, perhaps to look the name up.
 private struct CommittedTextField: View {
     let title: String
     let placeholder: String
     @Binding var text: String
-    @State private var draft = ""
+    @State private var typed = TypedSetting()
     @FocusState private var isFocused: Bool
 
     var body: some View {
-        TextField(title, text: $draft, prompt: Text(placeholder))
+        TextField(title, text: $typed.text, prompt: Text(placeholder))
             .focused($isFocused)
             .autocorrectionDisabled()
-            .onAppear { draft = text }
+            .onAppear { typed.show(text) }
             .onSubmit(commit)
             .onChange(of: isFocused) { _, focused in
                 if !focused { commit() }
             }
+            // Back takes the page away on an iPhone without the focus being lost first, which lost the typing.
+            .onDisappear(perform: commit)
     }
 
     private func commit() {
-        if draft != text { text = draft }
+        if let changed = typed.takeChange() { text = changed }
     }
 }

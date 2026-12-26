@@ -50,6 +50,11 @@ public extension PawnLibrary {
         return self.pawn(id: id) ?? pawn
     }
 
+    /// Reads a pasted image (any format ImageIO knows) for a custom pawn; nil when it isn't one.
+    static func image(from data: Data) -> CGImage? {
+        CGImageSourceCreateWithData(data as CFData, nil).flatMap { CGImageSourceCreateImageAtIndex($0, 0, nil) }
+    }
+
     /// Reads an image file (any format ImageIO knows) for a custom pawn.
     static func image(at url: URL) throws -> CGImage {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
