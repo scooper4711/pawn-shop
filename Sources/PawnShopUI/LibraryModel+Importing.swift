@@ -81,7 +81,9 @@ extension LibraryModel {
         }
         importProgress = nil
         if isReadingAgain {
-            importSummary = Self.summaryOfReadingAgain(failures: failures, pictureFailures: pictureFailures)
+            // Nobody asked for this reading, so without a failure it leaves a message that is being shown alone.
+            let summary = Self.summaryOfReadingAgain(failures: failures, pictureFailures: pictureFailures)
+            if let summary { importSummary = summary }
         } else {
             importSummary = Self.summary(of: reports, failures: failures, pictureFailures: pictureFailures)
         }

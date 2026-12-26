@@ -14,12 +14,16 @@ import Testing
         try PawnLibrary.local(folder: folder.appendingPathComponent(name))
     }
 
+    /// The same file each time it is asked for: written again, a PDF gets another ID and is another product.
     private func box() throws -> URL {
+        let name = "Pathfinder Test Pawn Box.pdf"
+        let written = folder.appendingPathComponent(name)
+        guard !FileManager.default.fileExists(atPath: written.path) else { return written }
         let pawns = [("GOBLIN WARRIOR", 20), ("OWLBEAR", 300)].enumerated().map { index, pawn in
             DrawnPawn(rect: CGRect(x: pawn.1, y: 600, width: 81, height: 138), art: artImage(variant: index),
                       name: pawn.0)
         }
-        return try writePawnPDF(pawns, named: "Pathfinder Test Pawn Box.pdf", in: folder)
+        return try writePawnPDF(pawns, named: name, in: folder)
     }
 
     private func record(in library: PawnLibrary) throws -> RecordedImport {
