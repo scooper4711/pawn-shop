@@ -8,7 +8,8 @@ import PawnShopCore
 @Suite struct SpellReaderTests {
     private func spell(_ document: [String: Any], game: Game = .pathfinder) throws -> CatalogItem? {
         let localizer = Localizer(roots: [])
-        var reader = SpellReader(localizer: localizer, labels: ConfigLabels(localizer: localizer))
+        var reader = SpellReader(text: RulesTextConverter(localizer: localizer),
+                                 labels: ConfigLabels(localizer: localizer))
         return reader.spell(from: try JSONValue(data: JSONSerialization.data(withJSONObject: document)), game: game)
     }
 

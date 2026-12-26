@@ -8,8 +8,11 @@ public struct ItemReader {
     private var text: RulesTextConverter
     private let labels: ConfigLabels
 
-    public init(localizer: Localizer, labels: ConfigLabels) {
-        text = RulesTextConverter(localizer: localizer)
+    /// The books of the entries that descriptions embed (#183), once for each description.
+    private(set) var embeddedBooks: [String] = []
+
+    public init(text: RulesTextConverter, labels: ConfigLabels) {
+        self.text = text
         self.labels = labels
     }
 
@@ -26,6 +29,7 @@ public struct ItemReader {
         item.traits = labels.traits(system["traits"])
         item.description = text.plainDescription(of: system, values: .level(item.level))
         item.stats = ItemStatRows(system: system, game: game, labels: labels).rows(for: kind)
+        embeddedBooks += text.takeEmbeddedBooks()
         item.source = system[path: "publication.title"].string
         return item
     }

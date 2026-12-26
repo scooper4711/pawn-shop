@@ -11,7 +11,7 @@ import PawnShopCore
     init() throws {
         repository = try FixtureRepository()
         let localizer = try Localizer(languageDirectory: repository.root.appendingPathComponent("static/lang"))
-        reader = ItemReader(localizer: localizer,
+        reader = ItemReader(text: RulesTextConverter(localizer: localizer),
                             labels: ConfigLabels(repository: repository.root, localizer: localizer))
     }
 

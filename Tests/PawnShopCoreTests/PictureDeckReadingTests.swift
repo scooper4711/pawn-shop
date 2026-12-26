@@ -33,15 +33,17 @@ import ArtExtractionTestSupport
         #expect(!FileManager.default.fileExists(atPath: library.fileURL(forSource: source.id).path))
     }
 
-    /// Text recognition can come back empty (a card it can't read, or a machine without it): nothing is added. This
-    /// is today's behavior, an import that adds nothing and says nothing, which tabletop-kit#168 may change.
+    /// Text recognition can come back empty (a card it can't read, or a machine without it): the import says so, and
+    /// the deck isn't recorded as read, so it can be added again (tabletop-kit#168).
     @Test func aDeckSoldAsPicturesWhoseNamesCantBeReadAddsNothing() throws {
         let deck = try deckImport.product("Pathfinder Weapons & Armor Deck")
         try writeImageDeck(["DAGGER", "LONGSWORD", "WHIP"], in: deck)
         for index in 1...3 { try writeBlankJPEG(to: deck.appendingPathComponent("Deck Fronts\(index).jpg")) }
         let library = try PawnLibrary(folder: deckImport.libraryFolder)
-        let report = try library.importPDF(at: deck)
-        #expect(report.itemArtAdded == 0 && library.itemArt.isEmpty && library.pawns.isEmpty)
+        #expect(throws: PawnExtractionError.namesUnreadable("Pathfinder Weapons & Armor Deck")) {
+            try library.importPDF(at: deck)
+        }
+        #expect(library.itemArt.isEmpty && library.pawns.isEmpty && !library.hasImported(deck))
     }
 
     /// Image decks have a reader version of their own (pawn-shop#61): a deck the PDF reader read is read again.
