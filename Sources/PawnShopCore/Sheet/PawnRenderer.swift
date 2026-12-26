@@ -23,15 +23,13 @@ public final class PawnRenderer {
 
     let folders: LibraryFolders
     private let documents = BoundedCache<CGPDFDocument>(countLimit: FigureReader.keptDocuments)
-    /// Custom art, tokens' and items' pictures, up to `keptPictureBytes` of them.
-    private let images = BoundedCache<CGImage>(countLimit: 256, totalCostLimit: keptPictureBytes) { image in
-        image.bytesPerRow * image.height
-    }
+    /// Custom art, tokens' and items' pictures, up to a number of bytes, `keptPictureBytes` unless told otherwise.
+    private let images: BoundedCache<CGImage>
     /// The same PDFs opened with PDFKit, which knows where their text is: for tagging and copyright lines.
     private let textDocuments = BoundedCache<PDFDocument>(countLimit: 4)
     /// The copyright lines read from faces, since PDFKit takes a while to find one; nil inside for a face without.
     let copyrightLines = BoundedCache<String?>(countLimit: 4096)
-    static let keptPictureBytes = 100 << 20
+    public static let keptPictureBytes = 100 << 20
     /// Set while a sheet is drawn into a PDF, which must hold only what shows; nil draws straight to the context.
     var flatArt: FlatArt?
     /// The figures of pawns from PDFs.
@@ -57,8 +55,9 @@ public final class PawnRenderer {
     /// Each item's cards, laid out once.
     var cardPages: [String: [ItemCardPage]] = [:]
 
-    public init(folders: LibraryFolders) {
+    public init(folders: LibraryFolders, keptPictureBytes: Int = PawnRenderer.keptPictureBytes) {
         self.folders = folders
+        images = BoundedCache(countLimit: 256, totalCostLimit: keptPictureBytes) { $0.bytesPerRow * $0.height }
     }
 
     public convenience init(library: PawnLibrary) {

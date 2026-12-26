@@ -169,15 +169,22 @@ is a view over it, so the app above it changes little.
   smaller type, down to 3 pt. It draws strips with a hairline
   gray cut outline and a dashed fold line, a gray placeholder for a missing pawn, and face thumbnails.
 - `FlatArt` keeps what doesn't show out of the PDF (R5.5). A PDF keeps what a clip hides, so while
-  `SheetExporter.pdf()` runs, the renderer draws each face's art into an sRGB bitmap of the face's own size at
+  `SheetDrawing.pdf(drawnBy:)` runs, the renderer draws each face's art into an sRGB bitmap of the face's own size at
   600 pixels per inch and puts that in as a JPEG; names are drawn over it as text. An item's art, faint behind its
   card's text, is 300 pixels per inch and keeps its transparency. Each picture is made once per PDF, and its
   bitmap is let go before the next. Cutting the hidden parts out of the page's own drawing would keep vectors, but
   anything it missed would stay in the file.
 - `FlatArt` also collects the pawns it couldn't draw (`UndrawnPawns`, R5.7): whoever draws a placeholder or nothing
-  says so with `artIsMissing()`, and a face without a bitmap, as with little memory, counts too. `SheetExporter` adds
-  the pawns the library lacks and returns both with the PDF (`ExportedSheet`), and `SheetWindow` asks before it opens
+  says so with `artIsMissing()`, and a face without a bitmap, as with little memory, counts too. `SheetDrawing`
+  adds the pawns the library lacks and returns both with the PDF (`ExportedSheet`), and `SheetWindow` asks before it opens
   the print panel or the file dialog. Previews don't collect anything; they show the placeholders.
+- `SheetExporter.drawing()` works out on the main thread what each page shows (`SheetDrawing`), and `SheetPDFMaker`
+  makes the PDF from it on a serial queue of its own (R5.8). It doesn't use the previews' queue, which a sheet being
+  saved waits for, nor Swift's shared threads. Each PDF gets a `PawnRenderer` of its own, so it opens its own PDFs and
+  pictures and shares only the library's files with what else is drawn. `SheetWindow` keeps the task and its
+  `SheetPDFProgress`; canceling is checked before each strip.
+  While the task is there, `isMakingPDF` in the environment and in `SheetActions` turns off whatever opens a form
+  (`waitsForPDF()`); a new opener needs it too. The PDF is made in memory, so no half file can stay.
 - `PawnLibrary.labeled(_:)` points each pawn entry the library finds at the pawn's own ID, not an alias, and
   labels it; `SheetWindow` applies it whenever the entries change, and when the sheet opens, writing only when
   something changed so an up-to-date sheet isn't marked as edited. A missing pawn's placeholder and inspector row
