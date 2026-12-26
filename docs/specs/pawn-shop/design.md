@@ -196,6 +196,9 @@ is a view over it, so the app above it changes little.
   card pieces (`CardArtPieces.manifest`) to `Generated/CardArt`, the action icon font is copied to
   `Generated/Fonts`, and the `ItemImport` executable writes
   `Generated/Items/items.json`, an import report and the ORC and OGL licenses (`Items/Licenses`).
+  `SourceNotices` has Tabletop Kit's `SourceAttribution` write these from the books the items really came from. The
+  import stops, before it touches the earlier files, when a book isn't in the kit's catalog, when an item names no
+  book, or when a credit is longer than the kit allows: a pf2e release with a new book needs a kit release first.
   `build-app.sh` copies `Generated/` into the bundle's resources when it exists; `PAWN_SHOP_GENERATED` points
   a build run from the command line at another copy (`GeneratedResources`).
 - `ItemImport` (a thin executable over the `ItemCatalogImport` library, which the coverage gate includes) reads
@@ -286,8 +289,8 @@ is a view over it, so the app above it changes little.
   `ReviewNamesView`: the first pawn still needing a name, front and back large, its size and products, and a
   name field. Save and Next (Return) renames it, which saves and clears `needsName`; Skip passes it over for
   this review only. Closing the review loses nothing; reopening starts with the pawns still unnamed.
-- Library ▸ Add Custom Pawn… (⌥⌘N) opens `AddCustomPawnView`: choose, drop or paste (⌘V or Paste Image; image data or a copied
-  file) an image, name, size and whether
+- Library ▸ Add Custom Pawn… (⌥⌘N) opens `AddCustomPawnView`: choose, drop or paste (⌘V or Paste Image, on the iPad
+  and iPhone the system's `PasteButton`; image data or a copied file) an image, name, size and whether
   the name prints, and the picture size (`PictureSizeSlider`, R3.2); the preview uses `PawnRenderer.artArea`,
   `CustomArt.framing` (`ArtFraming`, geometry only, to move to tabletop-kit#27 with a second app),
   `nameLayout` and `nameBandHeight`, so it matches the printed front, and dragging moves the art within its room. `PawnLibrary.addCustomPawn(_:)` adds the creature with its image as

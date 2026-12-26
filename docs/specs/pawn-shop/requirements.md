@@ -118,8 +118,9 @@ is cut out and folded at the heads, giving a two-ply pawn.
   left, and while tagging runs the library shows a progress bar, with the numbers in its tooltip.
 - R2.11 Settings has the model's name and the Ollama server's address, with `gemma3:12b` and
   `http://localhost:11434` used when they are empty or the address isn't an http or https one. A change takes
-  effect on Return or on leaving the field: tagging carries on with the new model or server, and a new model
-  tags every pawn again (R2.7). Settings says where the pictures go: this Mac, or the server's host.
+  effect on Return or on leaving the field or its page, not on leaving the app halfway: tagging carries on with
+  the new model or server, and a new model tags every pawn again (R2.7). Settings says where the pictures go: this
+  Mac, or the server's host.
 - R2.12 Settings says that tagging is optional and that search works on names, products and traits without it,
   and links to `docs/tagging.md` in the repository: installing Ollama, the model to choose for the Mac's
   memory, using the keywords, and what to do when it fails. When tagging stops, Settings and the library's
@@ -148,7 +149,8 @@ is cut out and folded at the heads, giving a two-ply pawn.
 ## R3 Custom pawns
 - R3.1 Library ▸ Add Custom Pawn… makes a pawn from an image (chosen, dropped, or pasted, such as one copied
   from Pluck) with a name and a size, one of Paizo's six: tiny, small, medium, large, huge or gargantuan. Tiny
-  prints the same pawn as Small.
+  prints the same pawn as Small. When the clipboard's image can't be read, the form says so (#180). On the iPad and
+  iPhone the button is the system's Paste, which gets the image without a question.
 - R3.2 A slider sizes the image (#21): at its left end the whole picture fits above the name, with white around
   it; in the middle it fills the pawn, cropping what overflows; at its right end it is zoomed in to twice that.
   Fit Whole Picture and Fill Pawn jump to the two ends. Its position can be dragged in a live preview at any size,
@@ -305,7 +307,7 @@ Players forget the consumables they are given at the table; a printed card for e
 - R8.6 The item list, the Rexard art and the action icon font are built from local copies of the pf2e
   repository and the Rexard packs into `Generated/`, which is not committed, and bundled into the app; without
   it the Items list says how to build it. The item text is used under the ORC and OGL licenses, whose notices
-  ship with it.
+  ship with it and name every source book the text came from.
 - R8.7 Settings › Item Cards has "Print card backgrounds", on by default. Off, item and spell cards print on
   white with a gray frame and a plain title bar, without the Rexard parchment, panel, ribbon and frame, to save
   ink; the art behind the text (R8.5) is unaffected.

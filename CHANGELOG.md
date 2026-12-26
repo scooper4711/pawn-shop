@@ -23,8 +23,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Items opens showing every item, not only consumables, so a search finds weapons, armor and gear too
 - A new sheet starts on A4 or US Letter, whichever your region uses. On the Mac, the paper you last chose in Page Setup still comes first
 - Pawn Shop keeps working while it makes the PDF of a large sheet to print or export, says which page it is at, and can cancel. Before, it stopped for several seconds
+- On the iPhone, and in a narrow window on the iPad, a sheet with pawns or items on it opens on its Sheet tab. An empty one still opens on Browse
 
 ### Fixed
+- On the iPad and iPhone, Paste Image is the system's Paste button, which doesn't ask first. When the clipboard's image can't be read, Add Custom Pawn says so. Before, nothing happened
+- On the iPad and iPhone, Settings keeps a tagging server or model you typed when you go back without pressing Return
+- The buttons in Add Custom Pawn and Edit Pawn go below each other in the largest text sizes. Before, a label could break inside a word
+- The ORC and OGL license notices in About name every source book the item and spell cards come from
 - On the iPhone, the Library button stays when a sheet saves itself. Before, it went away about 15 seconds after a change, until you opened the sheet again; it's now beside Print
 - An open sheet's page shows a pawn's new name or picture right after Edit Pawn; printing already did
 - On the iPhone, Add Custom Pawn and Edit Pawn fit the screen

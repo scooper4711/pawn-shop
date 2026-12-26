@@ -25,7 +25,15 @@ extension XCUIApplication {
         // Only the just-reset simulator's: a fresh install on an iPad opened its first sheet at once (#71).
         failure.buttons["OK"].tap()
         tapWhenShown(existing)
-        if !buttons["Pawns"].firstMatch.waitForExistence(timeout: Self.sheetOpening) { tapWhenShown(existing) }
+        if !buttons["Print"].firstMatch.waitForExistence(timeout: Self.sheetOpening) { tapWhenShown(existing) }
+    }
+
+    /// Goes back from the open sheet to the document browser, and opens the sheet from Recents. Not by starting the app
+    /// again: Recents is empty for a while then, and `openSheetFromBrowser` makes a new sheet (seen on #186).
+    func openSheetAgain() {
+        navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(buttons["Create Document"].waitForExistence(timeout: 10), debugDescription)
+        tapWhenShown(cells.matching(NSPredicate(format: "identifier CONTAINS '.pawnsheet'")).firstMatch)
     }
 
     /// Taps a Recents cell once the browser draws it: "No Recents" is gone and the cell can be hit.

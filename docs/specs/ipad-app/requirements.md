@@ -11,7 +11,8 @@ library and prints the same sheets as the Mac app.
 - R1.3 Pawns, items and spells are added by double-tapping, by dragging, or with Add to Sheet.
 - R1.4 In a compact width (an iPhone, an iPad's slim window) the three are tabs instead: Browse, Pages and Sheet.
   The Library button and Print stay in the toolbar on every tab, side by side at its trailing end, also after the
-  sheet saves itself (#173), and the Sheet tab's badge counts the copies on the sheet.
+  sheet saves itself (#173), and the Sheet tab's badge counts the copies on the sheet. A sheet opens on the Sheet tab,
+  and an empty one on Browse (#186).
 
 ## R2 Library
 - R2.1 The Library button in the toolbar has the Mac's Library menu: Import PDF…, Import from Scrollkeeper, Tag
