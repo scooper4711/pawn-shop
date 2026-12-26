@@ -11,7 +11,7 @@ struct SheetWindow: View {
     @State private var outputRequest: OutputKind?
     /// The export or print chosen in the options sheet, run once that sheet has closed.
     @State private var pendingOutput: PendingOutput?
-    /// The export or print whose PDF is being made, until it is ready or cancelled.
+    /// The export or print whose PDF is being made, until it is ready or canceled.
     @State private var outputTask: Task<Void, Never>?
     @State private var pdfProgress: SheetPDFProgress?
     @State private var addingCustomPawn = false

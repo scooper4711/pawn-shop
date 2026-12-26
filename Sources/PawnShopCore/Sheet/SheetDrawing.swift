@@ -36,7 +36,7 @@ public struct SheetDrawing: Sendable {
     /// - Parameters:
     ///   - onPage: Told the number of each page, from 1, before it is drawn.
     ///   - isCancelled: Asked before each strip.
-    /// - Returns: nil when it was cancelled; nothing of it is kept.
+    /// - Returns: nil when it was canceled; nothing of it is kept.
     func pdf(drawnBy renderer: PawnRenderer, onPage: (Int) -> Void = { _ in },
              isCancelled: () -> Bool = { false }) -> ExportedSheet? {
         let data = NSMutableData()

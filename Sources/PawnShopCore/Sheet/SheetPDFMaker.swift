@@ -20,7 +20,7 @@ public final class SheetPDFMaker: Sendable {
         self.prepare = prepare
     }
 
-    /// The sheet's PDF; nil when the task asking was cancelled.
+    /// The sheet's PDF; nil when the task asking was canceled.
     /// - Parameter onPage: Told the number of each page, from 1, before it is drawn, on the maker's queue.
     public func pdf(of drawing: SheetDrawing,
                     onPage: @escaping @Sendable (Int) -> Void = { _ in }) async -> ExportedSheet? {
@@ -43,11 +43,11 @@ public final class SheetPDFMaker: Sendable {
 /// Whether the task waiting for a drawing still wants it, asked from the queue that draws it.
 public final class DrawingRequest: @unchecked Sendable {
     private let lock = NSLock()
-    private var cancelled = false
+    private var canceled = false
 
     public init() {}
 
-    public var isCancelled: Bool { lock.withLock { cancelled } }
+    public var isCancelled: Bool { lock.withLock { canceled } }
 
-    public func cancel() { lock.withLock { cancelled = true } }
+    public func cancel() { lock.withLock { canceled = true } }
 }

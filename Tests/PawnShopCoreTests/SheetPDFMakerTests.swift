@@ -37,7 +37,7 @@ import Testing
         #expect(made?.undrawn.names == ["Imp"])
     }
 
-    /// Cancelled at the second page: nothing comes back, and nothing is left in the folders it could write to.
+    /// Canceled at the second page: nothing comes back, and nothing is left in the folders it could write to.
     @Test func cancelingLeavesNothingBehind() async throws {
         let before = try files()
         let drawing = drawing(of: hero, copies: 60)
