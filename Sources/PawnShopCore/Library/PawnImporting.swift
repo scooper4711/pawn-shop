@@ -26,6 +26,8 @@ public struct ImportReport: Equatable, Sendable {
     public var unreadablePages: [Int] = []
     /// Items' pictures from an item deck, kept for their cards (`ItemArtwork`).
     public var itemArtAdded = 0
+    /// Items left out because their names couldn't be read.
+    public var unnamedItems = 0
 
     public init(sourceTitle: String, unnamed: [UnnamedOutline] = [], unreadablePages: [Int] = []) {
         self.sourceTitle = sourceTitle
@@ -44,6 +46,7 @@ public struct ImportReport: Equatable, Sendable {
         itemArtAdded = isItemDeck ? report.added + report.alreadyKnown : 0
         namedFromOtherProducts = report.namedFromOtherProducts
         needingNames = report.needingNames
+        unnamedItems = report.unnamed
         wasImported = report.wasImported || report.isReadByAnotherApp
         self.reread = reread && !wasImported
     }
