@@ -105,6 +105,7 @@ struct SheetEntryRow: View {
     /// What the row's button and its context menu both offer.
     @ViewBuilder private func pawnMenu(_ pawn: Pawn) -> some View {
         Button("Edit on This Sheet…") { editPawn(SheetPawnEdit(entryID: entry.id, pawn: pawn)) }
+            .waitsForPDF()
         Button("Add Another", action: addAnother)
     }
 

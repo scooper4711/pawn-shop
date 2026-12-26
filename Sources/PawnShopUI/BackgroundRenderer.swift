@@ -3,14 +3,6 @@ import Foundation
 import PawnShopCore
 import SheetPreviewFile
 
-/// What a sheet page shows, ready to draw on another thread.
-struct PageDrawing: Sendable {
-    let strips: [PlacedStrip]
-    /// What each strip shows (`SheetExporter.contents(of:)`).
-    let contents: [PlacedContent]
-    let settings: SheetSettings
-}
-
 /// Renders pawn thumbnails and sheet pages on a background queue, keeping thumbnails in memory.
 final class BackgroundRenderer: @unchecked Sendable {
     /// Thumbnail height in pixels: enough for a sharp tile on a Retina display.
@@ -82,7 +74,7 @@ final class BackgroundRenderer: @unchecked Sendable {
     /// slow drawings, and one that is no longer wanted, as when its sheet changed again or more pictures arrived,
     /// would otherwise keep the page that is wanted waiting behind it.
     func image(of page: PageDrawing, width: Int) async -> CGImage? {
-        let request = RenderRequest()
+        let request = DrawingRequest()
         return await withTaskCancellationHandler {
             await drawPage(page, width: width, unless: request)
         } onCancel: {
@@ -90,7 +82,7 @@ final class BackgroundRenderer: @unchecked Sendable {
         }
     }
 
-    private func drawPage(_ page: PageDrawing, width: Int, unless request: RenderRequest) async -> CGImage? {
+    private func drawPage(_ page: PageDrawing, width: Int, unless request: DrawingRequest) async -> CGImage? {
         await onQueue { renderer in
             request.isCancelled ? nil : Self.image(of: page, width: width, drawnBy: renderer)
         }
@@ -174,16 +166,6 @@ final class BackgroundRenderer: @unchecked Sendable {
         })
         return "\(pawn.id)-\(looks.finalize())-\(side == .front ? "front" : "back")-\(height)" as NSString
     }
-}
-
-/// Whether the task waiting for a drawing still wants it, asked from the rendering queue.
-private final class RenderRequest: @unchecked Sendable {
-    private let lock = NSLock()
-    private var cancelled = false
-
-    var isCancelled: Bool { lock.withLock { cancelled } }
-
-    func cancel() { lock.withLock { cancelled = true } }
 }
 
 extension Pawn {

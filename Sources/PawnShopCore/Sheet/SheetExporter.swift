@@ -2,7 +2,7 @@ import CoreGraphics
 import ArtExtraction
 import Foundation
 
-/// Turns a sheet into pages: the layout for previews, and PDF data for export and printing.
+/// Turns a sheet into pages: the layout for previews, and what to draw for export and printing.
 public struct SheetExporter {
     /// What a missing pawn takes up on the page: a medium strip.
     static let placeholderSize = PawnSize.medium.outlineSize
@@ -39,51 +39,24 @@ public struct SheetExporter {
         SheetLayout.arrange(layoutItems(), settings: sheet.settings)
     }
 
-    /// A PDF of the sheet at 100% scale, one page per layout page, on the sheet's paper. It holds only what the
-    /// pages show (`FlatArt`), since it is passed on to other people, and comes with the pawns it couldn't draw.
-    public func pdf() -> ExportedSheet {
-        pdf(showing: contents(of:))
+    /// The sheet as it is now, ready to be made into a PDF on another thread.
+    public func drawing() -> SheetDrawing {
+        drawing(showing: contents(of:))
     }
 
-    func pdf(showing contents: ([PlacedStrip]) -> [PlacedContent]) -> ExportedSheet {
-        let data = NSMutableData()
-        var mediaBox = CGRect(origin: .zero, size: sheet.settings.paper.paperSize)
-        guard let consumer = CGDataConsumer(data: data as CFMutableData),
-              let context = CGContext(consumer: consumer, mediaBox: &mediaBox, nil)
-        else { return ExportedSheet(data: Data(), undrawn: UndrawnPawns()) }
-        let flatArt = FlatArt()
-        renderer.flatArt = flatArt
-        defer { renderer.flatArt = nil }
-        for page in layout().pages {
-            context.beginPDFPage(nil)
-            let shown = contents(page)
-            addMissingPawns(among: shown, at: page, to: &flatArt.undrawn)
-            draw(shown, at: page, in: context)
-            context.endPDFPage()
+    func drawing(showing contents: ([PlacedStrip]) -> [PlacedContent]) -> SheetDrawing {
+        let pages = layout().pages.map { PageDrawing(strips: $0, contents: contents($0), settings: sheet.settings) }
+        return SheetDrawing(pages: pages, paper: sheet.settings.paper, missing: missingPawns())
+    }
+
+    /// The pawns the library doesn't have, by their entries' IDs, with the names the sheet knows.
+    private func missingPawns() -> [UUID: SheetDrawing.MissingPawn] {
+        let missing = sheet.entries.compactMap { entry -> (UUID, SheetDrawing.MissingPawn)? in
+            guard let id = entry.pawnID, library.pawn(id: id) == nil else { return nil }
+            let name = entry.name ?? entry.label?.name ?? SheetEntry.missingPawn
+            return (entry.id, SheetDrawing.MissingPawn(id: id, name: name))
         }
-        context.closePDF()
-        return ExportedSheet(data: data as Data, undrawn: flatArt.undrawn)
-    }
-
-    /// Adds the pawns the library doesn't have, which print as placeholders, by the names the sheet knows.
-    private func addMissingPawns(among contents: [PlacedContent], at page: [PlacedStrip],
-                                 to undrawn: inout UndrawnPawns) {
-        for (placed, content) in zip(page, contents) {
-            guard case .pawn(.missing) = content, let entry = sheet.entries.first(where: { $0.id == placed.entryID })
-            else { continue }
-            undrawn.add(entry.name ?? entry.label?.name ?? SheetEntry.missingPawn, id: entry.pawnID ?? entry.id)
-        }
-    }
-
-    /// Draws one layout page's strips and cards into `context`, in page coordinates.
-    public func drawPage(_ page: [PlacedStrip], in context: CGContext) {
-        draw(contents(of: page), at: page, in: context)
-    }
-
-    private func draw(_ contents: [PlacedContent], at page: [PlacedStrip], in context: CGContext) {
-        for (placed, content) in zip(page, contents) {
-            renderer.draw(content, in: placed, settings: sheet.settings, context: context)
-        }
+        return Dictionary(uniqueKeysWithValues: missing)
     }
 
     /// What each strip of a page shows, ready to draw on another thread.

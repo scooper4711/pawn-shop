@@ -62,6 +62,7 @@ let package = Package(
             "ItemCatalogImport", .product(name: "AppNotices", package: "tabletop-kit"),
             .product(name: "SourceAttribution", package: "tabletop-kit")
         ]),
-        .testTarget(name: "SheetPreviewFileTests", dependencies: ["SheetPreviewFile"])
+        .testTarget(name: "SheetPreviewFileTests", dependencies: ["SheetPreviewFile"]),
+        .testTarget(name: "PawnShopViewTests", dependencies: ["PawnShopUI"])
     ]
 )

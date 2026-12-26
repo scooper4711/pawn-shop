@@ -43,6 +43,8 @@ final class LibraryModel {
     @ObservationIgnored private(set) var backgroundRenderer: BackgroundRenderer?
     /// Saves the pictures of imported pawns; nil when the library couldn't be opened.
     @ObservationIgnored private(set) var pictureDrawer: ImportPictureDrawer?
+    /// Makes the PDFs for exporting and printing; nil when the library couldn't be opened.
+    @ObservationIgnored private(set) var pdfMaker: SheetPDFMaker?
     /// Hears of other apps' changes to the shared library (R2.1).
     @ObservationIgnored private var changeObserver: LibraryChangeObserver?
     /// Syncing, while the build and the device have iCloud (`LibraryModel+Sync.swift`).
@@ -64,6 +66,7 @@ final class LibraryModel {
             renderer = PawnRenderer(library: library)
             backgroundRenderer = BackgroundRenderer(folders: library.folders)
             pictureDrawer = ImportPictureDrawer(folders: library.folders)
+            pdfMaker = SheetPDFMaker(folders: library.folders) { ItemCardPreferences.apply(to: $0) }
             refresh()
             changeObserver = PawnLibrary.observeChanges { [weak self] in self?.libraryChanged() }
             readAgainAtLaunch()

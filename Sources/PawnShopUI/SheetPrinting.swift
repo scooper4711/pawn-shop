@@ -49,6 +49,7 @@ struct PaperControl: View {
 
     var body: some View {
         Button("Page Setup…") { SheetOutput.runPageSetup(for: &sheet) }
+            .waitsForPDF()
     }
 }
 
