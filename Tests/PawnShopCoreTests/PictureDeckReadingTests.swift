@@ -46,6 +46,16 @@ import ArtExtractionTestSupport
         #expect(library.itemArt.isEmpty && library.pawns.isEmpty && !library.hasImported(deck))
     }
 
+    @Test(.enabled(if: textRecognitionWorks, "text recognition doesn't work on this machine"))
+    func countsTheItemsWhoseNamesCantBeRead() throws {
+        let deck = try deckImport.product("Pathfinder Weapons & Armor Deck")
+        try writeImageDeck(["DAGGER", "LONGSWORD", "WHIP"], in: deck)
+        try writeBlankJPEG(to: deck.appendingPathComponent("Deck Fronts2.jpg"))
+        let library = try PawnLibrary(folder: deckImport.libraryFolder)
+        let report = try library.importPDF(at: deck)
+        #expect(report.unnamedItems == 1 && report.itemArtAdded == 2 && library.itemArt.count == 2)
+    }
+
     /// Image decks have a reader version of their own (pawn-shop#61): a deck the PDF reader read is read again.
     @Test(.enabled(if: textRecognitionWorks, "text recognition doesn't work on this machine"))
     func readsAgainAnImageDeckReadByThePDFReader() throws {

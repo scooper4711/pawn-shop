@@ -14,7 +14,7 @@ extension LibraryModel {
             .map { "\($0.sourceTitle) (\($0.unreadablePages.count) pages)" }
         var lines = ["Added \(added) pawns from \(reports.count) PDF\(reports.count == 1 ? "" : "s")."]
         if itemArt > 0 { lines.append("Kept the art of \(itemArt) items for their cards.") }
-        lines += mergingNotes(of: reports)
+        lines += unnamedItemNotes(of: reports) + mergingNotes(of: reports)
         if borrowed > 0 {
             lines.append("\(borrowed) pawns with no name printed took the name of the same art elsewhere.")
         }
@@ -46,6 +46,13 @@ extension LibraryModel {
         guard !failures.isEmpty else { return [] }
         return ["The pawns were added, but some of their pictures could not be saved: "
                 + "\(failures.joined(separator: "; "))."]
+    }
+
+    private static func unnamedItemNotes(of reports: [ImportReport]) -> [String] {
+        let unnamed = reports.reduce(0) { $0 + $1.unnamedItems }
+        guard unnamed > 0 else { return [] }
+        return [unnamed == 1 ? "1 item was left out because its name could not be read."
+                             : "\(unnamed) items were left out because their names could not be read."]
     }
 
     /// What the reports say about art the library had already, from other products.
