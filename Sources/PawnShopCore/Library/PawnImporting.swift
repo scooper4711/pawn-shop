@@ -49,6 +49,12 @@ public struct ImportReport: Equatable, Sendable {
     }
 }
 
+/// What `PawnLibrary.record` added, and the pictures it left to draw.
+public struct RecordedImport: Sendable {
+    public let report: ImportReport
+    let pictures: PicturesToDraw
+}
+
 extension PawnLibrary {
     /// Reads a PDF's pawns. It touches nothing in the library, so it can run off the main thread.
     public static func prepareImport(of url: URL) throws -> PreparedImport {
@@ -58,20 +64,34 @@ extension PawnLibrary {
         return try ArtLibrary.prepare(url)
     }
 
-    /// Adds a prepared PDF's pawns to the shared library, keeping a copy of it (R1.9), and reads the change.
+    /// Adds a prepared PDF's pawns and saves their pictures: `record` and the drawing in one, on the calling thread.
     @discardableResult
     public func commit(_ prepared: PreparedImport) throws -> ImportReport {
+        try drawPictures(of: record(prepared))
+    }
+
+    /// Adds a prepared PDF's pawns to the shared library, keeping a copy of it (R1.9), and reads the change. Their
+    /// pictures are left to an `ImportPictureDrawer`, since saving them takes seconds (#185); the pawns can be shown
+    /// and printed without, as they are drawn from the PDF.
+    public func record(_ prepared: PreparedImport) throws -> RecordedImport {
         let wasRead = sharedSources[prepared.digest] != nil
         // A deck sold as pictures isn't a PDF: its items' pictures are kept on their own, not the folder.
         let location: SourceLocation = Self.isFolder(prepared.file) ? .referenced(try FileReference(prepared.file))
                                                                    : .kept
-        let report = try shared.commit(prepared, location: location)
+        let recorded = try shared.record(prepared, location: location)
         own.importedFiles[prepared.file.path] = OwnLibrary.ImportedFile(byteCount: prepared.byteCount,
                                                                         digest: prepared.digest)
         own.readAgain[prepared.digest] = nil
         try saveOwn()
         try refresh()
-        return ImportReport(report, of: prepared, reread: wasRead)
+        return RecordedImport(report: ImportReport(recorded.report, of: prepared, reread: wasRead),
+                              pictures: recorded.pictures)
+    }
+
+    func drawPictures(of recorded: RecordedImport) throws -> ImportReport {
+        try shared.draw(recorded.pictures)
+        try refresh()
+        return recorded.report
     }
 
     /// Imports one PDF on the calling thread.

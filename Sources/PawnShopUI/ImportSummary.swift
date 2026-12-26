@@ -2,7 +2,7 @@ import PawnShopCore
 
 /// What a batch of imports tells the user (R1.8).
 extension LibraryModel {
-    static func summary(of reports: [ImportReport], failures: [String]) -> String {
+    static func summary(of reports: [ImportReport], failures: [String], pictureFailures: [String] = []) -> String {
         let added = reports.reduce(0) { $0 + $1.added }
         let borrowed = reports.reduce(0) { $0 + $1.namedFromOtherProducts }
         let needingNames = reports.reduce(0) { $0 + $1.needingNames }
@@ -31,7 +31,21 @@ extension LibraryModel {
                          + "\(flattened.joined(separator: ", ")).")
         }
         if !failures.isEmpty { lines.append("Could not import: \(failures.joined(separator: "; ")).") }
+        lines += pictureNotes(pictureFailures)
         return lines.joined(separator: "\n")
+    }
+
+    /// What reading PDFs again at launch tells of: only failures; nil when there were none.
+    static func summaryOfReadingAgain(failures: [String], pictureFailures: [String]) -> String? {
+        let notes = failures.isEmpty ? [] : ["Could not read again: \(failures.joined(separator: "; "))."]
+        let lines = notes + pictureNotes(pictureFailures)
+        return lines.isEmpty ? nil : lines.joined(separator: "\n")
+    }
+
+    private static func pictureNotes(_ failures: [String]) -> [String] {
+        guard !failures.isEmpty else { return [] }
+        return ["The pawns were added, but some of their pictures could not be saved: "
+                + "\(failures.joined(separator: "; "))."]
     }
 
     /// What the reports say about art the library had already, from other products.

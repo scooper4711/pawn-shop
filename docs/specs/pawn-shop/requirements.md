@@ -30,7 +30,9 @@ is cut out and folded at the heads, giving a two-ply pawn.
   the background with progress, from the files they were imported from; one whose file can't be reached waits
   for its next import. A reading that finds nothing where pawns were found changes nothing and says so.
 - R1.8 Importing shows progress, then a report of the pawns added, the pawns whose art was already in the
-  library, and the outlines with no name printed.
+  library, and the outlines with no name printed. The app can be used meanwhile (#185): the pawns are there once
+  a PDF is read, and their pictures are saved in the background. When some can't be saved, the report says so; the
+  pawns stay and are drawn from the PDF.
 - R1.9 The library keeps its own copy of each imported PDF, so pawns survive the original being moved. A PDF
   another app read from where it is gains a copy when Pawn Shop imports it.
 - R1.10 Pawns with no name printed are imported as "Unknown <product title>" and marked as needing a name.
