@@ -34,6 +34,7 @@ struct PawnPreview: View {
                     }
                     Button("Edit Pawn…") { editing = true }
                         .controlSize(.small)
+                        .waitsForPDF()
                 }
             }
             .multilineTextAlignment(.center)

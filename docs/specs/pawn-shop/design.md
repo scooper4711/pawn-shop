@@ -182,7 +182,9 @@ is a view over it, so the app above it changes little.
   makes the PDF from it on a serial queue of its own (R5.8). It doesn't use the previews' queue, which a sheet being
   saved waits for, nor Swift's shared threads. Each PDF gets a `PawnRenderer` of its own, so it opens its own PDFs and
   pictures and shares only the library's files with what else is drawn. `SheetWindow` keeps the task and its
-  `SheetPDFProgress`; canceling is checked before each strip. The PDF is made in memory, so no half file can stay.
+  `SheetPDFProgress`; canceling is checked before each strip.
+  While the task is there, `isMakingPDF` in the environment and in `SheetActions` turns off whatever opens a form
+  (`waitsForPDF()`); a new opener needs it too. The PDF is made in memory, so no half file can stay.
 - `PawnLibrary.labeled(_:)` points each pawn entry the library finds at the pawn's own ID, not an alias, and
   labels it; `SheetWindow` applies it whenever the entries change, and when the sheet opens, writing only when
   something changed so an up-to-date sheet isn't marked as edited. A missing pawn's placeholder and inspector row

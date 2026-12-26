@@ -57,18 +57,23 @@ struct LibraryMenu: View {
 
     var body: some View {
         Menu {
-            Button("Import PDF…", systemImage: "doc.badge.plus") { library.chooseAndImportPDFs() }
-            Button("Import from Scrollkeeper", systemImage: "books.vertical") { library.importFromScrollkeeper() }
+            Group {
+                Button("Import PDF…", systemImage: "doc.badge.plus") { library.chooseAndImportPDFs() }
+                Button("Import from Scrollkeeper", systemImage: "books.vertical") { library.importFromScrollkeeper() }
+            }
+            .disabled(actions.isMakingPDF)
             Button("Tag New Pawns", systemImage: "tag") { tagging.tagNewPawnsReportingProblems() }
                 .disabled(!tagging.isOn || tagging.isRunning)
             Divider()
             Button("Review Unnamed Pawns…", systemImage: "questionmark.square") { actions.reviewNames() }
-                .disabled(library.pawnsNeedingNames.isEmpty)
+                .disabled(library.pawnsNeedingNames.isEmpty || actions.isMakingPDF)
             Button("Add Custom Pawn…", systemImage: "plus.square") { actions.addCustomPawn() }
+                .disabled(actions.isMakingPDF)
             Button("Export PDF…", systemImage: "square.and.arrow.up") { actions.output(.export) }
                 .disabled(!actions.canOutput)
             Divider()
             Button("Settings…", systemImage: "gear", action: showSettings)
+                .disabled(actions.isMakingPDF)
         } label: {
             Label("Library", systemImage: "books.vertical")
         }

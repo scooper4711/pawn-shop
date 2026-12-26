@@ -1,5 +1,26 @@
 import SwiftUI
 
+extension EnvironmentValues {
+    /// True while the window's sheet is being made into a PDF for an export or a print.
+    @Entry var isMakingPDF = false
+}
+
+extension View {
+    /// Turns off what opens a form, a dialog or a file browser while a PDF is being made: with one of them open, the
+    /// save window that follows never comes, and the export is lost without a word (R5.8).
+    func waitsForPDF() -> some View {
+        modifier(WaitsForPDF())
+    }
+}
+
+private struct WaitsForPDF: ViewModifier {
+    @Environment(\.isMakingPDF) private var isMakingPDF
+
+    func body(content: Content) -> some View {
+        content.disabled(isMakingPDF)
+    }
+}
+
 /// A sheet being made into a PDF for its window, with the page it is at. Each PDF has one of its own, so a page
 /// reported late can't bring back the banner of a PDF that is done.
 @MainActor @Observable

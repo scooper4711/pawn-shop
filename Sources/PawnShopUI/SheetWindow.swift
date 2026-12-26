@@ -56,6 +56,7 @@ struct SheetWindow: View {
                 ItemPreview(card: library.card(for: item)) { previewedItem = nil }
             }
         }
+        .environment(\.isMakingPDF, outputTask != nil)
         .focusedSceneValue(\.sheetActions, actions)
         // Saved sheets name the pawns they print, so a device without one can say which is missing.
         .onChange(of: document.sheet.entries, initial: true) { relabel() }
@@ -201,12 +202,10 @@ struct SheetWindow: View {
                        isFromNewerReader: document.isFromNewerReader) { pawnEdit = $0 }
     }
 
-    private var canOutput: Bool { !document.sheet.entries.isEmpty && outputTask == nil }
-
     private var printButton: some View {
         Button { outputRequest = .print } label: { Label("Print", systemImage: "printer") }
             .help("Print the sheet")
-            .disabled(!canOutput)
+            .disabled(!actions.canOutput)
     }
 
     #if os(iOS)
@@ -222,6 +221,8 @@ struct SheetWindow: View {
     private func performPendingOutput() {
         guard let output = pendingOutput else { return }
         pendingOutput = nil
+        // One left from an export whose window never came would keep the next one from showing.
+        exportedPDF = nil
         outputTask = Task {
             defer { (outputTask, pdfProgress) = (nil, nil) }
             await library.waitForPictures(of: output.sheet)
@@ -258,7 +259,8 @@ struct SheetWindow: View {
                      output: { outputRequest = $0 },
                      addCustomPawn: { addingCustomPawn = true },
                      reviewNames: { reviewingNames = true },
-                     canOutput: canOutput)
+                     hasPawns: !document.sheet.entries.isEmpty,
+                     isMakingPDF: outputTask != nil)
     }
 
     /// Updates the sheet's pawn IDs and labels; an unchanged sheet isn't touched, so it isn't marked as edited.
