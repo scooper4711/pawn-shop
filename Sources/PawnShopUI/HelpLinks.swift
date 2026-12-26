@@ -1,6 +1,6 @@
 import Foundation
 
-/// Web pages the app links to: in the Help menu on the Mac and in Settings on iPad.
+/// Web pages the app links to: in the Help menu on the Mac, and in Settings and About on the iPad and iPhone.
 enum HelpLinks {
     // Literal URLs that are known to parse.
     // swiftlint:disable force_unwrapping
