@@ -58,16 +58,19 @@ is a view over it, so the app above it changes little.
   `removeCustomCreature(id:)` and its settings; `removalWarning(for:)` gives the question the app asks first
   (R2.5), naming Turnkeeper and its encounters when `hasMovedIn(.turnkeeper)`, and nil when nothing would be
   deleted.
-- **Importing.** `prepareImport(of:)` is `ArtLibrary.prepare` (off the main thread); `commit(_:)` is the store's
-  `commit(_:location: .kept)`, which claims the PDF, keys and merges its art (by key, then the same name and
-  fingerprint or palette, then nameless art's rules: shared libraries R2.3a) and draws new pictures. Its
+- **Importing.** `prepareImport(of:)` is `ArtLibrary.prepare` (off the main thread); `record(_:)` is the store's
+  `record(_:location: .kept)`, which claims the PDF, keys and merges its art (by key, then the same name and
+  fingerprint or palette, then nameless art's rules: shared libraries R2.3a). It takes a tenth of a second or two on
+  the main thread, so no rename or removal can fall between adding the pawns and reading them back. The new pictures
+  take seconds: `ImportPictureDrawer`, an actor on a queue of its own with its own connection to the store, draws
+  them (#185), and `refresh()` reads their names. `commit(_:)` does both on the calling thread. The store's
   `ArtImportReport` becomes an `ImportReport`; the outlines with no name printed come from the extraction.
   `hasImported` is the store's `contains`, unless the source was read by an older reader.
 - **Reading again** (`ReadingAgain.swift`, R1.7). At launch `LibraryModel` reads again, in the background with
   progress, each PDF whose `readerVersion` is below `PawnExtractor.version`: from the path it was imported from
   (`OwnLibrary.importedFiles`, and `readAgain` for PDFs moved in), where that can be read, pawn PDFs before Battle
   Cards. It never reads the library's own copy: of a deck in two PDFs that is the art alone, and read without its
-  stat blocks the deck's creatures would be taken out. `commitReadAgain` refuses a reading that finds nothing
+  stat blocks the deck's creatures would be taken out. `recordReadAgain` refuses a reading that finds nothing
   where the last one found art, and the summary says so. A PDF whose file can't be reached waits; a PDF another
   app took out of the library is not read.
 - **Following changes** (R2.1). `LibraryModel` observes `SharedLibraryChange` and calls `refresh()`, which reads
@@ -75,7 +78,8 @@ is a view over it, so the app above it changes little.
   (`artEntries(changedSince:)`, `notes(changedSince:)`) and deleted art dropped, so a change doesn't read the
   whole library. A run of changes is read at most twice a second (`changeReadingInterval`): a first sync merges a
   library in over hundreds of changes, and reading it again for each kept the window from answering. On the iPad
-  the app calls `close()` when it goes to the background (shared libraries R5.4).
+  the app calls `close()` when it goes to the background (shared libraries R5.4). Until `open()`, `record` and
+  `refresh` let go of the file again when they are done, since an import goes on there (#185).
 - **Pawn IDs** (R2.14) are the store's: an entry's ID is its first print's `ArtKey`, pawns first, and any print
   key or alias finds it (`artEntry(id:)`), so sheets saved with an old ID still open (`labeled`). Settings kept
   under an old ID move to the art's ID at every reading and after a sync (`carrySettingsOfRekeyedArt`), so the old
@@ -263,8 +267,10 @@ is a view over it, so the app above it changes little.
 
 ## App (`PawnShop`)
 - `DocumentGroup` for `.pawnsheet` (`PawnSheetDocument`, JSON). `LibraryModel` (`@Observable`, main actor) wraps
-  the shared library: imports read each PDF off the main thread (`prepareImport`) and commit on the main
-  thread, one at a time, with progress and a summary afterwards.
+  the shared library: imports read each PDF off the main thread (`prepareImport`), add its pawns on the
+  main thread (`record`) and save their pictures off it (`ImportPictureDrawer`), one PDF at a time, with progress
+  and a summary afterwards (`LibraryModel+Importing.swift`). An import runs until its last picture is saved, and
+  access to the user's files is held until then.
 - Renderers and the figure reader keep only their last few PDFs, pages, figures and pictures (`BoundedCache`:
   8 PDFs, 24 pages, 64 figures of at most 100 MB, 100 MB of pictures), since an open PDF holds on to what it decoded: keeping
   every one took about 1 GB after browsing. Reading a PDF again costs some 20 ms a pawn.

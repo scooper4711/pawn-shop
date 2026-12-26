@@ -21,7 +21,8 @@ final class LibraryModel {
     private(set) var sources: [PawnSource] = []
     /// The items' art from imported item decks, which their cards show.
     private(set) var itemArt: [ItemArtwork] = []
-    private(set) var importProgress: ImportProgress?
+    /// Set by the running import only (`LibraryModel+Importing.swift`).
+    var importProgress: ImportProgress?
     /// The outcome of the last import batch, shown until dismissed.
     var importSummary: String?
     var errorMessage: String?
@@ -40,6 +41,8 @@ final class LibraryModel {
     @ObservationIgnored private(set) var library: PawnLibrary?
     @ObservationIgnored private(set) var renderer: PawnRenderer?
     @ObservationIgnored private(set) var backgroundRenderer: BackgroundRenderer?
+    /// Saves the pictures of imported pawns; nil when the library couldn't be opened.
+    @ObservationIgnored private(set) var pictureDrawer: ImportPictureDrawer?
     /// Makes the PDFs for exporting and printing; nil when the library couldn't be opened.
     @ObservationIgnored private(set) var pdfMaker: SheetPDFMaker?
     /// Hears of other apps' changes to the shared library (R2.1).
@@ -62,6 +65,7 @@ final class LibraryModel {
             self.library = library
             renderer = PawnRenderer(library: library)
             backgroundRenderer = BackgroundRenderer(folders: library.folders)
+            pictureDrawer = ImportPictureDrawer(folders: library.folders)
             pdfMaker = SheetPDFMaker(folders: library.folders) { ItemCardPreferences.apply(to: $0) }
             refresh()
             changeObserver = PawnLibrary.observeChanges { [weak self] in self?.libraryChanged() }
@@ -92,7 +96,7 @@ final class LibraryModel {
         }
     }
 
-    private func readLibraryChanges() {
+    func readLibraryChanges() {
         do {
             if try library?.refresh() == true { refresh() }
         } catch {
@@ -154,86 +158,6 @@ final class LibraryModel {
     func shortSourceTitle(of pawn: Pawn) -> String { library?.shortSourceTitle(of: pawn) ?? "" }
 
     func sourceTitles(of pawn: Pawn) -> [String] { library?.sourceTitles(of: pawn) ?? [] }
-
-    // MARK: Importing
-
-    /// What Import PDF… asks for.
-    static let importPrompt = "Choose Paizo pawn, token, Battle Cards or item deck PDFs, or the folder of an item "
-        + "deck sold as pictures, to add to the library."
-
-    /// Imports every pawn, token, Battle Cards and item deck Scrollkeeper downloaded that isn't in the library yet.
-    func importFromScrollkeeper() {
-        guard let folder = ScrollkeeperFolder().open() else {
-            askForScrollkeeperFolder()
-            return
-        }
-        importScrollkeeperDownloads(in: folder)
-    }
-
-    /// Remembers the folder the user picked for Scrollkeeper's downloads and imports from it. Access to a folder
-    /// chosen on the iPad is held until the app quits, as for a remembered folder (`ScrollkeeperFolder.open()`):
-    /// its files are readable only while it is.
-    func useScrollkeeperFolder(_ folder: URL) {
-        _ = folder.startAccessingSecurityScopedResource()
-        do {
-            try ScrollkeeperFolder().remember(folder)
-        } catch {
-            errorMessage = "Remembering Scrollkeeper's folder failed: \(error.localizedDescription)"
-        }
-        importScrollkeeperDownloads(in: folder)
-    }
-
-    private func importScrollkeeperDownloads(in folder: URL) {
-        let files = ScrollkeeperScanner.artFiles(in: folder)
-        guard !files.isEmpty else {
-            let place = FolderName(url: folder)
-            importSummary = "No pawn, token, Battle Cards or item deck PDFs were found in Scrollkeeper's downloads "
-                + "(\(place.title) · \(place.location))."
-            return
-        }
-        importPDFs(files)
-    }
-
-    /// Imports PDFs one at a time, reading each off the main thread. Files and folders chosen on the iPad are
-    /// readable only while their access is held, so it is held until the imports are done.
-    func importPDFs(_ urls: [URL]) {
-        guard !isImporting, let library else { return }
-        let accessed = urls.filter { $0.startAccessingSecurityScopedResource() }
-        let pending = PawnLibrary.importableFiles(urls).filter { !library.hasImported($0) }
-        guard !pending.isEmpty else {
-            accessed.forEach { $0.stopAccessingSecurityScopedResource() }
-            importSummary = urls.count == 1 ? "That PDF is already in the library."
-                                            : "Those PDFs are already in the library."
-            return
-        }
-        Task {
-            await runImports(pending)
-            accessed.forEach { $0.stopAccessingSecurityScopedResource() }
-        }
-    }
-
-    private func runImports(_ urls: [URL], isReadingAgain: Bool = false) async {
-        var reports: [ImportReport] = []
-        var failures: [String] = []
-        for (index, url) in urls.enumerated() {
-            importProgress = ImportProgress(fileName: url.lastPathComponent, done: index, total: urls.count)
-            do {
-                let prepared = try await Task.detached { try PawnLibrary.prepareImport(of: url) }.value
-                let report = try isReadingAgain ? library?.commitReadAgain(prepared) : library?.commit(prepared)
-                if let report { reports.append(report) }
-            } catch {
-                failures.append("\(url.lastPathComponent): \(error)")
-            }
-            refresh()
-        }
-        importProgress = nil
-        if isReadingAgain {
-            if !failures.isEmpty { importSummary = "Could not read again: \(failures.joined(separator: "; "))." }
-        } else {
-            importSummary = Self.summary(of: reports, failures: failures)
-        }
-        PawnTaggingModel.shared.tagNewPawns()
-    }
 
     // MARK: Editing
 

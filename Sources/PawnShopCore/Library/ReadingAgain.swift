@@ -17,15 +17,20 @@ extension PawnLibrary {
             .sorted { ($0.isBattleCards ? 1 : 0, $0.path) < ($1.isBattleCards ? 1 : 0, $1.path) }
     }
 
-    /// Adds a PDF read again at launch (`commit`). A reading that finds nothing where the last one found art is
-    /// refused and the PDF left as it was: something the reading needs is missing, such as a deck's other PDF.
+    /// Adds a PDF read again at launch and saves its pictures, on the calling thread (`recordReadAgain`).
     @discardableResult
     public func commitReadAgain(_ prepared: PreparedImport) throws -> ImportReport {
+        try drawPictures(of: recordReadAgain(prepared))
+    }
+
+    /// Adds a PDF read again at launch (`record`). A reading that finds nothing where the last one found art is
+    /// refused and the PDF left as it was: something the reading needs is missing, such as a deck's other PDF.
+    public func recordReadAgain(_ prepared: PreparedImport) throws -> RecordedImport {
         let foundBefore = sharedSources[prepared.digest]?.artFound ?? 0
         guard foundBefore == 0 || !prepared.extraction.pawns.isEmpty else {
             throw PawnLibraryError.nothingFoundAgain(prepared.file.lastPathComponent)
         }
-        return try commit(prepared)
+        return try record(prepared)
     }
 
     /// The paths each PDF an older reader read was imported from, by source ID. A PDF moved in counts until it is

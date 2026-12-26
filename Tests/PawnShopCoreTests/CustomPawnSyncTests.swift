@@ -232,7 +232,7 @@ private func conflict(with server: CKRecord) -> CKError {
 
     @Test func closesTheSharedLibraryAfterEachCallInTheBackground() throws {
         try mac.device.addHero()
-        mac.sync.closesLibraryAfterUse = true
+        mac.library.close()
         #expect(mac.sync.pendingChanges().count == 1)
         mac.sendEverything()
         mac.sync.received(FetchedChanges())

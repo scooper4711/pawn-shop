@@ -15,9 +15,6 @@ public final class CustomPawnSync: SyncZoneHandler {
     private var outgoing: [UUID: OutgoingCustomPawn] = [:]
     /// True from a save iCloud had no room for until a fetch or a change here gives a reason to try again.
     private var isStorageFull = false
-    /// True while the app is in the background on the iPad: the shared library is then closed after each call,
-    /// as a suspended app holding its file open is ended (shared libraries R5.4).
-    public var closesLibraryAfterUse = false
     /// Called when records from another device changed the custom pawns.
     public var onChange: (@MainActor () -> Void)?
     /// Why records from another device couldn't all be merged in, the last time; nil when they could.
@@ -156,6 +153,6 @@ public final class CustomPawnSync: SyncZoneHandler {
     }
 
     private func finish() {
-        if closesLibraryAfterUse { library.close() }
+        library.closeAfterUse()
     }
 }
