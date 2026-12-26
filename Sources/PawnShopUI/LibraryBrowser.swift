@@ -34,10 +34,12 @@ struct LibraryBrowser: View {
             Divider()
             if !library.pawnsNeedingNames.isEmpty {
                 NeedsNamesBanner(count: library.pawnsNeedingNames.count, review: reviewNames)
+                    .waitsForPDF()
                 Divider()
             }
             if library.pawns.isEmpty {
                 EmptyLibraryView()
+                    .waitsForPDF()
             } else {
                 grid(results)
             }
@@ -127,6 +129,7 @@ struct LibraryBrowser: View {
                 .fixedSize()
             Button { editing = selectedPawn } label: { Image(systemName: "pencil") }
                 .disabled(selectedPawn == nil)
+                .waitsForPDF()
                 .accessibilityLabel("Edit Pawn")
                 .help("Edit the selected pawn")
             Button("Add to Sheet", action: addSelection)
@@ -152,12 +155,15 @@ struct LibraryBrowser: View {
             Button("Add \(count) to Sheet") { sheet.add(pawn.id, copies: count) }
         }
         Divider()
-        Button("Edit Pawn…") { editing = pawn }
-        Button("Remove from Library", role: .destructive) {
-            let ids = selection.contains(pawn.id) ? selection : [pawn.id]
-            guard let warning = library.removalWarning(for: ids) else { return remove(ids) }
-            removal = PendingRemoval(ids: ids, warning: warning)
+        Group {
+            Button("Edit Pawn…") { editing = pawn }
+            Button("Remove from Library", role: .destructive) {
+                let ids = selection.contains(pawn.id) ? selection : [pawn.id]
+                guard let warning = library.removalWarning(for: ids) else { return remove(ids) }
+                removal = PendingRemoval(ids: ids, warning: warning)
+            }
         }
+        .waitsForPDF()
     }
 
     private func remove(_ ids: Set<UUID>) {

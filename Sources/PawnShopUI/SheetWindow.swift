@@ -11,6 +11,9 @@ struct SheetWindow: View {
     @State private var outputRequest: OutputKind?
     /// The export or print chosen in the options sheet, run once that sheet has closed.
     @State private var pendingOutput: PendingOutput?
+    /// The export or print whose PDF is being made, until it is ready or canceled.
+    @State private var outputTask: Task<Void, Never>?
+    @State private var pdfProgress: SheetPDFProgress?
     @State private var addingCustomPawn = false
     @State private var reviewingNames = false
     @State private var pawnEdit: SheetPawnEdit?
@@ -38,7 +41,14 @@ struct SheetWindow: View {
             showsInspector = isWide
         }
         #endif
-        .overlay(alignment: .bottom) { ImportStatusBanner() }
+        .overlay(alignment: .bottom) {
+            if let pdfProgress {
+                SheetPDFBanner(progress: pdfProgress) { outputTask?.cancel() }
+            } else {
+                ImportStatusBanner()
+            }
+        }
+        .onDisappear { outputTask?.cancel() }
         .overlay {
             if let pawn = previewedPawn.flatMap(library.pawn(id:)) {
                 PawnPreview(pawn: pawn) { previewedPawn = nil }
@@ -46,6 +56,7 @@ struct SheetWindow: View {
                 ItemPreview(card: library.card(for: item)) { previewedItem = nil }
             }
         }
+        .environment(\.isMakingPDF, outputTask != nil)
         .focusedSceneValue(\.sheetActions, actions)
         // Saved sheets name the pawns they print, so a device without one can say which is missing.
         .onChange(of: document.sheet.entries, initial: true) { relabel() }
@@ -194,7 +205,7 @@ struct SheetWindow: View {
     private var printButton: some View {
         Button { outputRequest = .print } label: { Label("Print", systemImage: "printer") }
             .help("Print the sheet")
-            .disabled(document.sheet.entries.isEmpty)
+            .disabled(!actions.canOutput)
     }
 
     #if os(iOS)
@@ -206,13 +217,21 @@ struct SheetWindow: View {
     #endif
 
     /// Writes or prints the sheet as laid out, at 100% scale, once the pictures it lacks have come from iCloud
-    /// or have stopped coming (R10.4).
+    /// or have stopped coming (R10.4). The PDF is made off the main thread (R5.8).
     private func performPendingOutput() {
         guard let output = pendingOutput else { return }
         pendingOutput = nil
-        Task {
+        // One left from an export whose window never came would keep the next one from showing.
+        exportedPDF = nil
+        outputTask = Task {
+            defer { (outputTask, pdfProgress) = (nil, nil) }
             await library.waitForPictures(of: output.sheet)
-            guard let pdf = library.exporter(for: output.sheet)?.pdf() else { return }
+            guard !Task.isCancelled, let maker = library.pdfMaker,
+                  let drawing = library.exporter(for: output.sheet)?.drawing() else { return }
+            let progress = SheetPDFProgress(pageCount: drawing.pageCount)
+            pdfProgress = progress
+            let made = await maker.pdf(of: drawing) { page in Task { @MainActor in progress.page = page } }
+            guard let pdf = made, !Task.isCancelled else { return }
             let ready = ReadyOutput(kind: output.kind, pdf: pdf, paper: output.sheet.settings.paper)
             if pdf.undrawn.isEmpty { deliver(ready) } else { questionedOutput = ready }
         }
@@ -240,7 +259,8 @@ struct SheetWindow: View {
                      output: { outputRequest = $0 },
                      addCustomPawn: { addingCustomPawn = true },
                      reviewNames: { reviewingNames = true },
-                     hasPawns: !document.sheet.entries.isEmpty)
+                     hasPawns: !document.sheet.entries.isEmpty,
+                     isMakingPDF: outputTask != nil)
     }
 
     /// Updates the sheet's pawn IDs and labels; an unchanged sheet isn't touched, so it isn't marked as edited.

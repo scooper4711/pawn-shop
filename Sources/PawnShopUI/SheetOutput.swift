@@ -17,6 +17,10 @@ struct SheetActions {
     let addCustomPawn: () -> Void
     let reviewNames: () -> Void
     let hasPawns: Bool
+    /// True while a PDF of the sheet is being made; nothing that opens a form is offered then (`waitsForPDF`).
+    let isMakingPDF: Bool
+
+    var canOutput: Bool { hasPawns && !isMakingPDF }
 }
 
 extension FocusedValues {
@@ -100,13 +104,13 @@ struct SheetFileCommands: Commands {
         CommandGroup(replacing: .printItem) {
             Button("Page Setup…") { actions?.pageSetup() }
                 .keyboardShortcut("p", modifiers: [.command, .shift])
-                .disabled(actions == nil)
+                .disabled(actions?.isMakingPDF != false)
             Button("Export PDF…") { actions?.output(.export) }
                 .keyboardShortcut("e")
-                .disabled(actions?.hasPawns != true)
+                .disabled(actions?.canOutput != true)
             Button("Print…") { actions?.output(.print) }
                 .keyboardShortcut("p")
-                .disabled(actions?.hasPawns != true)
+                .disabled(actions?.canOutput != true)
         }
     }
 }
