@@ -43,7 +43,6 @@ extension LibraryModel {
     /// Lets syncing close the shared library after each use while the app is in the background on the iPad, and
     /// keep it open again once it is back.
     func syncClosed(_ isClosed: Bool) {
-        customPawnSync?.closesLibraryAfterUse = isClosed
         Task {
             if isClosed {
                 await sync?.close()
@@ -55,6 +54,7 @@ extension LibraryModel {
 
     /// Back in the foreground on the iPad: reads what changed meanwhile, and syncing keeps the library open.
     func open() {
+        library?.open()
         syncClosed(false)
         libraryChanged()
     }

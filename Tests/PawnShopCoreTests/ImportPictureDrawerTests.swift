@@ -122,6 +122,36 @@ import Testing
         #expect(library.pawns.count == 2 && namedPictures(of: library).isEmpty)
     }
 
+    /// True while this process has the shared library's database open.
+    private func isOpen(_ library: PawnLibrary) -> Bool {
+        let database = library.folders.shared.appendingPathComponent("Library.sqlite").resolvingSymlinksInPath().path
+        return (0..<getdtablesize()).contains { descriptor in
+            var path = [CChar](repeating: 0, count: Int(MAXPATHLEN))
+            guard fcntl(descriptor, F_GETPATH, &path) == 0 else { return false }
+            return URL(fileURLWithPath: String(cString: path)).resolvingSymlinksInPath().path == database
+        }
+    }
+
+    @Test func anImportGoingOnInTheBackgroundLetsGoOfTheLibraryAfterEachStep() async throws {
+        let library = try library()
+        #expect(isOpen(library))
+        let recorded = try record(in: library)
+        library.close()
+        try await drawer(for: library).draw(recorded)
+        #expect(!isOpen(library))
+        try library.refresh()
+        #expect(!isOpen(library) && namedPictures(of: library).count == 2)
+
+        // The next file of the same import, and what another app changes meanwhile.
+        _ = try record(in: library)
+        #expect(!isOpen(library))
+        #expect(try !library.refresh() && !isOpen(library))
+
+        library.open()
+        try library.refresh()
+        #expect(isOpen(library))
+    }
+
     @Test func aPDFImportedBeforeHasNoPicturesToDraw() async throws {
         let library = try library()
         try library.importPDF(at: box())

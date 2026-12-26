@@ -78,7 +78,8 @@ is a view over it, so the app above it changes little.
   (`artEntries(changedSince:)`, `notes(changedSince:)`) and deleted art dropped, so a change doesn't read the
   whole library. A run of changes is read at most twice a second (`changeReadingInterval`): a first sync merges a
   library in over hundreds of changes, and reading it again for each kept the window from answering. On the iPad
-  the app calls `close()` when it goes to the background (shared libraries R5.4).
+  the app calls `close()` when it goes to the background (shared libraries R5.4). Until `open()`, `record` and
+  `refresh` let go of the file again when they are done, since an import goes on there (#185).
 - **Pawn IDs** (R2.14) are the store's: an entry's ID is its first print's `ArtKey`, pawns first, and any print
   key or alias finds it (`artEntry(id:)`), so sheets saved with an old ID still open (`labeled`). Settings kept
   under an old ID move to the art's ID at every reading and after a sync (`carrySettingsOfRekeyedArt`), so the old

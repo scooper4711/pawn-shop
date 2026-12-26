@@ -74,6 +74,7 @@ extension PawnLibrary {
     /// pictures are left to an `ImportPictureDrawer`, since saving them takes seconds (#185); the pawns can be shown
     /// and printed without, as they are drawn from the PDF.
     public func record(_ prepared: PreparedImport) throws -> RecordedImport {
+        defer { closeAfterUse() }
         let wasRead = sharedSources[prepared.digest] != nil
         // A deck sold as pictures isn't a PDF: its items' pictures are kept on their own, not the folder.
         let location: SourceLocation = Self.isFolder(prepared.file) ? .referenced(try FileReference(prepared.file))

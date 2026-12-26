@@ -60,6 +60,8 @@ public final class PawnLibrary {
     var printKeys: [UUID: UUID] = [:]
     /// Pawns by ID, as indexes into `pawns`.
     var pawnIndexes: [UUID: Int] = [:]
+    /// True while the app is in the background on the iPad (`close()`).
+    var closesAfterUse = false
     /// Pawns whose notes changed and aren't saved yet (`setTags`, `setSuggestedName`).
     var unsavedNotes: Set<UUID> = []
 
@@ -128,6 +130,7 @@ public final class PawnLibrary {
     /// notes and custom creatures changed, and those deleted. False when nothing changed.
     @discardableResult
     public func refresh() throws -> Bool {
+        defer { closeAfterUse() }
         let changes = try shared.changes(since: counter)
         guard !changes.isEmpty else { return false }
         for entry in try shared.artEntries(changedSince: counter) { entries[entry.id] = entry }
@@ -242,6 +245,17 @@ extension PawnLibrary {
     }
 
     /// Lets go of the shared library's file, as the app goes to the background on the iPad (shared libraries R5.4);
-    /// the next read or write opens it again.
-    public func close() { shared.close() }
+    /// the next read or write opens it again. Until `open()`, `record` and `refresh` let go of it once they are done:
+    /// an import goes on in the background, and nobody would close the file after it (#185).
+    public func close() {
+        closesAfterUse = true
+        shared.close()
+    }
+
+    /// Back in the foreground: keeps the file open again after the next read or write.
+    public func open() { closesAfterUse = false }
+
+    func closeAfterUse() {
+        if closesAfterUse { shared.close() }
+    }
 }
