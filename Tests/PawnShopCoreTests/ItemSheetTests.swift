@@ -47,7 +47,7 @@ import ArtExtractionTestSupport
         }
         #expect(names.sorted() == ["Healing Potion (Minor)", "Healing Potion (Minor)", "Healing Potion (Minor)",
                                    "missing"])
-        let pdf = try #require(PDFDocument(data: exporter.pdfData()))
+        let pdf = try #require(PDFDocument(data: exporter.pdf().data))
         #expect(pdf.pageCount == 1 && pdf.string?.contains("POTION") == true)
         #expect(pdf.string?.contains("Missing item") == true)
     }

@@ -56,7 +56,7 @@ import ArtExtractionTestSupport
             return nil
         }
         #expect(shown == placed.map(\.card))
-        let pdf = try #require(PDFDocument(data: exporter.pdfData()))
+        let pdf = try #require(PDFDocument(data: exporter.pdf().data))
         let text = (0..<pdf.pageCount).compactMap { pdf.page(at: $0)?.string }.joined(separator: " ")
         #expect(text.contains("SPELL 4") && text.contains("Card 1 of \(cards)") && text.contains("Card 2 of \(cards)"))
     }

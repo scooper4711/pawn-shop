@@ -15,15 +15,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A pencil button edits the pawn selected in the library
 - A slider in Edit Pawn makes the figure on a pawn from a pawn sheet smaller or larger than Paizo printed it, and shows the pawn as it will print
 - About on the iPad shows Pawn Shop's version and build, which you can copy into a message
+- Before printing or exporting, Pawn Shop says which pawns it can't draw, such as one whose picture isn't on this device. Before, they came out blank or gray without a word
 
 ### Changed
 - Pawns from pawn sheets print, and show in the library, as the figure alone on white, where and as large as on Paizo's pawn, with the name over its foot. Sheets you saved print this way too when you open them here; Pawn Shop 2.2.0 still prints them as before
 - The Mac disk image no longer checks GitHub for new versions: Pawn Shop comes from the App Store and TestFlight, which keep it up to date
 - Items opens showing every item, not only consumables, so a search finds weapons, armor and gear too
 - A new sheet starts on A4 or US Letter, whichever your region uses. On the Mac, the paper you last chose in Page Setup still comes first
+- On the iPhone, and in a narrow window on the iPad, a sheet with pawns or items on it opens on its Sheet tab. An empty one still opens on Browse
 
 ### Fixed
 - 18 item and spell cards print text they lacked, such as Horn of Plenty and the thaumaturge's implements
+- On the iPad and iPhone, Paste Image is the system's Paste button, which doesn't ask first. When the clipboard's image can't be read, Add Custom Pawn says so. Before, nothing happened
+- On the iPad and iPhone, Settings keeps a tagging server or model you typed when you go back without pressing Return
+- The buttons in Add Custom Pawn and Edit Pawn go below each other in the largest text sizes. Before, a label could break inside a word
 - The ORC and OGL license notices in About name every source book the item and spell cards come from
 - On the iPhone, the Library button stays when a sheet saves itself. Before, it went away about 15 seconds after a change, until you opened the sheet again; it's now beside Print
 - An open sheet's page shows a pawn's new name or picture right after Edit Pawn; printing already did

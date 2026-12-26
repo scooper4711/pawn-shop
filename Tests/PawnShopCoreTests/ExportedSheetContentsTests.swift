@@ -103,7 +103,7 @@ import Testing
         let renderer = PawnRenderer(library: library)
         renderer.printsCardBackgrounds = false
         let exporter = SheetExporter(sheet: sheet, library: library, renderer: renderer)
-        return PDFContents(exporter.pdfData { page in page.map { _ in content } })
+        return PDFContents(exporter.pdf { page in page.map { _ in content } }.data)
     }
 
     /// A pawn with red art, its neighbor with blue art, and a line at the page's foot.

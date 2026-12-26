@@ -40,26 +40,39 @@ public struct SheetExporter {
     }
 
     /// A PDF of the sheet at 100% scale, one page per layout page, on the sheet's paper. It holds only what the
-    /// pages show (`FlatArt`), since it is passed on to other people.
-    public func pdfData() -> Data {
-        pdfData(showing: contents(of:))
+    /// pages show (`FlatArt`), since it is passed on to other people, and comes with the pawns it couldn't draw.
+    public func pdf() -> ExportedSheet {
+        pdf(showing: contents(of:))
     }
 
-    func pdfData(showing contents: ([PlacedStrip]) -> [PlacedContent]) -> Data {
+    func pdf(showing contents: ([PlacedStrip]) -> [PlacedContent]) -> ExportedSheet {
         let data = NSMutableData()
         var mediaBox = CGRect(origin: .zero, size: sheet.settings.paper.paperSize)
         guard let consumer = CGDataConsumer(data: data as CFMutableData),
               let context = CGContext(consumer: consumer, mediaBox: &mediaBox, nil)
-        else { return Data() }
-        renderer.flatArt = FlatArt()
+        else { return ExportedSheet(data: Data(), undrawn: UndrawnPawns()) }
+        let flatArt = FlatArt()
+        renderer.flatArt = flatArt
         defer { renderer.flatArt = nil }
         for page in layout().pages {
             context.beginPDFPage(nil)
-            draw(contents(page), at: page, in: context)
+            let shown = contents(page)
+            addMissingPawns(among: shown, at: page, to: &flatArt.undrawn)
+            draw(shown, at: page, in: context)
             context.endPDFPage()
         }
         context.closePDF()
-        return data as Data
+        return ExportedSheet(data: data as Data, undrawn: flatArt.undrawn)
+    }
+
+    /// Adds the pawns the library doesn't have, which print as placeholders, by the names the sheet knows.
+    private func addMissingPawns(among contents: [PlacedContent], at page: [PlacedStrip],
+                                 to undrawn: inout UndrawnPawns) {
+        for (placed, content) in zip(page, contents) {
+            guard case .pawn(.missing) = content, let entry = sheet.entries.first(where: { $0.id == placed.entryID })
+            else { continue }
+            undrawn.add(entry.name ?? entry.label?.name ?? SheetEntry.missingPawn, id: entry.pawnID ?? entry.id)
+        }
     }
 
     /// Draws one layout page's strips and cards into `context`, in page coordinates.

@@ -6,7 +6,7 @@ extension PawnRenderer {
     /// Draws one face of a pawn upright, filling `rect`: its art, then the name Pawn Shop prints on it.
     public func drawFace(of pawn: Pawn, side: PawnSide, in rect: CGRect, context: CGContext) {
         if let flatArt {
-            flatArt.drawFace([pawn, side] as [AnyHashable], in: rect, context: context) { bitmap in
+            flatArt.drawFace(FlatArt.Face(pawn: pawn, side: side), in: rect, context: context) { bitmap in
                 self.drawArt(of: pawn, side: side, in: rect, context: bitmap)
             }
         } else {
@@ -60,6 +60,8 @@ extension PawnRenderer {
         if let image = image(folders.custom.appendingPathComponent(art.imageFile)) {
             context.interpolationQuality = .high
             context.draw(image, in: art.framing.rect(for: CGSize(width: image.width, height: image.height), in: rect))
+        } else {
+            flatArt?.artIsMissing()
         }
         context.restoreGState()
     }

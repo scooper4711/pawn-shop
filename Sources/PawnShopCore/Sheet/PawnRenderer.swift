@@ -169,7 +169,7 @@ public final class PawnRenderer {
 
     func drawPDFFace(_ face: PawnFace, sourceID: String, in rect: CGRect, context: CGContext) {
         guard let page = document(sourceID)?.page(at: face.pageIndex + 1) else {
-            drawPlaceholder(in: rect, context: context)
+            drawMissingArt(in: rect, context: context)
             return
         }
         context.concatenate(face.transform(into: rect))
@@ -225,6 +225,12 @@ public final class PawnRenderer {
     public static func nameLayout(for name: String, in rect: CGRect) -> NameLayout {
         NameLayout.fit(name.uppercased(), width: rect.width * nameWidthFraction,
                        fontSize: rect.height * nameBandFraction * 0.6)
+    }
+
+    /// A placeholder for a pawn's art that isn't there, which an export then names (`UndrawnPawns`).
+    func drawMissingArt(in rect: CGRect, label: String = SheetEntry.missingPawn, context: CGContext) {
+        flatArt?.artIsMissing()
+        drawPlaceholder(in: rect, label: label, context: context)
     }
 
     func drawPlaceholder(in rect: CGRect, label: String = SheetEntry.missingPawn, context: CGContext) {

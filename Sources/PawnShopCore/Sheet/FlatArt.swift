@@ -13,6 +13,12 @@ final class FlatArt {
     static let itemArtDensity: CGFloat = 300
     static let jpegQuality = 0.9
 
+    /// One side of a pawn.
+    struct Face: Hashable {
+        let pawn: Pawn
+        let side: PawnSide
+    }
+
     /// What each picture shows; a pawn that is on the sheet five times goes into the PDF once.
     private struct Key: Hashable {
         let art: AnyHashable
@@ -20,13 +26,23 @@ final class FlatArt {
     }
 
     private var pictures: [Key: CGImage] = [:]
+    /// The pawns whose art couldn't be drawn, as whoever draws it says (`artIsMissing`).
+    var undrawn = UndrawnPawns()
+    private var isArtMissing = false
 
-    /// Draws a face's art, on white, into `rect` of `context` as one picture.
-    func drawFace(_ art: AnyHashable, in rect: CGRect, context: CGContext, draw: (CGContext) -> Void) {
-        let picture = picture(of: art, in: rect) {
+    /// Draws the art of a pawn's face, on white, into `rect` of `context` as one picture.
+    func drawFace(_ face: Face, in rect: CGRect, context: CGContext, draw: (CGContext) -> Void) {
+        isArtMissing = false
+        let picture = picture(of: face, in: rect) {
             Self.bitmap(of: rect, density: Self.faceDensity, isOpaque: true, draw: draw).flatMap(Self.compressed)
         }
+        if picture == nil || isArtMissing { undrawn.add(face.pawn.name, id: face.pawn.id) }
         Self.place(picture, in: rect, context: context)
+    }
+
+    /// Says that the face being drawn lacks its art, such as a file that isn't on the device.
+    func artIsMissing() {
+        isArtMissing = true
     }
 
     /// Draws an item's art, on nothing, into `rect` of `context` as one picture.
