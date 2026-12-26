@@ -23,6 +23,7 @@ extension AboutInfo {
         ],
         // A literal URL that is known to parse.
         // swiftlint:disable:next force_unwrapping
-        contactURL: URL(string: "https://github.com/scooper4711/pawn-shop/issues")!
+        contactURL: URL(string: "https://github.com/scooper4711/pawn-shop/issues")!,
+        privacyURL: HelpLinks.privacyPolicy
     )
 }

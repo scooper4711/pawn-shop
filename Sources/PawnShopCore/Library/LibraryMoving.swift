@@ -23,7 +23,7 @@ extension PawnLibrary {
         own.importedFiles.merge(plan.importedFiles) { current, _ in current }
         own.readAgain.merge(plan.readAgain) { current, _ in current }
         try own.save(to: folder)
-        try shared.moveIn(plan.move)
+        _ = try shared.moveIn(plan.move)
         try retire(index)
     }
 

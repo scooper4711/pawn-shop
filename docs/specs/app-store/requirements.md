@@ -17,7 +17,7 @@ are tabletop-kit's `scripts/package-appstore.sh` (its `appstore-build` spec).
 
 ## R2 Privacy
 - R2.1 A privacy manifest ships in the bundle: no tracking, no data collected, user defaults and file attributes.
-- R2.2 `PRIVACY.md` is the privacy policy, linked from the Help menu.
+- R2.2 `PRIVACY.md` is the privacy policy, linked from the Help menu and from About.
 
 ## R3 Review
 - R3.1 `APP-STORE-REVIEW.md` holds the review notes, with a use named for every entitlement. The file is kept out of the

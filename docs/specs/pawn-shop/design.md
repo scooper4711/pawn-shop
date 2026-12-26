@@ -330,7 +330,7 @@ is a view over it, so the app above it changes little.
   PNG files a few seconds after launch (drawing its own views needs no screen-recording access; glass panels
   come out blank in window drawings, hence the separate panels).
 - The About panel is Tabletop Kit's (`AppNotices`): `AboutCommands` replaces the app menu's About item and
-  `AboutInfo.pawnShop` (`About.swift`) fills in the app's name, credits and contact link.
+  `AboutInfo.pawnShop` (`About.swift`) fills in the app's name, credits, contact link and privacy policy link.
 
 ## Syncing (`PawnShopCore/Sync`, R10)
 The shared art library syncs itself: tabletop-kit's `TablesideSync` puts a `CKSyncEngine` on the store
