@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - 18 item and spell cards print text they lacked, such as Horn of Plenty and the thaumaturge's implements
+- Item and spell cards no longer say "save" or "check" twice, as in "a basic Reflex save save"; about 200 cards did
 - Adding a large PDF no longer makes the app stand still for some seconds once it has been read
 - An item deck sold as pictures whose card names can't be read says so when you import it, and can be imported again. Before, it counted as read and brought no items
 - On the iPad and iPhone, Paste Image is the system's Paste button, which doesn't ask first. When the clipboard's image can't be read, Add Custom Pawn says so. Before, nothing happened
