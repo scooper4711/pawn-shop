@@ -232,6 +232,7 @@ make icon     # redraws Resources/AppIcon.icns and the iPad's icon
 make ipad-simulator # builds the iPad app and starts it in a simulator
 make ipad-install   # builds the iPad app and installs it on a connected iPad
 make ipad-uitests   # runs the iPad UI tests, which screenshot both orientations
+make iphone-uitests # runs the same tests on an iPhone simulator
 ```
 
 The iPad app is `ios/PawnShop.xcodeproj` (scheme `PawnShop-iPad`); it bundles `Generated/` like the Mac app. To
