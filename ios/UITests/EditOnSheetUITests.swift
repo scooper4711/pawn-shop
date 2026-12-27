@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 /// Edit on This Sheet, in a library made for the test with one custom pawn.
@@ -23,7 +24,11 @@ final class EditOnSheetUITests: XCTestCase {
     }
 
     /// The form was made anew at each save, and forgot what had been typed (#168).
-    @MainActor func testTypingOutlastsTheSheetSavingItself() {
+    @MainActor func testTypingOutlastsTheSheetSavingItself() throws {
+        try XCTSkipIf(isPhone, """
+        On an iPhone, XCTest takes seconds to find each button and types 15 seconds or more after the change, when the \
+        sheet has saved. The form hangs on the window on both devices, so the iPad's run covers it.
+        """)
         // The sheet's list shows beside the page only in a wide window.
         XCUIDevice.shared.orientation = .landscapeLeft
         let field = app.textFields["Name"].firstMatch
@@ -50,6 +55,33 @@ final class EditOnSheetUITests: XCTestCase {
         app.buttons["Save"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts[typed ?? ""].firstMatch.waitForExistence(timeout: 5),
                       "The sheet's list doesn't show the new name")
+    }
+
+    /// The iPhone has the sheet's list on a tab of its own.
+    @MainActor func testEditingFromTheSheetTab() throws {
+        try XCTSkipUnless(isPhone, "The iPad shows columns, not tabs")
+        app.launch()
+        app.openSheet()
+        app.staticTexts["Test Goblin"].firstMatch.doubleTap()
+        app.tabBars.buttons["Sheet"].tap()
+        let options = app.buttons["Options for Test Goblin"].firstMatch
+        // The sheet may hold what earlier tests added, above this pawn.
+        for _ in 0..<8 where !(options.exists && options.isHittable) { scrollTheSheetsList() }
+        let field = app.textFields["Name"].firstMatch
+        typeName(in: field)
+        let typed = field.value as? String ?? ""
+        XCTAssertNotEqual(typed, "Test Goblin", "Nothing was typed")
+        app.buttons["Save"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts[typed].firstMatch.waitForExistence(timeout: 5),
+                      "The sheet's list doesn't show the new name")
+    }
+
+    private var isPhone: Bool { UIDevice.current.userInterfaceIdiom == .phone }
+
+    /// The list is the upper half of the tab.
+    @MainActor private func scrollTheSheetsList() {
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.42))
+        start.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.25)))
     }
 
     /// Leaves the try and its time in the result bundle, where CI reads them for the log: a pass doesn't say otherwise

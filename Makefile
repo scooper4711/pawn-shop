@@ -1,4 +1,4 @@
-.PHONY: build test lint lint-staged hooks coverage items app run install dmg appstore icon ipad-install ipad-simulator ipad-uitests clean
+.PHONY: build test lint lint-staged hooks coverage items app run install dmg appstore icon ipad-install ipad-simulator ipad-uitests iphone-uitests clean
 
 build:
 	swift build
@@ -64,6 +64,10 @@ UITESTS = .build/checkouts/tabletop-kit/scripts/run-ipad-uitests.sh
 ipad-uitests:
 	swift package resolve
 	$(UITESTS) ios/PawnShop.xcodeproj PawnShop-iPad PawnShopUITests CODE_SIGNING_ALLOWED=NO TABLESIDE_SYNC_CONTAINER=
+
+# The same tests in an iPhone simulator. IPAD_SIMULATOR names another one, such as "iPhone SE (3rd generation)".
+iphone-uitests: export SIMULATOR_FAMILY = iPhone
+iphone-uitests: ipad-uitests
 
 # Archives the app for the App Store and exports build/ipad/export/*.ipa, versioned from git. Upload it with
 # `make testflight`.

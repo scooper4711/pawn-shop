@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 /// Opening a sheet from the system's document browser, shared by the UI tests (#121).
@@ -11,7 +12,26 @@ extension XCUIApplication {
     /// document with "Unable to Import Document" yet make it anyway: it shows in Recents some seconds later. Its
     /// cell is in the accessibility tree before it is drawn, so it is tapped only once it can be hit, and again
     /// if the sheet doesn't open.
+    ///
+    /// An iPhone on its side starts the app again upright, and is turned back once the sheet is open: on its side, two
+    /// buttons are called "Create Document", and a tap may make no sheet. Turning it is not enough, since the list of
+    /// recent sheets then covers the button.
     func openSheetFromBrowser() {
+        let device = XCUIDevice.shared
+        let orientation = device.orientation
+        guard UIDevice.current.userInterfaceIdiom == .phone, orientation.isLandscape else {
+            openSheetFromBrowserAsHeld()
+            return
+        }
+        terminate()
+        device.orientation = .portrait
+        launch()
+        openSheetFromBrowserAsHeld()
+        XCTAssertTrue(buttons["Print"].firstMatch.waitForExistence(timeout: Self.sheetOpening), debugDescription)
+        device.orientation = orientation
+    }
+
+    private func openSheetFromBrowserAsHeld() {
         let create = buttons["Create Document"]
         guard create.waitForExistence(timeout: 10) else { return }
         let existing = cells.matching(NSPredicate(format: "identifier CONTAINS '.pawnsheet'")).firstMatch
