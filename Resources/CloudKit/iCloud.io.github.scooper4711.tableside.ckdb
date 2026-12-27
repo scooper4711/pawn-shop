@@ -1,0 +1,9 @@
+DEFINE SCHEMA
+
+    // What Pawn Shop itself writes to the suite's container (CustomPawnRecordCoder).
+    // The shared library's records are in tabletop-kit's own file.
+    RECORD TYPE CustomPawn (
+        format          INT64,
+        payload         BYTES,
+        title           STRING
+    );
