@@ -1,0 +1,3 @@
+DEFINE SCHEMA
+
+    // No record types: this container holds only documents, the sheets in the Pawn Shop folder of iCloud Drive.
