@@ -46,7 +46,7 @@ private struct SchemaFile {
         let sources = repository.appending(path: "Sources")
         let files = try FileManager.default.subpathsOfDirectory(atPath: sources.path).filter { $0.hasSuffix(".swift") }
         let makers = try files.filter { file in
-            try String(contentsOf: sources.appending(path: file), encoding: .utf8).contains("CKRecord(recordType:")
+            try String(contentsOf: sources.appending(path: file), encoding: .utf8).contains("(recordType:")
         }
         #expect(makers == ["PawnShopCore/Sync/CustomPawnRecordCoder.swift"],
                 "A new record type needs a sample in this suite and its fields in Resources/CloudKit.")
