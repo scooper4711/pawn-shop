@@ -1,6 +1,6 @@
 # Pawn Shop Privacy Policy
 
-Effective December 26, 2026. This policy covers Pawn Shop for Mac, iPad and iPhone.
+Effective December 29, 2026. This policy covers Pawn Shop for Mac, iPad and iPhone.
 
 **Pawn Shop collects no data.** It has no account, no analytics, no advertising, no tracking and no third-party
 code that reports anything. Nothing you do in the app is sent to the developer or anyone else. The only network
@@ -25,9 +25,11 @@ not uploaded. Turnkeeper and Field Guide, the developer's other apps, share this
 
 Only you can read your private iCloud database. The developer cannot see it, and Apple's privacy policy covers how
 Apple stores it. To stop syncing, turn iCloud off for Pawn Shop in your device's settings. To delete what was
-uploaded, use Manage Storage in your device's iCloud settings; Pawn Shop then stops syncing on that device until
-you turn it back on in Settings › Sync. The custom creatures and artwork there are the ones Turnkeeper and Field
-Guide use too.
+uploaded, use iCloud storage in your Apple Account settings. The library is not under Pawn Shop's own entry there,
+which is for the sheets in your iCloud Drive: Pawn Shop keeps the library in one place with Turnkeeper and Field
+Guide, and that entry may carry Field Guide's name. Deleting it also removes Turnkeeper's campaigns from iCloud,
+with the custom creatures and artwork the three apps share. Pawn Shop then stops syncing on that device until you
+turn it back on in Settings › Sync.
 
 Deleting the app from an iPad or an iPhone deletes its data from that device, except the library it shares with the
 developer's other apps, which stays while one of those is installed. What is in iCloud stays there.
