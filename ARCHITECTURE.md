@@ -198,23 +198,23 @@ have a part in `PawnShopUI`; the tables below say which.
 `PawnLibrary` is a view over the shared library, plus what only Pawn Shop knows. An arrow means "calls or reads".
 
 ```mermaid
-flowchart TB
+flowchart LR
+    drawer["ImportPictureDrawer"]
     importing["Importing and reading again"]
     editing["Editing and custom pawns"]
     moving["Moving old libraries in"]
     search["Search"]
+    shared["SharedLibrary, from the kit"]
     library["PawnLibrary: the pawns in memory"]
     own["OwnLibrary: pawn-shop.json"]
-    shared["SharedLibrary, from the kit"]
-    drawer["ImportPictureDrawer"]
 
+    drawer --> shared
+    library --> shared
+    library --> own
     importing --> library
     editing --> library
     moving --> library
     search --> library
-    library --> own
-    library --> shared
-    drawer --> shared
 ```
 
 | Part | Module | Responsible for |
@@ -236,23 +236,23 @@ reason. More: [the design, "Library"](docs/specs/pawn-shop/design.md).
 
 ### Sheet: from a list to pages
 
-A sheet becomes a drawing on the main thread, and a PDF on another. An arrow means "uses".
+A sheet becomes a drawing on the main thread, and a PDF on another. An arrow means "uses"; not drawn is that
+`SheetExporter` asks a `PawnRenderer` for sizes.
 
 ```mermaid
 flowchart TB
     maker["SheetPDFMaker: a queue of its own"]
+    exporter["SheetExporter"]
     drawing["SheetDrawing: a fixed copy"]
     renderer["PawnRenderer"]
-    exporter["SheetExporter"]
     sheet["PawnSheet: entries and settings"]
     layout["SheetLayout: strips on pages"]
     library["PawnLibrary"]
 
-    maker --> drawing
     maker --> renderer
+    maker --> drawing
     drawing --> renderer
     exporter --> drawing
-    exporter --> renderer
     exporter --> sheet
     exporter --> layout
     exporter --> library
@@ -272,27 +272,38 @@ flowchart TB
 
 ### Sheet: drawing a strip or a card
 
-Only `PawnRenderer` draws pawns, all of it in the core. An arrow means "uses".
+Only `PawnRenderer` draws, all of it in the core. In both diagrams an arrow means "uses".
+
+**A pawn's strip:**
 
 ```mermaid
-flowchart TB
+flowchart LR
     renderer["PawnRenderer"]
     figures["FigureReader: figures in PDFs"]
     flat["FlatArt: only what shows"]
     name["NameLayout: the name's lines"]
-    layout["ItemCardLayout: text over cards"]
-    painter["ItemCardPainter"]
-    look["ItemCardStyle: frame and fonts"]
-    text["ItemCardText"]
 
     renderer --> figures
     renderer --> flat
     renderer --> name
-    renderer --> layout
+```
+
+**An item's card,** whose art goes through `FlatArt` too:
+
+```mermaid
+flowchart TB
+    renderer["PawnRenderer"]
+    painter["ItemCardPainter"]
+    layout["ItemCardLayout: text over cards"]
+    name["NameLayout"]
+    look["ItemCardStyle: frame and fonts"]
+    text["ItemCardText"]
+
     renderer --> painter
+    renderer --> layout
+    painter --> name
     painter --> look
     painter --> text
-    painter --> name
     layout --> text
 ```
 
@@ -467,11 +478,16 @@ sequenceDiagram
 | A sheet | A `.pawnsheet` file, JSON, wherever the user saves it | Sheet (`SheetFile`) | Older builds, other people's Pawn Shop; Turnkeeper writes one |
 | Pictures of a sheet's pages | `previewPages` in the same file | `SheetPreviewFile` | The Quick Look extensions |
 | The library from before the shared one | `library.json`, renamed `library.json.moved` | Library, read once | Nobody |
-| Scrollkeeper's folder, when picked by hand | `UserDefaults`: `scrollkeeperFolderBookmark` | Library | Older builds |
-| Tagging: on or off, model, address | `UserDefaults`: `tagsPawns`, `TaggingModel`, `OllamaURL` | Library, set by the screens | Older builds |
-| How cards print; the pane last shown | `UserDefaults`: `itemArtOpacity`, `printsCardBackgrounds`, `smallestCardTextSize`, `libraryPane` | The screens | Older builds |
-| The Mac's last page setup | `UserDefaults`, through the kit's `PageSetupStore` | Sheet | Older builds |
+| What the user chose in the app | `UserDefaults` | Named below | Older builds |
 | Items, spells, card art, fonts | `Generated`, inside the app | `ItemImport` writes, Items and Sheet read | Nobody |
+
+The names in `UserDefaults`:
+
+- **Library:** `scrollkeeperFolderBookmark`, the folder picked by hand; `tagsPawns`, `TaggingModel` and `OllamaURL`, set
+  in the tagging settings.
+- **Sheet:** the Mac's last page setup, through the kit's `PageSetupStore`.
+- **The screens:** `itemArtOpacity`, `printsCardBackgrounds` and `smallestCardTextSize`, how cards print; `libraryPane`,
+  the pane last shown.
 
 ## Where it should go
 
