@@ -30,11 +30,11 @@ flowchart TB
 
     pdfs --> app
     scrollkeeper --> app
-    turnkeeper -- "asks for a sheet" --> app
+    turnkeeper --> app
     app <--> library
     app <--> sheets
     app --> paper
-    app <-- "art out, keywords back" --> ollama
+    app <--> ollama
     library <--> icloud
     sheets <--> icloud
 ```
@@ -48,7 +48,8 @@ flowchart TB
   ([Scrollkeeper's shared folder](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#scrollkeepers-shared-folder)).
 - **Turnkeeper** asks for a sheet with a link on the Mac, and with a `.pawnsheet` file on the iPad and iPhone
   ([Pawns to print](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#pawns-to-print)).
-- **Ollama** runs a vision model on the user's own computer or network, only when turned on.
+- **Ollama** runs a vision model on the user's own computer or network. It gets a pawn's art and answers with keywords,
+  only when turned on.
 
 What the kit does for it:
 
@@ -394,14 +395,12 @@ flowchart TB
 ```mermaid
 sequenceDiagram
     participant Model as LibraryModel
-    participant Reader as Kit's reader
     participant Library as PawnLibrary
     participant Shared as Shared library
     participant Drawer as ImportPictureDrawer
 
-    Model->>Reader: read the PDF, off the main thread
-    Reader-->>Model: the pawns found
-    Model->>Library: record them
+    Note over Model: The kit reads the PDF, off the main thread
+    Model->>Library: record the pawns found
     Library->>Shared: add the art, keep a copy of the PDF
     Library->>Shared: what changed?
     Library-->>Model: a report, and the pictures to draw
