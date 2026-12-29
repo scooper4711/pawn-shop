@@ -5,15 +5,14 @@ shows how the parts fit together.
 
 ## In short
 
-Pawn Shop reads pawns out of the PDFs somebody owns, keeps them in a library, and prints the chosen ones as strips to cut
-and fold. It also prints item and spell cards. It is two apps, one for the Mac and one for the iPad and iPhone, built from
-the same two modules: `PawnShopCore` does the work and has no screens, `PawnShopUI` holds the screens. Finding pawns in a
-PDF, storing them and syncing them is tabletop-kit's work, because Turnkeeper and Field Guide use the same library. A sheet
-is a document of its own, which names its pawns and holds no pawn art except small pictures of its pages.
+Pawn Shop reads pawns out of the PDFs somebody owns, keeps them in a library, and prints the chosen ones as strips to
+cut and fold. It also prints item and spell cards. It is two apps, one for the Mac and one for the iPad and iPhone,
+built from the same two modules: `PawnShopCore` does the work and has no screens, `PawnShopUI` holds the screens.
+Finding pawns in a PDF, storing them and syncing them is tabletop-kit's work, because Turnkeeper and Field Guide use the
+same library. A sheet is a document of its own, which names its pawns and holds no pawn art except small pictures of its
+pages.
 
 ## Components
-
-### What is outside the app
 
 Who gives Pawn Shop something, and where its work ends up. An arrow means "sends data to".
 
@@ -49,32 +48,9 @@ flowchart TB
   ([Scrollkeeper's shared folder](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#scrollkeepers-shared-folder)).
 - **Turnkeeper** asks for a sheet with a link on the Mac, and with a `.pawnsheet` file on the iPad and iPhone
   ([Pawns to print](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#pawns-to-print)).
-- **Ollama** runs a vision model on the user's own computer or network. Tagging is off until the user turns it on.
-- **Sheets** go through iCloud Drive only when the user saves them there.
+- **Ollama** runs a vision model on the user's own computer or network, only when turned on.
 
-### What is inside the app
-
-The parts that ship, and the kit packages below them. An arrow means "uses".
-
-```mermaid
-flowchart TB
-    subgraph app["Pawn Shop"]
-        ui["PawnShopUI: screens"]
-        core["PawnShopCore: library, sheets, cards"]
-        extensions["Two Quick Look extensions"]
-        previews["SheetPreviewFile: page pictures"]
-    end
-    kitui["Kit screens: AppNotices, TablesideSyncUI"]
-    kit["Kit: art, shared library, sync"]
-
-    ui --> core
-    ui --> previews
-    ui --> kitui
-    ui --> kit
-    core --> previews
-    core --> kit
-    extensions --> previews
-```
+What the kit does for it:
 
 | Kit package | What Pawn Shop uses it for |
 | --- | --- |
@@ -87,8 +63,8 @@ flowchart TB
 
 ## Dependency graph
 
-From `Package.swift`, listed with `swift package dump-package`, and from the packages linked in `ios/PawnShop.xcodeproj`.
-In all four diagrams an arrow means "depends on". Tests are left out.
+From `Package.swift`, listed with `swift package dump-package`, and from the packages linked in
+`ios/PawnShop.xcodeproj`. An arrow means "depends on". Tests are left out.
 
 **Pawn Shop's own targets, as they ship:**
 
@@ -114,7 +90,7 @@ flowchart TB
 **The kit packages under the core:**
 
 ```mermaid
-flowchart TB
+flowchart LR
     core["PawnShopCore"]
     sync["TablesideSync"]
     libraries["SharedLibraries"]
@@ -130,7 +106,7 @@ flowchart TB
 **The kit packages under the screens:**
 
 ```mermaid
-flowchart TB
+flowchart LR
     ui["PawnShopUI"]
     notices["AppNotices"]
     syncui["TablesideSyncUI"]
@@ -148,7 +124,7 @@ flowchart TB
 **The tool that builds the item catalog.** It runs before the app is built and doesn't ship:
 
 ```mermaid
-flowchart TB
+flowchart LR
     tool["ItemImport"]
     import["ItemCatalogImport"]
     core["PawnShopCore"]
@@ -165,8 +141,8 @@ flowchart TB
     import --> notices
 ```
 
-The manifest misses one: six files of `PawnShopUI` import `ArtExtraction`, which the target doesn't declare. It builds
-because `PawnShopCore` brings the package in.
+The manifest misses one: `PawnShopUI` imports `ArtExtraction` without declaring it. It builds because `PawnShopCore`
+brings the package in.
 
 ## Subsystems
 
@@ -196,14 +172,26 @@ flowchart TB
     library <--> items
 ```
 
-| Subsystem | Responsible for | Not responsible for | Owns | Runs on |
-| --- | --- | --- | --- | --- |
-| **Library** | The pawns: importing, finding, renaming, tagging, custom pawns | Reading a PDF's layout and storing the art, which the kit does | `pawn-shop.json`; the pawns in memory | Main thread. Reading a PDF and saving its pictures run off it |
-| **Sheet** | What is on a sheet, where each strip goes, and drawing it | Which pawns exist; the print panel | The `.pawnsheet` format | The caller's thread. A renderer stays on one thread; PDFs have a queue of their own |
-| **Items** | The catalog of items and spells, and finding a deck's art for one | Making the catalog, which `ItemImport` does | Nothing; it reads bundled files | Anywhere |
-| **Sync** | Custom pawns' settings in iCloud, and asking for missing pictures | Syncing art, names and creatures, which the kit does | `pawn-shop-sync.json`; the record `CustomPawn` | Main actor |
-| **Documents** | Making Pawn Shop's folder in iCloud Drive appear | Saving sheets, which the system does | Nothing | A detached task at launch |
-| **The screens** | Showing it all, and running the long jobs | The rules, which belong in the core | The app's settings | Main actor, with one queue for drawing |
+The five folders are one module, so the compiler doesn't keep them apart. Tagging, importing, syncing and drawing also
+have a part in `PawnShopUI`; the tables below say which.
+
+| Subsystem | Responsible for | Not responsible for |
+| --- | --- | --- |
+| **Library** | The pawns: importing, finding, renaming, tagging, custom pawns | Reading a PDF's layout and storing the art, which the kit does |
+| **Sheet** | What is on a sheet, where each strip goes, and drawing it | Which pawns exist; the print panel |
+| **Items** | The catalog of items and spells, and finding a deck's art for one | Making the catalog, which `ItemImport` does |
+| **Sync** | Custom pawns' settings in iCloud, and asking for missing pictures | Syncing art, names and creatures, which the kit does |
+| **Documents** | Making Pawn Shop's folder in iCloud Drive appear | Saving sheets, which the system does |
+| **The screens** | Showing it all, and starting the long jobs | The rules, which belong in the core |
+
+| Subsystem | Owns | Where it runs |
+| --- | --- | --- |
+| **Library** | `pawn-shop.json`; the pawns in memory | Main thread, except the long jobs below |
+| **Sheet** | The `.pawnsheet` format | The caller's thread; a renderer stays on one |
+| **Items** | Nothing; it reads bundled files | Anywhere |
+| **Sync** | `pawn-shop-sync.json`; the record `CustomPawn` | Main actor |
+| **Documents** | Nothing | A detached task at launch |
+| **The screens** | The app's settings | Main actor |
 
 ### Library
 
@@ -229,16 +217,18 @@ flowchart TB
     drawer --> shared
 ```
 
-| Part | Files | Responsible for |
+| Part | Module | Responsible for |
 | --- | --- | --- |
-| The pawns | `PawnLibrary`, `SharedPawns`, `CreaturePawns`, `Pawn` | Making a `Pawn` of each piece of art and each custom creature, and following changes by other apps |
-| Pawn Shop's own | `OwnLibrary`, `SettingsCarrying` | Placement, printed size, hidden pawns, imported files |
-| Importing | `PawnImporting`, `ReadingAgain`, `ImportPictureDrawer` | Adding a read PDF; reading it again when the reader has improved |
-| Editing | `PawnEditing`, `CustomPawns`, `CustomPawnEditing`, `RemovalWarning` | Names, sizes, tags, custom pawns, removing |
-| Moving in | `LibraryMoving`, `PawnShopMove`, `PawnKeys`, `StoredLibrary`, `CustomPawnMoving` | Bringing a library from before the shared one into it, once |
-| Figures | `FigureReader` | Finding the figure alone in a PDF, for drawing |
-| Scrollkeeper | `ScrollkeeperFolder`, `ScrollkeeperScanner` | Where the downloads are, and which are pawns |
-| Tagging | `PawnTagger`, `TaggingPrompt`, `TaggingProgress` | Asking the vision model for keywords, and cleaning its answer |
+| `PawnLibrary`, `SharedPawns`, `CreaturePawns` | Core | Making a `Pawn` of each piece of art and each custom creature, and following other apps' changes |
+| `OwnLibrary`, `SettingsCarrying` | Core | What only Pawn Shop knows: placement, printed size, hidden pawns, imported files |
+| `PawnImporting`, `ReadingAgain`, `ImportPictureDrawer` | Core | Adding a read PDF; reading it again when the reader has improved |
+| `LibraryModel+Importing` | UI | The order of an import's steps, its progress and its summary |
+| `PawnEditing`, `CustomPawns`, `CustomPawnEditing` | Core | Names, sizes, tags, custom pawns, removing |
+| `LibraryMoving`, `PawnShopMove`, `PawnKeys`, `CustomPawnMoving` | Core | Bringing a library from before the shared one into it, once |
+| `FigureReader` | Core | Finding the figure alone in a PDF, for drawing |
+| `ScrollkeeperFolder`, `ScrollkeeperScanner` | Core | Where the downloads are, and which are pawns |
+| `OllamaTagger`, `TaggingPrompt` | Core | Asking the vision model for keywords, and cleaning its answer |
+| `PawnTaggingModel` | UI | Which pawn is tagged next, and when to stop |
 
 `PawnLibrary` is one class whose parts are extensions in many files, so they all see its state. It isn't marked for the
 main actor, but everything calls it there. `ImportPictureDrawer` has its own connection to the shared library for that
@@ -261,25 +251,28 @@ flowchart TB
     maker --> drawing
     maker --> renderer
     drawing --> renderer
-    exporter -- "makes" --> drawing
+    exporter --> drawing
+    exporter --> renderer
     exporter --> sheet
     exporter --> layout
     exporter --> library
 ```
 
-| Part | Responsible for |
-| --- | --- |
-| `PawnSheet`, `SheetEntryLooks` | What to print: pawns and cards, copies, and a name or size of its own on this sheet |
-| `SheetFile` | The file's format and version, and refusing one that is too new |
-| `SheetLayout` | Packing strips on as few pages as it can |
-| `SheetExporter` | Joining the sheet, the library and the catalog into pages |
-| `SheetDrawing`, `SheetPDFMaker` | The PDF, made from a fixed copy so that the library may change meanwhile |
-| `SheetPreviewKeeper` | The page pictures saved in the file, for Files and Quick Look |
-| `RequestedSheet` | Turning Turnkeeper's request into a sheet |
+| Part | Module | Responsible for |
+| --- | --- | --- |
+| `PawnSheet`, `SheetEntryLooks` | Core | What to print: pawns and cards, copies, and a name or size of its own on this sheet |
+| `SheetFile` | Core | The file's format and version, and refusing one that is too new |
+| `SheetLayout` | Core | Packing strips on as few pages as it can |
+| `SheetExporter` | Core | Joining the sheet, the library and the catalog into pages |
+| `SheetDrawing`, `SheetPDFMaker` | Core | The PDF, made from a fixed copy so that the library may change meanwhile |
+| `SheetPreviewKeeper` | Core | The page pictures saved in the file, for Files and Quick Look |
+| `RequestedSheet` | Core | Turning Turnkeeper's request into a sheet |
+| `BackgroundRenderer` | UI | Drawing tiles and page previews, and keeping the tiles |
+| `SheetPrinting` | UI | Page setup and the print panel, one version for each platform |
 
 ### Sheet: drawing a strip or a card
 
-`PawnRenderer` is the only one that draws pawns. An arrow means "uses".
+Only `PawnRenderer` draws pawns, all of it in the core. An arrow means "uses".
 
 ```mermaid
 flowchart TB
@@ -303,18 +296,19 @@ flowchart TB
     layout --> text
 ```
 
-`FlatArt` is there because a PDF keeps what a clip hides. While a PDF is made, each picture is drawn into a bitmap first,
-and only the bitmap goes in. More: [the design, "Sheets and layout"](docs/specs/pawn-shop/design.md).
+`FlatArt` is there because a PDF keeps what a clip hides. While a PDF is made, each piece of art is drawn into a bitmap
+first, and only the bitmap goes in. More: [the design, "Sheets and layout"](docs/specs/pawn-shop/design.md).
 
 ### Items
 
-`ItemCatalog` reads the list that `ItemImport` made from the pf2e system's data, searches it, and is empty in a build
-without that list. `ItemArtMatcher` finds an imported deck's picture for an item by its name. Drawing the card is in
-`Sheet`. More: [the design, "Items"](docs/specs/pawn-shop/design.md).
+`ItemCatalog` searches the list that `ItemImport` made, and is empty in a build without it. `ItemArtMatcher` finds a
+deck's picture by the item's name. Drawing the card is in `Sheet`. More: [the design,
+"Items"](docs/specs/pawn-shop/design.md).
 
 ### Sync
 
-The kit's engine syncs the shared library; Pawn Shop adds a zone for its own settings. An arrow means "calls".
+The kit's engine syncs the shared library, and Pawn Shop adds a zone for its own settings. All but the model and the
+engine is in the core. An arrow means "calls".
 
 ```mermaid
 flowchart TB
@@ -333,12 +327,13 @@ flowchart TB
     handler --> library
 ```
 
-The merge rules are an extension of `PawnLibrary` in `CustomPawnSyncing.swift` and know nothing of CloudKit, so the tests
-run without it. More: [the design, "Syncing"](docs/specs/pawn-shop/design.md).
+The merge rules, in `CustomPawnSyncing.swift`, know nothing of CloudKit, so the tests run without it. More: [the design,
+"Syncing"](docs/specs/pawn-shop/design.md).
 
 ### The screens
 
-Each window is one `SheetWindow` with three parts. All of them share one `LibraryModel`. An arrow means "uses".
+Each window is one `SheetWindow`, and all of them share one `LibraryModel`, which the window uses directly too. An arrow
+means "uses".
 
 ```mermaid
 flowchart TB
@@ -449,13 +444,14 @@ sequenceDiagram
 
 ## Rules that hold it together
 
-- **`PawnShopCore` imports no SwiftUI or UIKit.** AppKit is in one file, `SheetPageSetup.swift`, for the Mac's page setup.
+- **`PawnShopCore` imports no SwiftUI or UIKit.** AppKit is in one file, `SheetPageSetup.swift`, for the Mac's page
+  setup.
 - **Logic goes into the core.** Only the core, the item import and `SheetPreviewFile` have a coverage limit.
 - **`SheetPreviewFile` depends on nothing**, so the Quick Look extensions stay small and never open the library.
 - **A `PawnRenderer` stays on one thread.** A new thread gets a new renderer, made from the library's folders.
 - **A saved sheet opens in the version people have.** Keys are added; the format's number goes up only when an older app
   would get the sheet wrong.
-- **An exported PDF holds only what shows.** Every picture in it goes through `FlatArt`.
+- **An exported PDF holds only what shows.** The pawns' and items' art in it goes through `FlatArt`.
 - **A sheet holds IDs, names and products**, never the pawns' art, apart from the small pictures of its pages.
 - **On the iPad and iPhone the library's file is let go in the background**, or the system ends the app.
 - **A pawn's ID comes from its art**, so every device gives it the same one. Old IDs stay as aliases.
@@ -465,16 +461,16 @@ sequenceDiagram
 | What | Where | Owner | Who else reads it |
 | --- | --- | --- | --- |
 | Art, PDFs, pictures, names, keywords, custom creatures | The shared library in the App Group | The kit's `SharedLibraries` | Turnkeeper, Field Guide; other devices through iCloud |
-| Custom pawns' placement and keywords, changed sizes, hidden pawns, imported files | `pawn-shop.json` in Pawn Shop's folder | Library (`OwnLibrary`) | Older builds. A file with a higher version is refused |
+| Custom pawns' placement and keywords, changed sizes, hidden pawns, imported files | `pawn-shop.json` in Pawn Shop's folder | Library (`OwnLibrary`) | Older builds. A higher version is refused, but the oldest builds don't look |
 | What iCloud is known to hold | `pawn-shop-sync.json`, same folder | Sync (`CustomPawnLedger`) | Nobody. Without it everything is sent again and merged |
 | Settings of a pawn | iCloud: record `CustomPawn`, zone `PawnShop`, in the suite's container | Sync | Pawn Shop on other devices, older builds too |
 | A sheet | A `.pawnsheet` file, JSON, wherever the user saves it | Sheet (`SheetFile`) | Older builds, other people's Pawn Shop; Turnkeeper writes one |
 | Pictures of a sheet's pages | `previewPages` in the same file | `SheetPreviewFile` | The Quick Look extensions |
 | The library from before the shared one | `library.json`, renamed `library.json.moved` | Library, read once | Nobody |
-| Scrollkeeper's folder, when picked by hand | `UserDefaults`: `scrollkeeperFolderBookmark` | Library | Nobody |
-| Tagging: on or off, model, address | `UserDefaults`: `tagsPawns`, `TaggingModel`, `OllamaURL` | Library, set by the screens | Nobody |
-| How cards print; the pane last shown | `UserDefaults`: `itemArtOpacity`, `printsCardBackgrounds`, `smallestCardTextSize`, `libraryPane` | The screens | Nobody |
-| The Mac's last page setup | `UserDefaults`, through the kit's `PageSetupStore` | Sheet | Nobody |
+| Scrollkeeper's folder, when picked by hand | `UserDefaults`: `scrollkeeperFolderBookmark` | Library | Older builds |
+| Tagging: on or off, model, address | `UserDefaults`: `tagsPawns`, `TaggingModel`, `OllamaURL` | Library, set by the screens | Older builds |
+| How cards print; the pane last shown | `UserDefaults`: `itemArtOpacity`, `printsCardBackgrounds`, `smallestCardTextSize`, `libraryPane` | The screens | Older builds |
+| The Mac's last page setup | `UserDefaults`, through the kit's `PageSetupStore` | Sheet | Older builds |
 | Items, spells, card art, fonts | `Generated`, inside the app | `ItemImport` writes, Items and Sheet read | Nobody |
 
 ## Where it should go
@@ -482,8 +478,8 @@ sequenceDiagram
 This part is a proposal, without a date.
 
 The shape is sound, but `PawnShopCore` is nearly full. No module may have more than 5,000 lines of code, not counting
-comments and blank lines, and at this commit it has 4,911. Inside it, the circles in the overview mean that no folder can
-be taken out as it is.
+comments and blank lines, and at this commit it has 4,911. Inside it, the circles in the overview mean that none of
+the large folders can be taken out as it is.
 
 ### First: the item cards
 
@@ -506,10 +502,11 @@ flowchart TB
     cards --> art
 ```
 
-- **Why this one:** cards and pawns have little in common, and nothing stored changes. The import tool no longer needs the
-  whole core.
-- **What is in the way** is small. `Game` and `NameLayout` move down with the cards. `ItemCatalog.artMatcher(for:)` takes
-  a `PawnLibrary`, so it stays in the core as an extension. `GeneratedResources` borrows a folder check from the library.
+- **Why this one:** cards and pawns have little in common, and nothing stored changes. The import tool no longer needs
+  the whole core.
+- **What is in the way** is small. `Game` and `NameLayout` move down with the cards. `ItemCatalog.artMatcher(for:)`
+  takes a `PawnLibrary`, so it stays in the core as an extension. `GeneratedResources` borrows a folder check from the
+  library.
 - **What stays:** `PawnRenderer+Items`, which puts a card on a page.
 
 ### Then: the library and the sheets apart
@@ -531,7 +528,7 @@ flowchart TB
     library --> cards
 ```
 
-The circles between them come from little code:
+The circles between them come from little code, which can move at any time before:
 
 | Today | Instead |
 | --- | --- |
@@ -540,8 +537,6 @@ The circles between them come from little code:
 | `PawnLibrary` holds Sync's `CustomPawnLedger` | Library and Sync stay together, since the merge rules work on the library's own state |
 | Sync's `pictureFiles(of:)` takes a `PawnSheet` | It moves to `Sheets` |
 
-These moves are worth making before any split, whenever somebody works there.
-
 ### Not first
 
 - **Tagging** has a clear border, but frees under 300 lines.
@@ -549,13 +544,11 @@ These moves are worth making before any split, whenever somebody works there.
 
 ### Untidy spots
 
-- **`LibraryModel` does a lot.** Most screens use it, and it imports, edits, syncs and hands out the renderers.
-  Importing could be a type of its own.
+- **`LibraryModel` does a lot**: it imports, edits, syncs and hands out the renderers. Importing could be a type of its
+  own.
 - **`LibraryModel` and `PawnTaggingModel` call each other**, both as one shared instance for the whole app.
-- **Some logic is in the screens, where no unit test reaches it**: the order of an import's steps, and which pawn is tagged
-  next.
+- **Some logic is in the screens, where no unit test reaches it**: `LibraryModel+Importing` and `PawnTaggingModel`.
 - **`PawnLibrary` belongs to the main thread only by agreement.** The compiler doesn't check it.
-- **`PawnShopUI` should declare `ArtExtraction`**, which it imports.
 
 How sure this is: the lines were counted with tabletop-kit's `scripts/code-lines.rb`, and the links between folders were
 found by searching the code for names. Nothing was moved or compiled to try it.

@@ -1,7 +1,7 @@
 # Pawn Shop: design
 
 A SwiftPM macOS app in the style of Mapsmith: `PawnShopCore` holds all logic and is unit tested;
-`PawnShop` is a thin SwiftUI/AppKit layer; `scripts/build-app.sh` builds `Pawn Shop.app`.
+`PawnShopUI` is a thin SwiftUI/AppKit layer; `scripts/build-app.sh` builds `Pawn Shop.app`.
 
 ## Reading the PDFs
 Finding pawns, tokens and Battle Cards creatures in Paizo's PDFs, and the measurements it relies on, are in
@@ -35,7 +35,7 @@ is a view over it, so the app above it changes little.
   with a choice under `custom.<id>` becomes a `Pawn` with the creature's ID and name and its size's pawn
   (`CreatureSize.pawnSize`, Medium without a size), marked `isCustomCreature`: `.custom` art drawn from the
   store's `Custom/<file>` for art the user added, or the art `Pawn(entry:)` gives the entry chosen from the
-  library (by its ID or a print's key), which prints at the size its PDF prints it. `CustomPawnSettings` in
+  library (by its ID or a print's key), which prints at the size its PDF prints it. `PawnSettings` in
   `pawn-shop.json` (`pawnSettings`, by the creature's ID) gives the focus, scaling, whether the name prints, the
   tags, their model and whether they were corrected; a creature without settings (one Turnkeeper made) has the
   defaults. `refresh()` reads the creatures and art changed since the last reading and the choices, when the
@@ -51,7 +51,7 @@ is a view over it, so the app above it changes little.
   original path is the PDF's location for Pawn Shop when it has one. Only sources with pawns or items are listed.
 - **Writing.** `rename`, `correctTags`, `setTags` and `setSuggestedName` write the pawn's note
   (`setNote(_:forArt:)`, which finds the art by any of its IDs). For a custom pawn `rename` is the store's
-  `renameCustomCreature(id:to:)` (R3.6), and the tags and `update` save its `CustomPawnSettings` in
+  `renameCustomCreature(id:to:)` (R3.6), and the tags and `update` save its `PawnSettings` in
   `pawn-shop.json`. `addCustomPawn` writes the creature, its art (the same UUID, `<id>.png`) and the choice with
   the store's `addCustomCreature(_:art:image:)`, and the settings. `remove` hides a pawn read from a PDF and a
   custom pawn whose creature has a stat block (its ID in `hidden`), and deletes any other custom pawn with
@@ -108,7 +108,7 @@ is a view over it, so the app above it changes little.
   lists `customPawns`. For each: its image moves from Pawn Shop's `Custom/` into the store's (a rename; an image
   already there, as one another device moved and synced, stays, and Pawn Shop's copy is deleted); the creature,
   its art and the choice are added under the pawn's ID unless the store has the creature; its placement, scaling,
-  name choice and tags become its `CustomPawnSettings`. Then `pawn-shop.json` is saved without `customPawns`, and
+  name choice and tags become its `PawnSettings`. Then `pawn-shop.json` is saved without `customPawns`, and
   the emptied `Custom/` is removed. The image goes first, so a creature another app or device sees always has its
   image, and every step is skipped when done, so a move cut short finishes at the next launch. The size becomes
   the `CreatureSize` of the same name. On the copy of the real library the 78 custom pawns keep their IDs, names
@@ -265,7 +265,7 @@ is a view over it, so the app above it changes little.
   `LayoutItem.cardsPerCopy` makes `ShelfPacker` place every card of a copy in turn (`PlacedStrip.card`), and
   `ItemCardContent.card` says which card of the set to draw.
 
-## App (`PawnShop`)
+## App (`PawnShopUI`)
 - `DocumentGroup` for `.pawnsheet` (`PawnSheetDocument`, JSON). `LibraryModel` (`@Observable`, main actor) wraps
   the shared library: imports read each PDF off the main thread (`prepareImport`), add its pawns on the
   main thread (`record`) and save their pictures off it (`ImportPictureDrawer`), one PDF at a time, with progress
@@ -452,8 +452,8 @@ only says which container is its folder and makes sure the folder exists.
   - Format 2 came with the sheets Turnkeeper shares (R13.7), which leave `settings` out: `PawnSheet` decodes a
     missing `settings` as a new sheet's, and the header's `hasSettings` tells `PawnSheetDocument` to put the sheet
     on the paper a new one starts on.
-  - The app writes `savedFormatVersion` (1), not the newest it reads: its files hold their settings, so nothing in
-    them asks for more than format 1.
+  - The app writes `savedFormatVersion`, the oldest format that holds what is on the sheet: 1, or 3 when a pawn has a
+    name, size or printed name of its own on it, or 4 when the sheet leaves names out.
 - **The reader's version (R12.7).** `SheetFile` writes `readerVersion` (`PawnExtractor.version`) and keeps what a
   file says; `isFromNewerReader` compares it with the app's. The document carries that flag, unsaved, to
   `SheetInspector`, which shows `SheetFile.newerReaderNotice` under the list when the library lacks one of the
