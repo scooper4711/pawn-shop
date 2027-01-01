@@ -59,6 +59,13 @@ public struct SheetPreviews: Codable, Hashable, Sendable {
         return CGSize(width: image.width * scale, height: image.height * scale)
     }
 
+    /// Draws a picture over a bitmap context's whole canvas. Quick Look's canvas has the screen's scale in its pixels
+    /// but not in its coordinates, so a picture drawn at the size asked for would fill only a corner (#204).
+    public static func draw(_ image: CGImage, filling context: CGContext) {
+        let pixels = CGRect(x: 0, y: 0, width: context.width, height: context.height)
+        context.draw(image, in: context.convertToUserSpace(pixels))
+    }
+
     /// A PDF with one page per picture, for Quick Look; empty when no picture can be read.
     public func pdfData() -> Data {
         let images = pages.compactMap(Self.image)

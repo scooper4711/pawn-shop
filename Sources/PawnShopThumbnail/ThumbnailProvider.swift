@@ -18,7 +18,7 @@ final class ThumbnailProvider: QLThumbnailProvider {
             let size = SheetPreviews.size(of: CGSize(width: page.width, height: page.height),
                                           fitting: request.maximumSize)
             handler(QLThumbnailReply(contextSize: size) { context in
-                context.draw(page, in: CGRect(origin: .zero, size: size))
+                SheetPreviews.draw(page, filling: context)
                 return true
             }, nil)
         } catch {
