@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On the iPhone, and in a narrow window on the iPad, a sheet with pawns or items on it opens on its Sheet tab. An empty one still opens on Browse
 
 ### Fixed
+- A sheet's icon in Files, in Finder and among the recent sheets shows its first page at full size. Before, the page was small, in a corner
 - 18 item and spell cards print text they lacked, such as Horn of Plenty and the thaumaturge's implements
 - Item and spell cards no longer say "save" or "check" twice, as in "a basic Reflex save save"; about 200 cards did
 - Adding a large PDF no longer makes the app stand still for some seconds once it has been read

@@ -46,6 +46,20 @@ import Testing
         #expect(SheetPreviews.size(of: .zero, fitting: CGSize(width: 64, height: 64)) == .zero)
     }
 
+    @Test(arguments: [1, 2, 3], [false, true])
+    func aThumbnailFillsTheCanvasAtEveryScale(scale: Int, hasScaledCoordinates: Bool) throws {
+        let page = try #require(SheetPreviews(pages: [try jpeg()]).firstPageImage)
+        let canvas = try canvas(width: 30 * scale, height: 40 * scale)
+        if hasScaledCoordinates { canvas.scaleBy(x: CGFloat(scale), y: CGFloat(scale)) }
+        SheetPreviews.draw(page, filling: canvas)
+        let pixels = try #require(canvas.data).assumingMemoryBound(to: UInt8.self)
+        for row in [0, canvas.height - 1] {
+            for column in [0, canvas.width - 1] {
+                #expect(pixels[row * canvas.bytesPerRow + column * 4 + 3] == 255, "row \(row), column \(column)")
+            }
+        }
+    }
+
     @Test func thePDFHasAPagePerPicture() throws {
         let previews = SheetPreviews(pages: [try jpeg(), try jpeg()])
         let provider = try #require(CGDataProvider(data: previews.pdfData() as CFData))
@@ -58,13 +72,17 @@ import Testing
     }
 
     private func jpeg(width: Int = 30) throws -> Data {
-        let context = try #require(CGContext(data: nil, width: width, height: 40, bitsPerComponent: 8, bytesPerRow: 0,
-                                             space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let context = try canvas(width: width, height: 40)
         context.setFillColor(red: 0.8, green: 0.2, blue: 0.2, alpha: 1)
         context.fill(CGRect(x: 0, y: 0, width: width, height: 40))
         let data = SheetPreviews.jpegData(of: try #require(context.makeImage()))
         #expect(!data.isEmpty)
         return data
+    }
+
+    private func canvas(width: Int, height: Int) throws -> CGContext {
+        try #require(CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                               space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                               bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
     }
 }
