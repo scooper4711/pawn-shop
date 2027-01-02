@@ -23,7 +23,7 @@ let package = Package(
         .executable(name: "PawnShopPreview", targets: ["PawnShopPreview"])
     ],
     dependencies: [
-        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.67.3")
+        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.72.0")
     ],
     targets: [
         .target(name: "SheetPreviewFile"),

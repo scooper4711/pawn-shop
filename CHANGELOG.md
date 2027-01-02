@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The ORC and OGL license notices in About name every source book the item and spell cards come from
 - On the iPhone, the Library button stays when a sheet saves itself. Before, it went away about 15 seconds after a change, until you opened the sheet again; it's now beside Print
 - An open sheet's page shows a pawn's new name or picture right after Edit Pawn; printing already did
+- The Sync settings say so when iCloud refuses to save some of your changes. Until now they said that everything was up to date
 - On the iPhone, Add Custom Pawn and Edit Pawn fit the screen
 - A few pawns that printed with an empty face show their art
 - A pawn whose name is printed on two lines keeps its words apart when you import it, such as "Small Dragon" instead of "Smalldragon". Pawns already in your library keep their name; Edit Pawn changes it
