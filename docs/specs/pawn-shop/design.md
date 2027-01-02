@@ -535,11 +535,13 @@ shapes so the pawn and the hat still read at 32 px.
   Apple's notary service check it (the `NOTARY_APPLE_ID`, `NOTARY_TEAM_ID` and `NOTARY_PASSWORD` secrets, or a
   notarytool keychain profile on a Mac) and staples the ticket to it. The team ID is kept only in the secrets and
   the keychain.
-- `pf2e-update.yml`, weekly, as in Field Guide: when pf2e has a newer release it switches `pf2e.release`
-  (straight away when the release changes nothing under `packs`, `static` or `src/scripts/config`), imports the
-  items, and when their fingerprint (`scripts/fingerprint.sh`: the JSON files in `Generated/Items`, kept in
-  `import.sha256` by `make items`) changes it commits both through the API, tags the next patch version and calls
-  `release.yml` for it, which leaves a draft release to publish.
+- `pf2e-update.yml`, weekly, calls Tabletop Kit's shared workflow of the same name. When pf2e has a newer release it
+  imports the items on GitHub's Mac, and when their fingerprint (`scripts/fingerprint.sh`: the JSON files in
+  `Generated/Items`, kept in `import.sha256` by `make items`) changes, it commits `pf2e.release` and `import.sha256`
+  to a new branch `chore/<release>`. It opens no pull request, tags nothing and never touches main. A release that
+  leaves the fingerprint as it is makes no branch and is imported again the next week, so `pf2e.release` can be older
+  than pf2e's newest. A branch that is there already is left alone; to have a release prepared again, delete its
+  branch.
 - `coverage.sh` measures every test bundle (newer toolchains build one per test target) and gates
   `PawnShopCore` and `ItemCatalogImport` together.
 - Pawn bases (`pawn-bases/`): `pawn_base.scad` puts its Customizer parameters first, in Base, Fit and Hidden
