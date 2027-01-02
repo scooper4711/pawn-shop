@@ -19,19 +19,28 @@ public struct ItemReader {
     /// Enricher names the descriptions used that could not be converted, for the import report.
     public var unparsedEnrichers: [String] { text.unparsedEnrichers }
 
-    /// The item, or nil for a document that isn't a physical item or has no name.
+    /// The item, or nil for a document that isn't a physical item, has no name or is only a shield's attack.
     public mutating func item(from document: JSONValue, game: PawnShopCore.Game) -> CatalogItem? {
         let name = document["name"].string
         guard let kind = Self.kind(of: document["type"].string), !name.isEmpty else { return nil }
         let system = document["system"]
+        let book = system[path: "publication.title"].string
+        guard !Self.isShieldAttack(name: name, book: book) else { return nil }
         var item = CatalogItem(id: "\(game.rawValue)/\(document["_id"].string)", game: game, name: name,
                                level: system[path: "level.value"].int, kind: kind)
         item.traits = labels.traits(system["traits"])
         item.description = text.plainDescription(of: system, values: .level(item.level))
         item.stats = ItemStatRows(system: system, game: game, labels: labels).rows(for: kind)
         embeddedBooks += text.takeEmbeddedBooks()
-        item.source = system[path: "publication.title"].string
+        item.source = book
         return item
+    }
+
+    /// Whether this is a shield's battlement attack, which pf2e enters as a weapon of its own without a book. The
+    /// shield is an item, its attack isn't. Any other item without a book is read, and stops the import
+    /// (`SourceNotices`).
+    private static func isShieldAttack(name: String, book: String) -> Bool {
+        name.hasPrefix("Battlement: ") && book.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
     /// The kind of an item type; a kit counts as gear, and anything else, such as a spell, is no item.

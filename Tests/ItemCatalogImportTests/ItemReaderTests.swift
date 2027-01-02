@@ -58,6 +58,21 @@ import PawnShopCore
         #expect(item(Documents.item("Healer's Toolkit", type: "kit", system: [:]))?.kind == .equipment)
     }
 
+    @Test func leavesOutABattlementWithoutABook() {
+        #expect(starfinderWeapon("Battlement: Doshkalani", book: "") == nil)
+        #expect(starfinderWeapon("Battlement: Doshkalani", book: " ") == nil)
+    }
+
+    @Test func readsABattlementWithABook() {
+        #expect(starfinderWeapon("Battlement: Doshkalani", book: "Starfinder Tech Core")?.source
+                == "Starfinder Tech Core")
+    }
+
+    /// `SourceNotices` then stops the import at it.
+    @Test func readsAnyOtherItemWithoutABook() {
+        #expect(starfinderWeapon("Battlement Breaker", book: "")?.source == "")
+    }
+
     @Test func formatsPricesBulkAndHands() throws {
         #expect(ItemPrice(try json(["value": ["pp": 1, "cp": 3]]), game: .pathfinder).text == "1 pp, 3 cp")
         #expect(ItemPrice(try json(["value": ["gp": 2, "upb": 1200]]), game: .starfinder).text
@@ -75,6 +90,10 @@ import PawnShopCore
         #expect(labels.usage("worncloak") == "worn cloak" && labels.usage("affixed-to-armor") == "affixed to armor")
         #expect(labels.trait("magical") == "Magical" && labels.trait("critical-flame") == "Critical Flame")
         #expect(labels.weaponGroup("sword") == "Sword" && labels.weaponGroup("laser") == "Laser")
+    }
+
+    private func starfinderWeapon(_ name: String, book: String) -> CatalogItem? {
+        item(Documents.item(name, type: "weapon", system: ["publication": ["title": book]]), game: .starfinder)
     }
 
     private func item(_ document: [String: Any], game: Game = .pathfinder) -> CatalogItem? {
